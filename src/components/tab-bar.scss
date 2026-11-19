@@ -1,0 +1,106 @@
+/*
+ * 非顶栏的 .layout-tab-bar（设置弹窗、历史弹窗、资源弹窗、数据库视图等）：M3 primary tabs。
+ * 顶栏文档页签是另一套（Chrome 式），这里用 :not(#layouts .layout-tab-bar) 排除。
+ * M3 规定固定 tab 的宽度由最宽标签决定、组居中或靠前，不给数值上限；
+ * 这里按内容宽度排布，只保留 MDC 的 90dp 最小宽度和 264dp 的桌面安全上限。
+ */
+.layout-tab-bar:not(#layouts .layout-tab-bar) {
+  /* M3 tabs 容器不留水平内边距，16dp 在 tab 自己身上。 */
+  @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-surface-container px-[0px] py-[0px] border-b border-outline-variant);
+  justify-content: flex-start;
+  position: relative;
+}
+
+/* M3 primary tab comp token：容器 48、左右 padding 16、label title-small 14/20 500。 */
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item {
+  @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[16px] text-title-small font-medium text-on-surface-variant);
+  flex: 0 0 auto;
+  min-width: 90px;
+  max-width: 264px;
+}
+
+/*
+ * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
+ * 水波纹在时状态层由 .rc-ripple-surface 的 ::before 负责，CSS 底色必须清掉，
+ * 否则 8% + 8% 叠成 15%，比 M3 规范重一倍。
+ */
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--focus):hover {
+  @apply opt:style:m3:(text-on-surface);
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--focus):not(:has(.rc-ripple-surface)):hover {
+  @apply opt:style:m3:(bg-on-surface/8);
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--focus):not(:has(.rc-ripple-surface)):active {
+  @apply opt:style:m3:(bg-primary/12);
+}
+
+/* 选中态：primary 文字；状态层用 primary（hover 8% / pressed 12%），并清掉宿主的底色和内描边。 */
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus {
+  @apply opt:style:m3:(bg-transparent text-primary shadow-none);
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus:not(:has(.rc-ripple-surface)):hover {
+  @apply opt:style:m3:(bg-primary/8);
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus:not(:has(.rc-ripple-surface)):active {
+  @apply opt:style:m3:(bg-primary/12);
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item__text {
+  @apply opt:style:m3:(px-[0px] text-title-small font-medium leading-[20px]);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/*
+ * 底部指示器：思源的 Chromium 支持 anchor positioning，直接用 bar 的 ::after
+ * 锚定当前 tab，切换时 left/width 过渡成滑动。不需要 CSS 兜底分支。
+ */
+.layout-tab-bar:not(#layouts .layout-tab-bar) {
+  anchor-scope: --tab-active;
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus {
+  anchor-name: --tab-active;
+}
+
+.layout-tab-bar:not(#layouts .layout-tab-bar)::after {
+  content: '';
+  position: absolute;
+  position-anchor: --tab-active;
+  left: calc(anchor(left) + 2px);
+  width: calc(anchor-size(width) - 4px);
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  @apply bg-primary;
+  pointer-events: none;
+  transition:
+    left 250ms cubic-bezier(0.2, 0, 0, 1),
+    width 200ms ease;
+  z-index: 2;
+}
+
+/* 系统要求减少动态时，指示器直接跳位，不做滑动。 */
+@media (prefers-reduced-motion: reduce) {
+  .layout-tab-bar:not(#layouts .layout-tab-bar)::after {
+    transition: none;
+  }
+}
+
+/*
+ * 集市页：tab 条和下面筛选行都透出面板底色，顶部留 8px 呼吸。
+ * 必须走 opt:style:m3: —— 通用 tab 规则带 :root:not([data-rc-style]) 前缀，
+ * 裸选择器的特异性更低，压不住它的背景和高度。
+ */
+:is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] .layout-tab-bar {
+  /* 集市条是透明的，用 margin 把整条收进内容列，底部横线才和下面那行同宽。 */
+  @apply opt:style:m3:(box-border mx-[16px] my-[0px] h-[57px] items-end bg-transparent px-[0px] pt-[8px]);
+}
+
+:is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] .config-bazaar__title {
+  @apply opt:style:m3:(bg-transparent);
+}

@@ -6,10 +6,14 @@
  * 字号必须写在 .toolbar__text 上——宿主自己给它 12px，会盖掉 item 继承下来的值。
  * 状态层按 M3：hover 8%、pressed / focus 10%，焦点环沿用 .b3-button 的 3px secondary。
  */
+#toolbar {
+  @apply opt:style:m3:(gap-[2px]);
+}
+
 #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close) {
   /* 垂直 padding 不要：高度固定 32 + items-center 已经能居中，垂直 padding 只会把内容盒压小；
    * 水平 7 是给图标按钮撑 32 宽（18 + 7×2）。 */
-  @apply opt:style:m3:(m-[0px] h-[32px] items-center rounded-sm px-[7px] py-[0px]);
+  @apply opt:style:m3:(m-[0px] h-[32px] items-center gap-[2px] rounded-sm px-[7px] py-[0px]);
 
   /* 状态层全部交给 ripple：宿主的 hover 底色不清掉会和 ::before 叠成两层。 */
   &:is(:hover, :active) {

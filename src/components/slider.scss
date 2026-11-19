@@ -157,9 +157,66 @@
 
 /* 动态滚动条：父级 rotate(90deg)，始终复用普通滑块的完整几何。本地 4×32 的 thumb 旋转后是横向 32×4。 */
 @media (hover: hover) and (pointer: fine) {
-  /* 整列（上下按钮 + 滚动条）一起左移 2px；bar 仍相对这列居中。 */
+  /* 整列（上下按钮 + 滚动条）一起左移；bar 仍相对这列居中。 */
   .protyle-scroll {
-    right: 14px;
+    right: 20px;
+  }
+
+  /* 上下跳转按钮按 M3 button XS：32 容器、18 图标；与滚动条留 12px（top/bottom 让出 32 + 12）。 */
+  .protyle-scroll__up,
+  .protyle-scroll__down {
+    @apply opt:style:m3:(flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px]);
+    right: auto;
+    left: calc(50% - 16px);
+  }
+
+  .protyle-scroll__up svg,
+  .protyle-scroll__down svg {
+    @apply opt:style:m3:(h-[18px] w-[18px]);
+  }
+
+  .protyle-scroll__up:hover,
+  .protyle-scroll__down:hover {
+    @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+  }
+
+  .protyle-scroll__up:focus-visible,
+  .protyle-scroll__down:focus-visible {
+    @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
+  }
+
+  .protyle-scroll__up:active,
+  .protyle-scroll__down:active {
+    @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
+  }
+
+  .protyle-scroll__up {
+    top: calc(50% - var(--b3-dynamicscroll-width) / 2 - 44px);
+  }
+
+  .protyle-scroll__down {
+    bottom: calc(50% - var(--b3-dynamicscroll-width) / 2 - 44px);
+  }
+
+  /* 上一屏/下一屏按钮与跳转按钮同档：32 容器、18 图标；位置和 8px 间距保持思源原生。 */
+  .protyle-scroll__page .block__icon {
+    @apply opt:style:m3:(box-border flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px]);
+  }
+
+  .protyle-scroll__page .block__icon svg {
+    @apply opt:style:m3:(h-[18px] w-[18px]);
+  }
+
+  .protyle-scroll__page .block__icon:hover {
+    @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+  }
+
+  .protyle-scroll__page .block__icon:focus-visible {
+    @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
+  }
+
+  .protyle-scroll__page .block__icon:active {
+    @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
   }
 
   /* 思源按 16px 高的滚动条把 top 写成 50% - 8px；32px 几何要重新垂直居中。 */

@@ -221,7 +221,15 @@
     }
   }
 
-  /* 经典风格：保留思源页签骨架，只收掉选中态的描边和投影，hover 用 M3 状态层。 */
+  /* 经典风格：保留思源页签骨架，只收掉选中态的描边和投影，hover 用 M3 状态层。
+   * 页签高度取 Chrome 垂直页签的 30px（kVerticalTabHeight）；上下居中交给条子的
+   * align-items: center，页签间距用 flex gap 8px，不再写入 item 的上下/左右 margin。 */
+  @apply opt:style:m3:tabbar:origin:(items-center gap-[8px]);
+
+  .item:not(.item--readonly) {
+    @apply opt:style:m3:tabbar:origin:(m-[0px] h-[30px] min-h-[30px]);
+  }
+
   .item--focus {
     @apply opt:style:m3:tabbar:origin:(rounded-[6px] bg-surface text-on-surface shadow-none);
   }

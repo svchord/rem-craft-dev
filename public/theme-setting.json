@@ -38,6 +38,27 @@
                 "kind": "attribute",
                 "name": "data-rc-style"
               }
+            },
+            {
+              "id": "tabbar",
+              "type": "select",
+              "title": "$tabbar.title",
+              "description": "$tabbar.description",
+              "default": "chrome",
+              "options": [
+                {
+                  "value": "chrome",
+                  "label": "Chrome 风格"
+                },
+                {
+                  "value": "origin",
+                  "label": "经典风格"
+                }
+              ],
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-tabbar"
+              }
             }
           ]
         },

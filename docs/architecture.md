@@ -524,14 +524,15 @@ for (const [family, palette] of Object.entries(families)) {
 
 ## 7. 维度与变体
 
-### 7.1 四个维度
+### 7.1 五个维度
 
-| 维度 | 属性              | 改什么   | 实现                                                        |
-| ---- | ----------------- | -------- | ----------------------------------------------------------- |
-| 风格 | `data-rc-style`   | 角色取值 | 变体 `opt:style:<value>`                                    |
-| 明暗 | `data-theme-mode` | 颜色     | Token 自动切换，不是变体                                    |
-| 密度 | `data-ui-density` | 组件尺寸 | 由思源自己的 `--b3-ui-*` 驱动，主题不接管                   |
-| 平台 | `data-backend`    | 组件集合 | 变体 `p:desktop` / `p:mobile` / `p:windows`（单条 utility） |
+| 维度     | 属性              | 改什么   | 实现                                                        |
+| -------- | ----------------- | -------- | ----------------------------------------------------------- |
+| 风格     | `data-rc-style`   | 角色取值 | 变体 `opt:style:<value>`                                    |
+| 顶栏页签 | `data-rc-tabbar`  | 页签实现 | 变体 `opt:tabbar:<value>`（`chrome` 默认 / `origin` 经典）  |
+| 明暗     | `data-theme-mode` | 颜色     | Token 自动切换，不是变体                                    |
+| 密度     | `data-ui-density` | 组件尺寸 | 由思源自己的 `--b3-ui-*` 驱动，主题不接管                   |
+| 平台     | `data-backend`    | 组件集合 | 变体 `p:desktop` / `p:mobile` / `p:windows`（单条 utility） |
 
 配色不是独立维度：各风格的品牌词汇不同，配色天然属于风格。
 

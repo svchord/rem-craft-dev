@@ -8,6 +8,7 @@
  */
 export const OPTION_DEFAULTS = {
   style: 'm3',
+  tabbar: 'chrome',
 } as const;
 
 export type OptionName = keyof typeof OPTION_DEFAULTS;

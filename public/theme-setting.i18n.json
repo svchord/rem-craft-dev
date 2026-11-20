@@ -11,6 +11,14 @@
     "default": "Design language. Material 3 is the default and writes no attribute.",
     "zh-CN": "切换主题的设计语言。Material 3 为默认值，此时不写属性。"
   },
+  "tabbar.title": {
+    "default": "Top bar tabs",
+    "zh-CN": "顶栏页签"
+  },
+  "tabbar.description": {
+    "default": "Chrome draws its own tab bar; Classic keeps SiYuan's tab skeleton with theme colors, a clean selected tab, and M3 hover states.",
+    "zh-CN": "Chrome 使用主题自绘的页签栏；经典保留思源页签骨架，只调整配色、选中态与 hover。"
+  },
   "seed.title": {
     "default": "Seed color",
     "zh-CN": "种子色"

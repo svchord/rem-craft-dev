@@ -116,18 +116,21 @@
 
 #layouts .layout-tab-bar .item {
   /* 页签固定 35 高，align-self 贴条子最底沿；条子多高都不影响页签本身的高度。
-   * 水平只由图标/文字/关闭按钮各自的 8（kTabHorizontalPadding）撑开：Chrome 的
-   * GetContentsInsets 20 是相对包含 12px 凹弧外扩的 tab 视图，换算到可见页签就是 8。
+   * 水平内缩 8（kTabHorizontalPadding）：Chrome 的 GetContentsInsets 20 是相对含 12px
+   * 凹弧外扩的 tab 视图，换算到可见页签就是 8；图标/文字/关闭之间的间距交给 gap。
    * 左右各 3 的外边距拼出 6px 页签间隙（Chrome：2×12 外扩 − 18 重叠 = 6，分隔线画在中间）。
    * 底部留 7（= hover 矩形底部空隙），内容整体上移，文字中心和 hover 矩形中心同一条线。 */
-  @apply opt:style:m3:(relative z-[1] box-border mx-[3px] mb-[0px] mt-[0px] h-[35px] min-h-[35px] self-end rounded-[10px_10px_0px_0px] bg-transparent px-[0px] pb-[7px] text-on-surface-variant);
+  @apply opt:style:m3:(relative z-[1] box-border mx-[3px] mb-[0px] mt-[0px] h-[35px] min-h-[35px] self-end gap-[8px] rounded-[10px_10px_0px_0px] bg-transparent px-[8px] pb-[7px] text-on-surface-variant);
   max-width: 232px;
   overflow: visible;
 }
 
-/* 右侧按钮条自己贴住页签（思源的 -8px 外移只够抵消它自己的 4px 内边距）。 */
+/* 右侧按钮条贴住最后一个页签：Chrome 的加号 x = 页签视图右沿 − 12 + 6 + 0
+ * （horizontal_tab_strip_region_view.cc、kNewTabButtonLeadingMargin = 0），
+ * 即可见页签右沿到加号 6px。父容器的 padding-right 20 是给凹弧留的、页签还有 3px 外边距，
+ * 加号只需退到两者之和再让出 6，所以是 -17 = -(20 + 3 - 6)。 */
 #layouts .layout-tab-bar--readonly {
-  padding-left: 0;
+  @apply opt:style:m3:(ml-[-17px] pl-[0px]);
 }
 
 #layouts .layout-tab-bar .item--full {
@@ -199,13 +202,13 @@
 }
 
 #layouts .layout-tab-bar .item__text {
-  @apply opt:style:m3:(px-[8px] text-label-medium font-medium leading-[16px]);
+  @apply opt:style:m3:(p-[0px] text-label-medium font-medium leading-[16px]);
   -webkit-mask-image: none;
   mask-image: none;
 }
 
 #layouts .layout-tab-bar .item__icon {
-  @apply opt:style:m3:(py-[0px] pr-[0px] pl-[8px] leading-[16px]);
+  @apply opt:style:m3:(p-[0px] leading-[16px]);
 }
 
 #layouts .layout-tab-bar .item__icon > img,
@@ -216,7 +219,7 @@
 /* 关闭按钮：Chrome 的可视 hover 圆 16×16（kTabCloseButtonSize），图标矢量自带留白，
  * 这里用 2px 内边距把 × 收到约 10px；外框 28 高，和 Chrome 的点击区一致。 */
 #layouts .layout-tab-bar .item__close {
-  @apply opt:style:m3:(h-[28px] items-center p-[0px_8px_0px_0px]);
+  @apply opt:style:m3:(h-[28px] items-center p-[0px]);
 }
 
 #layouts .layout-tab-bar .item__close svg {

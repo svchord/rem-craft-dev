@@ -1,6 +1,12 @@
 /*
- * 非顶栏的 .layout-tab-bar（设置弹窗、历史弹窗、资源弹窗、数据库视图等）：M3 primary tabs。
- * 顶栏文档页签是另一套（Chrome 式），这里用 :not(#layouts .layout-tab-bar) 排除。
+ * 页签有两类，选择器都叫 .layout-tab-bar，但语义不同：
+ * - 顶栏文档页签（#layouts）：Obsidian 式页签，几何取自 Obsidian app.css 的 .workspace-tab-header。
+ * - 其余所有 .layout-tab-bar（设置弹窗、历史弹窗、资源弹窗、数据库视图等）：M3 primary tabs。
+ * 用 :not(#layouts .layout-tab-bar) 把两者分开，避免改一个把另一个带跑。
+ */
+
+/*
+ * 非顶栏的 layout-tab-bar：M3 primary tabs。
  * M3 规定固定 tab 的宽度由最宽标签决定、组居中或靠前，不给数值上限；
  * 这里按内容宽度排布，只保留 MDC 的 90dp 最小宽度和 264dp 的桌面安全上限。
  */
@@ -89,6 +95,152 @@
   .layout-tab-bar:not(#layouts .layout-tab-bar)::after {
     transition: none;
   }
+}
+
+/*
+ * 顶栏文档页签：照 Obsidian 的 .workspace-tab-header。
+ * 尺寸取 Obsidian：条 40、页签 35、顶部圆角 10、hover 矩形内缩 1/4/4 圆角 8。条子不画底部分隔线。
+ * 选中页签不描边：Obsidian 那圈 box-shadow 用的就是分隔线色，1px 压不住 10px 圆角，
+ * 1x 下会糊成一圈灰边、底部凹弧还会变成带黑框的三角，所以干脆不画。
+ */
+#layouts .layout-tab-bar {
+  @apply opt:style:m3:(relative box-border bg-surface-container py-[0px] border-b-0);
+  height: 100%;
+}
+
+/* 两侧留 20px：第一个/最后一个页签 10px 的外扩凹弧落在 padding 里，不会被滚动容器裁掉。
+ * 右侧「+ / 更多」按钮条不是页签，不吃这份内边距。 */
+#layouts .layout-tab-bar:not(.layout-tab-bar--readonly) {
+  @apply opt:style:m3:(px-[20px]);
+}
+
+#layouts .layout-tab-bar .item {
+  /* 页签固定 35 高，align-self 贴条子最底沿；条子多高都不影响页签本身的高度。 */
+  @apply opt:style:m3:(relative z-[1] box-border mx-[0px] mb-[0px] mt-[0px] h-[35px] min-h-[35px] self-end rounded-[10px_10px_0px_0px] bg-transparent px-[17px] text-on-surface-variant);
+  max-width: 232px;
+  overflow: visible;
+}
+
+/* 右侧按钮条自己贴住页签（思源的 -8px 外移只够抵消它自己的 4px 内边距）。 */
+#layouts .layout-tab-bar--readonly {
+  padding-left: 0;
+}
+
+#layouts .layout-tab-bar .item--full {
+  max-width: none;
+  flex: 1;
+}
+
+/* 形状画在伪元素上，内容必须抬到它上面。 */
+#layouts .layout-tab-bar .item > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 选中页签铺页面底色，底边不留线，和下面的正文连成一片。 */
+#layouts .layout-tab-bar .item--focus {
+  @apply opt:style:m3:(bg-surface text-on-surface shadow-none);
+  z-index: 1;
+}
+
+/*
+ * 外扩凹弧：10×10 的方块铺页面底色，radial-gradient 以页签底角为圆心挖掉一个半径 10 的圆，
+ * 剩下的月牙正好从页签侧边收进条子底沿。渐变由浏览器逐像素抗锯齿，不用 outline/clip-path 描边，
+ * 否则 1px 圆弧在 1x 下会糊成一圈灰台阶。
+ */
+#layouts .layout-tab-bar .item--focus::before,
+#layouts .layout-tab-bar .item--focus::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  @apply opt:style:m3:(text-surface);
+  pointer-events: none;
+}
+
+#layouts .layout-tab-bar .item--focus::before {
+  left: -10px;
+  background-image: radial-gradient(circle 10px at 0 0, transparent 9px, currentColor 10px);
+}
+
+#layouts .layout-tab-bar .item--focus::after {
+  right: -10px;
+  background-image: radial-gradient(circle 10px at 100% 0, transparent 9px, currentColor 10px);
+}
+
+/* 未选中 hover：底色铺在内缩 1/4/4 的矩形上，所以自然浮起、不贴条底边。 */
+#layouts .layout-tab-bar .item:not(.item--focus):not(.item--readonly)::before {
+  content: '';
+  position: absolute;
+  inset: 1px 4px 4px;
+  border-radius: 8px;
+  @apply bg-transparent;
+  pointer-events: none;
+}
+
+#layouts .layout-tab-bar .item:not(.item--focus):not(.item--readonly):hover::before {
+  @apply bg-on-surface/8;
+}
+
+#layouts .layout-tab-bar .item:hover:not(.item--focus):not(.item--readonly) {
+  @apply opt:style:m3:(text-on-surface);
+}
+
+/* 按下比 hover 再深一档（8% → 12%），和 M3 状态层比例一致。 */
+#layouts .layout-tab-bar .item:not(.item--focus):not(.item--readonly):active::before {
+  @apply bg-on-surface/12;
+}
+
+#layouts .layout-tab-bar .item__text {
+  @apply opt:style:m3:(px-[8px] text-label-medium font-medium leading-[16px]);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+#layouts .layout-tab-bar .item__icon {
+  @apply opt:style:m3:(py-[0px] pr-[0px] pl-[8px] leading-[16px]);
+}
+
+#layouts .layout-tab-bar .item__icon > img,
+#layouts .layout-tab-bar .item__icon > svg {
+  @apply opt:style:m3:(h-[16px] w-[16px] mt-[0px]);
+}
+
+#layouts .layout-tab-bar .item__close {
+  @apply opt:style:m3:(p-[0px_8px_0px_0px]);
+}
+
+#layouts .layout-tab-bar .item__close svg {
+  @apply opt:style:m3:(h-[16px] w-[16px] rounded-full p-[2px] opacity-60);
+}
+
+#layouts .layout-tab-bar .item--focus .item__close svg,
+#layouts .layout-tab-bar .item:hover .item__close svg {
+  @apply opt:style:m3:(opacity-100);
+}
+
+#layouts .layout-tab-bar .item__close:hover svg {
+  @apply opt:style:m3:(bg-on-surface/10 opacity-100);
+}
+
+/* 新页签/页签菜单：Chrome 的 28px 圆形按钮。按钮条不是页签，
+ * 不继承页签的内边距和圆角，否则按钮会被推离最后一个页签。 */
+#layouts .layout-tab-bar--readonly .item--readonly {
+  @apply opt:style:m3:(m-[0px] h-[40px] rounded-none bg-transparent px-[0px]);
+  max-width: none;
+}
+
+#layouts .layout-tab-bar--readonly .block__icon {
+  @apply opt:style:m3:(box-border h-[28px] w-[28px] justify-center rounded-full p-[6px]);
+}
+
+#layouts .layout-tab-bar--readonly .block__icon svg {
+  @apply opt:style:m3:(h-[16px] w-[16px]);
+}
+
+#layouts .layout-tab-bar--readonly .block__icon:hover {
+  @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
 }
 
 /*

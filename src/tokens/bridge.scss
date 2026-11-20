@@ -6,7 +6,7 @@
   --b3-theme-primary-lighter: color-mix(in oklab, var(--rc-color-primary) 38%, transparent);
   --b3-theme-primary-lightest: color-mix(in oklab, var(--rc-color-primary) 12%, transparent);
   --b3-theme-secondary: var(--rc-color-secondary);
-  --b3-theme-background: var(--rc-color-background);
+  --b3-theme-background: var(--rc-color-surface);
   --b3-theme-background-light: var(--rc-color-surface-variant);
   --b3-theme-surface: var(--rc-color-surface-container-low);
   --b3-theme-surface-light: color-mix(in oklab, var(--rc-color-surface-container) 86%, transparent);
@@ -105,7 +105,8 @@
   --b3-graph-hl-point: var(--rc-static-orange-40);
   --b3-graph-hl-line: var(--rc-static-red-40);
 
-  --b3-body-background: var(--rc-color-surface-container);
+  /* 页面底层用 background 角色；M3 默认由 app-background.scss 覆盖为 primary-container。 */
+  --b3-body-background: var(--rc-color-background);
   --b3-toolbar-color: color-mix(in oklab, var(--rc-color-on-surface) 68%, transparent);
   --b3-toolbar-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
   --b3-border-color: var(--rc-color-outline-variant);

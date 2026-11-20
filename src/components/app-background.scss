@@ -1,0 +1,9 @@
+/* M3 默认全局底色；选择 surface 时回到 #f0f4f9（同时用于 Fluent 的原生回退）。 */
+:root:not([data-rc-style]) body,
+:root[data-rc-style='m3'] body {
+  @apply bg-primary-container;
+}
+
+:root[data-rc-app-background='surface'] body {
+  @apply bg-surface-container;
+}

@@ -1,5 +1,103 @@
-/* 预留：Fluent 覆盖入口；所有 :root 必须带 [data-rc-style='fluent']。 */
+/* Fluent 占位风格：与 material 相同的 --rc-color-* 契约，值使用思源原生主题色。 */
 
 :root[data-rc-style='fluent'] {
-  /* 暂无覆盖。 */
+  --rc-color-background: #ebecf0;
+  --rc-color-on-background: #222;
+  --rc-color-surface: #fff;
+  --rc-color-on-surface: #5f6368;
+  --rc-color-surface-variant: #f6f6f6;
+  --rc-color-on-surface-variant: #5f6368;
+  --rc-color-surface-dim: #f6f6f6;
+  --rc-color-surface-bright: #fff;
+  --rc-color-surface-container-lowest: #fff;
+  --rc-color-surface-container-low: #f6f6f6;
+  --rc-color-surface-container: #f6f6f6;
+  --rc-color-surface-container-high: #f6f6f6;
+  --rc-color-surface-container-highest: #e0e0e0;
+  --rc-color-inverse-surface: #222;
+  --rc-color-inverse-on-surface: #fff;
+  --rc-color-outline: #c8ccd6;
+  --rc-color-outline-variant: #e0e0e0;
+  --rc-color-shadow: #000;
+  --rc-color-scrim: #000;
+  --rc-color-primary: #3575f0;
+  --rc-color-on-primary: #fff;
+  --rc-color-primary-container: #e8f0fe;
+  --rc-color-on-primary-container: #174ea6;
+  --rc-color-inverse-primary: #aecbfa;
+  --rc-color-primary-fixed: #d2e3fc;
+  --rc-color-primary-fixed-dim: #aecbfa;
+  --rc-color-on-primary-fixed: #174ea6;
+  --rc-color-on-primary-fixed-variant: #1a73e8;
+  --rc-color-secondary: #ff9200;
+  --rc-color-on-secondary: #fff;
+  --rc-color-secondary-container: #ffe0b2;
+  --rc-color-on-secondary-container: #6b3d00;
+  --rc-color-secondary-fixed: #ffecb3;
+  --rc-color-secondary-fixed-dim: #ffd54f;
+  --rc-color-on-secondary-fixed: #4e2600;
+  --rc-color-on-secondary-fixed-variant: #8a5300;
+  --rc-color-tertiary: #146c2e;
+  --rc-color-on-tertiary: #fff;
+  --rc-color-tertiary-container: #c4eed0;
+  --rc-color-on-tertiary-container: #0b3d1a;
+  --rc-color-tertiary-fixed: #c4eed0;
+  --rc-color-tertiary-fixed-dim: #86d993;
+  --rc-color-on-tertiary-fixed: #0b3d1a;
+  --rc-color-on-tertiary-fixed-variant: #146c2e;
+  --rc-color-error: #d23f31;
+  --rc-color-on-error: #fff;
+  --rc-color-error-container: #fce8e6;
+  --rc-color-on-error-container: #a50e0e;
+}
+
+:root[data-rc-style='fluent'][data-theme-mode='dark'] {
+  --rc-color-background: #2e3236;
+  --rc-color-on-background: #dadada;
+  --rc-color-surface: #1e1e1e;
+  --rc-color-on-surface: #9aa0a6;
+  --rc-color-surface-variant: #2c2c2c;
+  --rc-color-on-surface-variant: #bababa;
+  --rc-color-surface-dim: #1e1e1e;
+  --rc-color-surface-bright: #2c2c2c;
+  --rc-color-surface-container-lowest: #121212;
+  --rc-color-surface-container-low: #2c2c2c;
+  --rc-color-surface-container: #2c2c2c;
+  --rc-color-surface-container-high: #333538;
+  --rc-color-surface-container-highest: #3c4043;
+  --rc-color-inverse-surface: #dadada;
+  --rc-color-inverse-on-surface: #1e1e1e;
+  --rc-color-outline: #545454;
+  --rc-color-outline-variant: #545454;
+  --rc-color-shadow: #000;
+  --rc-color-scrim: #000;
+  --rc-color-primary: #8ab4f8;
+  --rc-color-on-primary: #202124;
+  --rc-color-primary-container: #004a77;
+  --rc-color-on-primary-container: #c2e7ff;
+  --rc-color-inverse-primary: #005ac1;
+  --rc-color-primary-fixed: #004a77;
+  --rc-color-primary-fixed-dim: #79a8f2;
+  --rc-color-on-primary-fixed: #c2e7ff;
+  --rc-color-on-primary-fixed-variant: #aac7ff;
+  --rc-color-secondary: #ffb74d;
+  --rc-color-on-secondary: #1e1e1e;
+  --rc-color-secondary-container: #633b00;
+  --rc-color-on-secondary-container: #ffddb0;
+  --rc-color-secondary-fixed: #633b00;
+  --rc-color-secondary-fixed-dim: #ffb74d;
+  --rc-color-on-secondary-fixed: #ffddb0;
+  --rc-color-on-secondary-fixed-variant: #ffddb0;
+  --rc-color-tertiary: #86d993;
+  --rc-color-on-tertiary: #1e1e1e;
+  --rc-color-tertiary-container: #00531b;
+  --rc-color-on-tertiary-container: #a1f4ac;
+  --rc-color-tertiary-fixed: #00531b;
+  --rc-color-tertiary-fixed-dim: #86d993;
+  --rc-color-on-tertiary-fixed: #a1f4ac;
+  --rc-color-on-tertiary-fixed-variant: #86d993;
+  --rc-color-error: #f28b82;
+  --rc-color-on-error: #1e1e1e;
+  --rc-color-error-container: #8c1d18;
+  --rc-color-on-error-container: #f9dedc;
 }

@@ -3,13 +3,49 @@
     "default": "Appearance",
     "zh-CN": "外观"
   },
+  "appBackground.title": {
+    "default": "App background",
+    "zh-CN": "全局底色"
+  },
+  "appBackground.description": {
+    "default": "The bottom-most window background behind the panels.",
+    "zh-CN": "面板后面的最底层窗口底色。"
+  },
+  "appBackground.primary": {
+    "default": "Primary container",
+    "zh-CN": "主色容器"
+  },
+  "appBackground.surface": {
+    "default": "Surface container",
+    "zh-CN": "表面容器"
+  },
+  "sideBackground.title": {
+    "default": "Side window background",
+    "zh-CN": "侧边窗口底色"
+  },
+  "sideBackground.description": {
+    "default": "Choose the side window background role.",
+    "zh-CN": "选择侧边窗口底色使用的角色。"
+  },
+  "sideBackground.transparent": {
+    "default": "Transparent",
+    "zh-CN": "透明"
+  },
+  "sideBackground.surfaceContainer": {
+    "default": "Surface container",
+    "zh-CN": "表面容器"
+  },
+  "sideBackground.surface": {
+    "default": "Surface",
+    "zh-CN": "表面"
+  },
   "style.title": {
     "default": "Style",
     "zh-CN": "风格"
   },
   "style.description": {
-    "default": "Design language. Material 3 is the default and writes no attribute.",
-    "zh-CN": "切换主题的设计语言。Material 3 为默认值，此时不写属性。"
+    "default": "Design language. Material 3 is the default; Fluent is a placeholder for now.",
+    "zh-CN": "切换主题的设计语言。Material 3 为默认值，Fluent 暂为占位。"
   },
   "tabbar.title": {
     "default": "Top bar tabs",
@@ -31,8 +67,8 @@
     "default": "General",
     "zh-CN": "通用"
   },
-  "group.color": {
-    "default": "Color",
-    "zh-CN": "配色"
+  "group.function": {
+    "default": "Function",
+    "zh-CN": "功能"
   }
 }

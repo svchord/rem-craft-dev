@@ -43,8 +43,10 @@ const toBlocks = (css: string): Block[] =>
   }));
 
 const compiledCss = compile(join(srcDir, 'theme.scss'), { loadPaths: [join(repoRoot, 'node_modules')] }).css;
-const declarations = toDeclarations(compiledCss);
-const blocks = toBlocks(compiledCss);
+const allBlocks = toBlocks(compiledCss);
+// Fluent 是独立的契约覆盖块，不重复计入 M3 设计层的变量计数。
+const blocks = allBlocks.filter((block) => !/data-rc-style\s*=\s*['"]?fluent/.test(block.selector));
+const declarations = blocks.flatMap((block) => block.declarations);
 const uniqueNames = [...new Set(declarations.map((declaration) => declaration.name))];
 
 const countMatching = (pattern: RegExp) => declarations.filter((declaration) => pattern.test(declaration.name)).length;
@@ -551,7 +553,7 @@ describe('token layer / B4 no component selectors', () => {
   it('only declares :root / :root[attr] selectors', () => {
     const violations = tokenFiles.flatMap((file) =>
       selectorsOf(readFileSync(file, 'utf8'))
-        .filter((selector) => !/^:root(\[[^\]]*\])?$/.test(selector))
+        .filter((selector) => !/^:root(\[[^\]]*\])*$/.test(selector))
         .map((selector) => file + ': ' + selector)
     );
     expect(violations).toEqual([]);

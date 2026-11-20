@@ -89,7 +89,7 @@
  * 选中页签不描边：1px 压不住 10px 圆角，1x 下会糊成一圈灰边、底部凹弧还会变成带黑框的三角。
  */
 #layouts .layout-tab-bar {
-  @apply opt:style:m3:tabbar:chrome:(relative box-border gap-[6px] bg-surface-container py-[0px] border-b-0 h-full);
+  @apply opt:style:m3:tabbar:chrome:(relative box-border gap-[6px] bg-transparent py-[0px] border-b-0 h-full);
 
   /* 两侧留 20px：第一个/最后一个页签 10px 的外扩凹弧落在 padding 里，不会被滚动容器裁掉。
    * 右侧「+ / 更多」按钮条不是页签，不吃这份内边距。 */

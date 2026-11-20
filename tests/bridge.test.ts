@@ -55,9 +55,9 @@ describe('bridge layer / B3 coverage', () => {
     expect(names).toHaveLength(138);
   });
 
-  it('maps the app body background to the page surface role', () => {
+  it('maps the base app body background to the background role', () => {
     const bodyBackground = declarations.find((declaration) => declaration.name === '--b3-body-background');
-    expect(bodyBackground?.value).toBe('var(--rc-color-surface-container)');
+    expect(bodyBackground?.value).toBe('var(--rc-color-background)');
   });
 
   it('accounts for all 147 color slots: 137 taken over + 10 keyword slots', () => {

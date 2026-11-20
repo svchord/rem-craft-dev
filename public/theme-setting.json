@@ -2,14 +2,22 @@
   "features": {
     "ripple": {
       "tab": "general",
-      "group": "ripple",
-      "selector": ".dock__item, .b3-menu__item, .config__side .b3-list-item, .b3-button:not(:disabled), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly)",
+      "group": "function",
+      "groupTitle": "$group.function",
+      "showWhen": {
+        "style": "m3"
+      },
+      "selector": ".b3-menu__item, .config__side .b3-list-item, .b3-button:not(:disabled), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly)",
       "className": "rc-ripple",
       "duration": 450
     },
     "slider": {
       "tab": "general",
-      "group": "slider"
+      "group": "function",
+      "groupTitle": "$group.function",
+      "showWhen": {
+        "style": "m3"
+      }
     }
   },
   "tabs": [
@@ -32,11 +40,67 @@
                 {
                   "value": "m3",
                   "label": "Material 3"
+                },
+                {
+                  "value": "fluent",
+                  "label": "Fluent（占位）"
                 }
               ],
               "apply": {
                 "kind": "attribute",
                 "name": "data-rc-style"
+              }
+            },
+            {
+              "id": "appBackground",
+              "type": "select",
+              "title": "$appBackground.title",
+              "description": "$appBackground.description",
+              "default": "primary",
+              "options": [
+                {
+                  "value": "primary",
+                  "label": "$appBackground.primary"
+                },
+                {
+                  "value": "surface",
+                  "label": "$appBackground.surface"
+                }
+              ],
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-app-background"
+              },
+              "showWhen": {
+                "style": "m3"
+              }
+            },
+            {
+              "id": "sideBackground",
+              "type": "select",
+              "title": "$sideBackground.title",
+              "description": "$sideBackground.description",
+              "default": "surface-container",
+              "options": [
+                {
+                  "value": "transparent",
+                  "label": "$sideBackground.transparent"
+                },
+                {
+                  "value": "surface-container",
+                  "label": "$sideBackground.surfaceContainer"
+                },
+                {
+                  "value": "surface",
+                  "label": "$sideBackground.surface"
+                }
+              ],
+              "showWhen": {
+                "style": "m3"
+              },
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-side-background"
               }
             },
             {
@@ -58,14 +122,11 @@
               "apply": {
                 "kind": "attribute",
                 "name": "data-rc-tabbar"
+              },
+              "showWhen": {
+                "style": "m3"
               }
-            }
-          ]
-        },
-        {
-          "id": "color",
-          "title": "$group.color",
-          "items": [
+            },
             {
               "id": "seed",
               "type": "color",

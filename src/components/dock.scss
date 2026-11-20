@@ -1,3 +1,20 @@
+/* 侧边窗口底色：surface-container（#f0f4f9），和编辑区白色形成层级。 */
+.layout__dockl,
+.layout__dockr {
+  @apply opt:style:m3:(bg-surface-container);
+}
+
+/* 侧边窗口底色的另外两个角色。 */
+:root[data-rc-side-background='transparent'] .layout__dockl,
+:root[data-rc-side-background='transparent'] .layout__dockr {
+  @apply bg-transparent;
+}
+
+:root[data-rc-side-background='surface'] .layout__dockl,
+:root[data-rc-side-background='surface'] .layout__dockr {
+  @apply bg-surface;
+}
+
 /* 停靠栏：M3 square icon button，32dp 容器 / 18dp 图标。 */
 .dock {
   @apply opt:style:m3:(flex w-[44px] flex-col gap-md pb-xs);
@@ -15,20 +32,7 @@
 
     &--active,
     &--activefocus {
-      @apply opt:style:m3:(bg-secondary-container text-primary);
-    }
-
-    /* 水波纹用 currentColor 叠 opacity；普通 item 的颜色是 68% 透明度的 on-surface，
-     * 直接继承会让 8% 的 hover 层再打一次折，这里给 surface 一个不透明的 on-surface。
-     * 选中项本身是实色，保持继承（primary / on-primary）。 */
-    &:not(.dock__item--active):not(.dock__item--activefocus) .rc-ripple-surface {
-      @apply opt:style:m3:(text-on-surface);
-    }
-
-    /* 状态层（hover / pressed）全部交给 ripple：宿主 .dock__item:hover 自己会铺 8%，
-     * 不清掉就会和 ::before 叠成两层。选中项保留自己的底色。 */
-    &:not(.dock__item--active):not(.dock__item--activefocus):is(:hover, :active) {
-      @apply opt:style:m3:(bg-transparent);
+      @apply opt:style:m3:(bg-surface text-on-surface);
     }
 
     &:focus-visible {

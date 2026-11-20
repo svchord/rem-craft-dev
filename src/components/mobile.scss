@@ -7,8 +7,7 @@
 
 #menu > .toolbar,
 #model > .toolbar {
-  @apply opt:style:m3:(h-[64px] bg-surface-container text-on-surface border-b-0 py-[0px]);
-  @apply pl-[max(4px,env(safe-area-inset-left))] pr-[max(4px,env(safe-area-inset-right))];
+  @apply opt:style:m3:(h-[64px] bg-surface-container text-on-surface border-b-0 py-[0px] pl-[max(4px,env(safe-area-inset-left))] pr-[max(4px,env(safe-area-inset-right))]);
 
   .toolbar__text {
     @apply opt:style:m3:(text-title-large font-normal text-on-surface important-pl-[16px]);
@@ -32,11 +31,9 @@
 
     &::before {
       @apply content-[''] absolute left-[16px] inset-y-0 my-auto h-[24px] w-[24px] bg-current text-on-surface pointer-events-none;
-      /* mask-* 没有对应工具类，保留原生属性；几何直接复用宿主 #iconSearch。 */
+      /* mask-image 只能写原生：data URL 里的空格在任意值语法中会被下划线转义吃掉。几何复用宿主 #iconSearch。 */
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E");
-      mask-repeat: no-repeat;
-      mask-position: center;
-      mask-size: 24px 24px;
+      @apply [mask-repeat:no-repeat] [mask-position:center] [mask-size:24px_24px];
     }
 
     .b3-text-field {

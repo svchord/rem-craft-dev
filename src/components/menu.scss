@@ -17,8 +17,7 @@
     @apply opt:style:m3:(py-2);
 
     .b3-menu__item {
-      @apply opt:style:m3:(my-[0px] flex h-[32px] items-center rounded-sm px-sm text-body-medium);
-      @apply relative overflow-hidden;
+      @apply opt:style:m3:(relative overflow-hidden my-[0px] flex h-[32px] items-center rounded-sm px-sm text-body-medium);
     }
   }
 

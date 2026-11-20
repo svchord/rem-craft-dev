@@ -45,9 +45,8 @@
   }
 
   &::-webkit-slider-thumb {
-    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none);
-    -webkit-appearance: none;
-    @apply mt-[-#{$thumb-offset}];
+    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none [-webkit-appearance:none] mt-[-#{$thumb-offset}]);
+    /* 只写 -webkit- 前缀：appearance-none 会同时输出标准属性，多出一条宿主没有的声明。 */
   }
 
   &::-moz-range-track {
@@ -55,7 +54,7 @@
   }
 
   &::-moz-range-progress {
-    background: transparent;
+    @apply [background:transparent];
   }
 
   &::-moz-range-thumb {
@@ -81,11 +80,11 @@
     --slider-thumb-visual-radius: 1px;
 
     &::-webkit-slider-thumb {
-      transform: scaleX(0.5);
+      @apply [transform:scaleX(0.5)];
     }
 
     &::-moz-range-thumb {
-      transform: scaleX(0.5);
+      @apply [transform:scaleX(0.5)];
     }
   }
 
@@ -119,7 +118,7 @@
       var(--slider-fraction) 0,
       var(--slider-fraction) 100%,
       var(--slider-fraction) 50%;
-    background-repeat: no-repeat;
+    @apply bg-no-repeat;
 
     &::-webkit-slider-thumb {
       @apply opacity-0;
@@ -159,75 +158,68 @@
 @media (hover: hover) and (pointer: fine) {
   /* 整列（上下按钮 + 滚动条）一起左移；bar 仍相对这列居中。 */
   .protyle-scroll {
-    right: 20px;
-  }
+    @apply opt:style:m3:(right-[20px]);
 
-  /* 上下跳转按钮按 M3 button XS：32 容器、18 图标；与滚动条留 12px（top/bottom 让出 32 + 12）。 */
-  .protyle-scroll__up,
-  .protyle-scroll__down {
-    @apply opt:style:m3:(flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px]);
-    right: auto;
-    left: calc(50% - 16px);
-  }
+    /* 上下跳转按钮按 M3 button XS：32 容器、18 图标；与滚动条留 12px（top/bottom 让出 32 + 12）。 */
+    &__up,
+    &__down {
+      @apply opt:style:m3:(flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px] right-auto left-[calc(50%-16px)]);
 
-  .protyle-scroll__up svg,
-  .protyle-scroll__down svg {
-    @apply opt:style:m3:(h-[18px] w-[18px]);
-  }
+      svg {
+        @apply opt:style:m3:(h-[18px] w-[18px]);
+      }
 
-  .protyle-scroll__up:hover,
-  .protyle-scroll__down:hover {
-    @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
-  }
+      &:hover {
+        @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+      }
 
-  .protyle-scroll__up:focus-visible,
-  .protyle-scroll__down:focus-visible {
-    @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
-  }
+      &:focus-visible {
+        @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
+      }
 
-  .protyle-scroll__up:active,
-  .protyle-scroll__down:active {
-    @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
-  }
+      &:active {
+        @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
+      }
+    }
 
-  .protyle-scroll__up {
-    top: calc(50% - var(--b3-dynamicscroll-width) / 2 - 44px);
-  }
+    &__up {
+      @apply top-[calc(50%-var(--b3-dynamicscroll-width)/2-44px)];
+    }
 
-  .protyle-scroll__down {
-    bottom: calc(50% - var(--b3-dynamicscroll-width) / 2 - 44px);
-  }
+    &__down {
+      @apply bottom-[calc(50%-var(--b3-dynamicscroll-width)/2-44px)];
+    }
 
-  /* 上一屏/下一屏按钮与跳转按钮同档：32 容器、18 图标；位置和 8px 间距保持思源原生。 */
-  .protyle-scroll__page .block__icon {
-    @apply opt:style:m3:(box-border flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px]);
-  }
+    /* 上一屏/下一屏按钮与跳转按钮同档：32 容器、18 图标；位置和 8px 间距保持思源原生。 */
+    &__page .block__icon {
+      @apply opt:style:m3:(box-border flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px]);
 
-  .protyle-scroll__page .block__icon svg {
-    @apply opt:style:m3:(h-[18px] w-[18px]);
-  }
+      svg {
+        @apply opt:style:m3:(h-[18px] w-[18px]);
+      }
 
-  .protyle-scroll__page .block__icon:hover {
-    @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
-  }
+      &:hover {
+        @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+      }
 
-  .protyle-scroll__page .block__icon:focus-visible {
-    @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
-  }
+      &:focus-visible {
+        @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
+      }
 
-  .protyle-scroll__page .block__icon:active {
-    @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
-  }
+      &:active {
+        @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
+      }
+    }
 
-  /* 思源按 16px 高的滚动条把 top 写成 50% - 8px；32px 几何要重新垂直居中。 */
-  .protyle-scroll__bar {
-    top: calc(50% - 16px);
-    right: calc(8px - var(--b3-dynamicscroll-width) / 2);
-  }
+    /* 思源按 16px 高的滚动条把 top 写成 50% - 8px；32px 几何要重新垂直居中。 */
+    &__bar {
+      @apply top-[calc(50%-16px)] right-[calc(8px-var(--b3-dynamicscroll-width)/2)];
 
-  .protyle-scroll__bar .b3-slider {
-    @apply w-[var(--b3-dynamicscroll-width)];
-    @include rc-slider(32px, 12px, 4px, 32px, 4px);
+      .b3-slider {
+        @apply w-[var(--b3-dynamicscroll-width)];
+        @include rc-slider(32px, 12px, 4px, 32px, 4px);
+      }
+    }
   }
 }
 
@@ -249,5 +241,5 @@
 /* 插件装饰层也跟随 M3 的按下/聚焦宽度；transform 只影响视觉，不改变命中区。 */
 .b3-slider.rc-slider--enhanced:active ~ .rc-slider-thumb-visual,
 .b3-slider.rc-slider--enhanced:focus-visible ~ .rc-slider-thumb-visual {
-  transform: scaleX(0.5);
+  @apply [transform:scaleX(0.5)];
 }

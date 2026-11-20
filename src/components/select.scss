@@ -21,16 +21,18 @@ $select-padding-inline: 12px;
    * 下拉会退回 UA 原生样式。这里用同一组平台类限定，避免写永远不生效的规则。
    */
   @supports (appearance: base-select) {
-    :is(.body--windows, .body--linux) &::picker(select) {
-      @apply opt:style:m3:(rounded-xs border-0 bg-surface-container p-sm shadow-level2);
-    }
+    :is(.body--windows, .body--linux) & {
+      &::picker(select) {
+        @apply opt:style:m3:(rounded-xs border-0 bg-surface-container p-sm shadow-level2);
+      }
 
-    :is(.body--windows, .body--linux) & option {
-      @apply opt:style:m3:(h-[32px] rounded-xs px-sm text-label-large font-medium leading-[20px]);
-    }
+      option {
+        @apply opt:style:m3:(h-[32px] rounded-xs px-sm text-label-large font-medium leading-[20px]);
+      }
 
-    :is(.body--windows, .body--linux) & option:checked {
-      @apply opt:style:m3:(important-bg-secondary-container important-text-on-secondary-container);
+      option:checked {
+        @apply opt:style:m3:(important-bg-secondary-container important-text-on-secondary-container);
+      }
     }
   }
 }

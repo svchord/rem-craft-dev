@@ -12,88 +12,73 @@
  */
 .layout-tab-bar:not(#layouts .layout-tab-bar) {
   /* M3 tabs 容器不留水平内边距，16dp 在 tab 自己身上。 */
-  @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-surface-container px-[0px] py-[0px] border-b border-outline-variant);
-  justify-content: flex-start;
-  position: relative;
-}
-
-/* M3 primary tab comp token：容器 48、左右 padding 16、label title-small 14/20 500。 */
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item {
-  @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[16px] text-title-small font-medium text-on-surface-variant);
-  flex: 0 0 auto;
-  min-width: 90px;
-  max-width: 264px;
-}
-
-/*
- * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
- * 水波纹在时状态层由 .rc-ripple-surface 的 ::before 负责，CSS 底色必须清掉，
- * 否则 8% + 8% 叠成 15%，比 M3 规范重一倍。
- */
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--focus):hover {
-  @apply opt:style:m3:(text-on-surface);
-}
-
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--focus):not(:has(.rc-ripple-surface)):hover {
-  @apply opt:style:m3:(bg-on-surface/8);
-}
-
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--focus):not(:has(.rc-ripple-surface)):active {
-  @apply opt:style:m3:(bg-primary/12);
-}
-
-/* 选中态：primary 文字；状态层用 primary（hover 8% / pressed 12%），并清掉宿主的底色和内描边。 */
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus {
-  @apply opt:style:m3:(bg-transparent text-primary shadow-none);
-}
-
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus:not(:has(.rc-ripple-surface)):hover {
-  @apply opt:style:m3:(bg-primary/8);
-}
-
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus:not(:has(.rc-ripple-surface)):active {
-  @apply opt:style:m3:(bg-primary/12);
-}
-
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item__text {
-  @apply opt:style:m3:(px-[0px] text-title-small font-medium leading-[20px]);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-/*
- * 底部指示器：思源的 Chromium 支持 anchor positioning，直接用 bar 的 ::after
- * 锚定当前 tab，切换时 left/width 过渡成滑动。不需要 CSS 兜底分支。
- */
-.layout-tab-bar:not(#layouts .layout-tab-bar) {
+  @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-surface-container px-[0px] py-[0px] border-b border-outline-variant relative justify-start);
+  /* anchor-* 只能写原生：任意值语法会把 --tab-active 改写成 var(--tab-active)，指向一个不存在的变量。
+   * 底部指示器用 anchor positioning 锚定当前 tab，作用域收在条子内。 */
   anchor-scope: --tab-active;
-}
 
-.layout-tab-bar:not(#layouts .layout-tab-bar) .item--focus {
-  anchor-name: --tab-active;
-}
+  /* M3 primary tab comp token：容器 48、左右 padding 16、label title-small 14/20 500。 */
+  .item {
+    @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[16px] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] min-w-[90px] max-w-[264px]);
 
-.layout-tab-bar:not(#layouts .layout-tab-bar)::after {
-  content: '';
-  position: absolute;
-  position-anchor: --tab-active;
-  left: calc(anchor(left) + 2px);
-  width: calc(anchor-size(width) - 4px);
-  bottom: 0;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  @apply bg-primary;
-  pointer-events: none;
-  transition:
-    left 250ms cubic-bezier(0.2, 0, 0, 1),
-    width 200ms ease;
-  z-index: 2;
-}
+    /*
+     * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
+     * 水波纹在时状态层由 .rc-ripple-surface 的 ::before 负责，CSS 底色必须清掉，
+     * 否则 8% + 8% 叠成 15%，比 M3 规范重一倍。
+     */
+    &:not(.item--focus):hover {
+      @apply opt:style:m3:(text-on-surface);
+    }
 
-/* 系统要求减少动态时，指示器直接跳位，不做滑动。 */
-@media (prefers-reduced-motion: reduce) {
-  .layout-tab-bar:not(#layouts .layout-tab-bar)::after {
-    transition: none;
+    &:not(.item--focus):not(:has(.rc-ripple-surface)):hover {
+      @apply opt:style:m3:(bg-on-surface/8);
+    }
+
+    &:not(.item--focus):not(:has(.rc-ripple-surface)):active {
+      @apply opt:style:m3:(bg-primary/12);
+    }
+
+    /* 选中态：primary 文字；状态层用 primary（hover 8% / pressed 12%），并清掉宿主的底色和内描边。 */
+    &--focus {
+      @apply opt:style:m3:(bg-transparent text-primary shadow-none);
+      /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
+      anchor-name: --tab-active;
+
+      &:not(:has(.rc-ripple-surface)):hover {
+        @apply opt:style:m3:(bg-primary/8);
+      }
+
+      &:not(:has(.rc-ripple-surface)):active {
+        @apply opt:style:m3:(bg-primary/12);
+      }
+    }
+
+    &__text {
+      @apply opt:style:m3:(px-[0px] text-title-small font-medium leading-[20px]);
+      /* 前缀 + 标准必须分两条 @apply：同一条里 UnoCSS 合成一条规则、只留 -webkit。 */
+      @apply opt:style:m3:([-webkit-mask-image:none]);
+      @apply opt:style:m3:([mask-image:none]);
+    }
+  }
+
+  /*
+   * 底部指示器：思源的 Chromium 支持 anchor positioning，直接用 bar 的 ::after
+   * 锚定当前 tab，切换时 left/width 过渡成滑动。不需要 CSS 兜底分支。
+   */
+  &::after {
+    @apply opt:style:m3:(absolute bottom-0 z-[2] h-[3px] rounded-[3px_3px_0_0] bg-primary content-[''] pointer-events-none left-[calc(anchor(left)+2px)] w-[calc(anchor-size(width)-4px)]);
+    /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
+    position-anchor: --tab-active;
+    transition:
+      left 250ms cubic-bezier(0.2, 0, 0, 1),
+      width 200ms ease;
+  }
+
+  /* 系统要求减少动态时，指示器直接跳位，不做滑动。 */
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      @apply opt:style:m3:(transition-none);
+    }
   }
 }
 
@@ -104,154 +89,137 @@
  * 选中页签不描边：1px 压不住 10px 圆角，1x 下会糊成一圈灰边、底部凹弧还会变成带黑框的三角。
  */
 #layouts .layout-tab-bar {
-  @apply opt:style:m3:(relative box-border bg-surface-container py-[0px] border-b-0);
-  height: 100%;
-}
+  @apply opt:style:m3:(relative box-border bg-surface-container py-[0px] border-b-0 h-full);
 
-/* 两侧留 20px：第一个/最后一个页签 10px 的外扩凹弧落在 padding 里，不会被滚动容器裁掉。
- * 右侧「+ / 更多」按钮条不是页签，不吃这份内边距。 */
-#layouts .layout-tab-bar:not(.layout-tab-bar--readonly) {
-  @apply opt:style:m3:(px-[20px]);
-}
+  /* 两侧留 20px：第一个/最后一个页签 10px 的外扩凹弧落在 padding 里，不会被滚动容器裁掉。
+   * 右侧「+ / 更多」按钮条不是页签，不吃这份内边距。 */
+  &:not(.layout-tab-bar--readonly) {
+    @apply opt:style:m3:(px-[20px]);
+  }
 
-#layouts .layout-tab-bar .item {
-  /* 页签固定 35 高，align-self 贴条子最底沿；条子多高都不影响页签本身的高度。
-   * 水平内缩 8（kTabHorizontalPadding）：Chrome 的 GetContentsInsets 20 是相对含 12px
-   * 凹弧外扩的 tab 视图，换算到可见页签就是 8；图标/文字/关闭之间的间距交给 gap。
-   * 左右各 3 的外边距拼出 6px 页签间隙（Chrome：2×12 外扩 − 18 重叠 = 6，分隔线画在中间）。
-   * 底部留 7（= hover 矩形底部空隙），内容整体上移，文字中心和 hover 矩形中心同一条线。 */
-  @apply opt:style:m3:(relative z-[1] box-border mx-[3px] mb-[0px] mt-[0px] h-[35px] min-h-[35px] self-end gap-[8px] rounded-[10px_10px_0px_0px] bg-transparent px-[8px] pb-[7px] text-on-surface-variant);
-  max-width: 232px;
-  overflow: visible;
-}
+  .item {
+    /* 页签固定 35 高，align-self 贴条子最底沿；条子多高都不影响页签本身的高度。
+     * 水平内缩 8（kTabHorizontalPadding）：Chrome 的 GetContentsInsets 20 是相对含 12px
+     * 凹弧外扩的 tab 视图，换算到可见页签就是 8；图标/文字/关闭之间的间距交给 gap。
+     * 左右各 3 的外边距拼出 6px 页签间隙（Chrome：2×12 外扩 − 18 重叠 = 6，分隔线画在中间）。
+     * 底部留 7（= hover 矩形底部空隙），内容整体上移，文字中心和 hover 矩形中心同一条线。 */
+    @apply opt:style:m3:(relative z-[1] box-border mx-[3px] mb-[0px] mt-[0px] h-[35px] min-h-[35px] self-end gap-[8px] rounded-[10px_10px_0px_0px] bg-transparent px-[8px] pb-[7px] text-on-surface-variant max-w-[232px] overflow-visible);
 
-/* 右侧按钮条贴住最后一个页签：Chrome 的加号 x = 页签视图右沿 − 12 + 6 + 0
- * （horizontal_tab_strip_region_view.cc、kNewTabButtonLeadingMargin = 0），
- * 即可见页签右沿到加号 6px。父容器的 padding-right 20 是给凹弧留的、页签还有 3px 外边距，
- * 加号只需退到两者之和再让出 6，所以是 -17 = -(20 + 3 - 6)。 */
-#layouts .layout-tab-bar--readonly {
-  @apply opt:style:m3:(ml-[-17px] pl-[0px]);
-}
+    &--full {
+      @apply opt:style:m3:(max-w-none flex-1);
+    }
 
-#layouts .layout-tab-bar .item--full {
-  max-width: none;
-  flex: 1;
-}
+    /* 形状画在伪元素上，内容必须抬到它上面。 */
+    > * {
+      @apply opt:style:m3:(relative z-[1]);
+    }
 
-/* 形状画在伪元素上，内容必须抬到它上面。 */
-#layouts .layout-tab-bar .item > * {
-  position: relative;
-  z-index: 1;
-}
+    /* 选中页签铺页面底色，底边不留线，和下面的正文连成一片。 */
+    &--focus {
+      /* z-index 必须写在 opt: 里：.item 的 z-index 走 opt: 带了 :root 前缀，裸声明的特异性压不住它。 */
+      @apply opt:style:m3:(z-[2] bg-surface text-on-surface shadow-none);
 
-/* 选中页签铺页面底色，底边不留线，和下面的正文连成一片。 */
-#layouts .layout-tab-bar .item--focus {
-  @apply opt:style:m3:(bg-surface text-on-surface shadow-none);
-  /* 选中页签压在邻居之上，底部凹弧才会盖住邻居的 hover 底色，和 Chrome 的 z 序一致。 */
-  z-index: 2;
-}
+      /*
+       * 外扩凹弧：12×12 的方块铺页面底色，radial-gradient 以页签底角为圆心挖掉一个半径 12 的圆，
+       * 剩下的月牙正好从页签侧边收进条子底沿。渐变由浏览器逐像素抗锯齿，不用 outline/clip-path 描边，
+       * 否则 1px 圆弧在 1x 下会糊成一圈灰台阶。
+       */
+      &::before,
+      &::after {
+        @apply opt:style:m3:(text-surface absolute bottom-0 h-[12px] w-[12px] content-[''] pointer-events-none);
+      }
 
-/*
- * 外扩凹弧：12×12 的方块铺页面底色，radial-gradient 以页签底角为圆心挖掉一个半径 12 的圆，
- * 剩下的月牙正好从页签侧边收进条子底沿。渐变由浏览器逐像素抗锯齿，不用 outline/clip-path 描边，
- * 否则 1px 圆弧在 1x 下会糊成一圈灰台阶。
- */
-#layouts .layout-tab-bar .item--focus::before,
-#layouts .layout-tab-bar .item--focus::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 12px;
-  height: 12px;
-  @apply opt:style:m3:(text-surface);
-  pointer-events: none;
-}
+      &::before {
+        @apply opt:style:m3:(left-[-12px] bg-[radial-gradient(circle_12px_at_0_0,transparent_11px,currentColor_12px)]);
+      }
 
-#layouts .layout-tab-bar .item--focus::before {
-  left: -12px;
-  background-image: radial-gradient(circle 12px at 0 0, transparent 11px, currentColor 12px);
-}
+      &::after {
+        @apply opt:style:m3:(right-[-12px] bg-[radial-gradient(circle_12px_at_100%_0,transparent_11px,currentColor_12px)]);
+      }
+    }
 
-#layouts .layout-tab-bar .item--focus::after {
-  right: -12px;
-  background-image: radial-gradient(circle 12px at 100% 0, transparent 11px, currentColor 12px);
-}
+    /* 未选中 hover：Chrome 的高亮是整宽、28 高（35−6 条内边距−1 底边重叠）、圆角 10，
+     * 顶部与页签齐平、底部留 7px。 */
+    &:not(.item--focus):not(.item--readonly)::before {
+      @apply opt:style:m3:(absolute inset-[0_0_7px] rounded-[10px] bg-transparent content-[''] pointer-events-none);
+    }
 
-/* 未选中 hover：Chrome 的高亮是整宽、28 高（35−6 条内边距−1 底边重叠）、圆角 10，
- * 顶部与页签齐平、底部留 7px。 */
-#layouts .layout-tab-bar .item:not(.item--focus):not(.item--readonly)::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 7px;
-  border-radius: 10px;
-  @apply bg-transparent;
-  pointer-events: none;
-}
+    &:not(.item--focus):not(.item--readonly):hover::before {
+      @apply opt:style:m3:(bg-on-surface/8);
+    }
 
-#layouts .layout-tab-bar .item:not(.item--focus):not(.item--readonly):hover::before {
-  @apply bg-on-surface/8;
-}
+    &:hover:not(.item--focus):not(.item--readonly) {
+      @apply opt:style:m3:(text-on-surface);
+    }
 
-#layouts .layout-tab-bar .item:hover:not(.item--focus):not(.item--readonly) {
-  @apply opt:style:m3:(text-on-surface);
-}
+    /* 按下比 hover 再深一档（8% → 12%），和 M3 状态层比例一致。 */
+    &:not(.item--focus):not(.item--readonly):active::before {
+      @apply opt:style:m3:(bg-on-surface/12);
+    }
+  }
 
-/* 按下比 hover 再深一档（8% → 12%），和 M3 状态层比例一致。 */
-#layouts .layout-tab-bar .item:not(.item--focus):not(.item--readonly):active::before {
-  @apply bg-on-surface/12;
-}
+  /* 文字/图标/关闭不能挂进 .item 里：那会多一层后代选择器，特异性跟着变。 */
+  .item__text {
+    @apply opt:style:m3:(p-[0px] text-label-medium font-medium leading-[16px]);
+    /* 同 .layout-tab-bar .item__text：前缀 + 标准分两条 @apply。 */
+    @apply opt:style:m3:([-webkit-mask-image:none]);
+    @apply opt:style:m3:([mask-image:none]);
+  }
 
-#layouts .layout-tab-bar .item__text {
-  @apply opt:style:m3:(p-[0px] text-label-medium font-medium leading-[16px]);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
+  .item__icon {
+    @apply opt:style:m3:(p-[0px] leading-[16px]);
 
-#layouts .layout-tab-bar .item__icon {
-  @apply opt:style:m3:(p-[0px] leading-[16px]);
-}
+    > img,
+    > svg {
+      @apply opt:style:m3:(h-[16px] w-[16px] mt-[0px]);
+    }
+  }
 
-#layouts .layout-tab-bar .item__icon > img,
-#layouts .layout-tab-bar .item__icon > svg {
-  @apply opt:style:m3:(h-[16px] w-[16px] mt-[0px]);
-}
+  /* 关闭按钮：Chrome 的可视 hover 圆 16×16（kTabCloseButtonSize），图标矢量自带留白，
+   * 这里用 2px 内边距把 × 收到约 10px；外框 28 高，和 Chrome 的点击区一致。 */
+  .item__close {
+    @apply opt:style:m3:(h-[28px] items-center p-[0px]);
 
-/* 关闭按钮：Chrome 的可视 hover 圆 16×16（kTabCloseButtonSize），图标矢量自带留白，
- * 这里用 2px 内边距把 × 收到约 10px；外框 28 高，和 Chrome 的点击区一致。 */
-#layouts .layout-tab-bar .item__close {
-  @apply opt:style:m3:(h-[28px] items-center p-[0px]);
-}
+    svg {
+      @apply opt:style:m3:(box-border h-[16px] w-[16px] rounded-full p-[2px] opacity-60);
+    }
+  }
 
-#layouts .layout-tab-bar .item__close svg {
-  @apply opt:style:m3:(box-border h-[16px] w-[16px] rounded-full p-[2px] opacity-60);
-}
+  .item--focus .item__close svg,
+  .item:hover .item__close svg {
+    @apply opt:style:m3:(opacity-100);
+  }
 
-#layouts .layout-tab-bar .item--focus .item__close svg,
-#layouts .layout-tab-bar .item:hover .item__close svg {
-  @apply opt:style:m3:(opacity-100);
-}
+  .item__close:hover svg {
+    @apply opt:style:m3:(bg-on-surface/10 opacity-100);
+  }
 
-#layouts .layout-tab-bar .item__close:hover svg {
-  @apply opt:style:m3:(bg-on-surface/10 opacity-100);
-}
+  /* 新页签/页签菜单：Chrome 的 28px 圆形按钮。按钮条不是页签，
+   * 不继承页签的内边距和圆角，否则按钮会被推离最后一个页签。
+   *
+   * 按钮条贴住最后一个页签：Chrome 的加号 x = 页签视图右沿 − 12 + 6 + 0
+   * （horizontal_tab_strip_region_view.cc、kNewTabButtonLeadingMargin = 0），
+   * 即可见页签右沿到加号 6px。父容器的 padding-right 20 是给凹弧留的、页签还有 3px 外边距，
+   * 加号只需退到两者之和再让出 6，所以是 -17 = -(20 + 3 - 6)。 */
+  &--readonly {
+    @apply opt:style:m3:(ml-[-17px] pl-[0px]);
 
-/* 新页签/页签菜单：Chrome 的 28px 圆形按钮。按钮条不是页签，
- * 不继承页签的内边距和圆角，否则按钮会被推离最后一个页签。 */
-#layouts .layout-tab-bar--readonly .item--readonly {
-  @apply opt:style:m3:(m-[0px] h-[40px] rounded-none bg-transparent px-[0px] pb-[0px]);
-  max-width: none;
-}
+    .item--readonly {
+      @apply opt:style:m3:(m-[0px] h-[40px] rounded-none bg-transparent px-[0px] pb-[0px] max-w-none);
+    }
 
-#layouts .layout-tab-bar--readonly .block__icon {
-  @apply opt:style:m3:(box-border h-[28px] w-[28px] justify-center rounded-full p-[6px]);
-}
+    .block__icon {
+      @apply opt:style:m3:(box-border h-[28px] w-[28px] justify-center rounded-full p-[6px]);
 
-#layouts .layout-tab-bar--readonly .block__icon svg {
-  @apply opt:style:m3:(h-[16px] w-[16px]);
-}
+      svg {
+        @apply opt:style:m3:(h-[16px] w-[16px]);
+      }
 
-#layouts .layout-tab-bar--readonly .block__icon:hover {
-  @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+      &:hover {
+        @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+      }
+    }
+  }
 }
 
 /*
@@ -259,11 +227,13 @@
  * 必须走 opt:style:m3: —— 通用 tab 规则带 :root:not([data-rc-style]) 前缀，
  * 裸选择器的特异性更低，压不住它的背景和高度。
  */
-:is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] .layout-tab-bar {
+:is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] {
   /* 集市条是透明的，用 margin 把整条收进内容列，底部横线才和下面那行同宽。 */
-  @apply opt:style:m3:(box-border mx-[16px] my-[0px] h-[57px] items-end bg-transparent px-[0px] pt-[8px]);
-}
+  .layout-tab-bar {
+    @apply opt:style:m3:(box-border mx-[16px] my-[0px] h-[57px] items-end bg-transparent px-[0px] pt-[8px]);
+  }
 
-:is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] .config-bazaar__title {
-  @apply opt:style:m3:(bg-transparent);
+  .config-bazaar__title {
+    @apply opt:style:m3:(bg-transparent);
+  }
 }

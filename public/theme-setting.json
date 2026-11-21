@@ -104,6 +104,20 @@
               }
             },
             {
+              "id": "sideMerge",
+              "type": "switch",
+              "title": "$sideMerge.title",
+              "description": "$sideMerge.description",
+              "default": true,
+              "showWhen": {
+                "style": "m3"
+              },
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-side-merge"
+              }
+            },
+            {
               "id": "tabbar",
               "type": "select",
               "title": "$tabbar.title",

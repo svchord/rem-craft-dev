@@ -2,17 +2,8 @@
 .layout__dockl,
 .layout__dockr {
   @apply opt:style:m3:(bg-surface-container);
-}
-
-/* 侧边窗口底色的另外两个角色。 */
-:root[data-rc-side-background='transparent'] .layout__dockl,
-:root[data-rc-side-background='transparent'] .layout__dockr {
-  @apply bg-transparent;
-}
-
-:root[data-rc-side-background='surface'] .layout__dockl,
-:root[data-rc-side-background='surface'] .layout__dockr {
-  @apply bg-surface;
+  @apply opt:style:m3:side-background:transparent:(bg-transparent);
+  @apply opt:style:m3:side-background:surface:(bg-surface);
 }
 
 /* 停靠栏：M3 square icon button，32dp 容器 / 18dp 图标。 */
@@ -39,4 +30,77 @@
       @apply outline-none ring-2 ring-primary ring-offset-2;
     }
   }
+}
+
+/*
+ * 侧边窗口与内容页合并：默认开（side-merge=on）。
+ * 外轮廓由 dock 与内容页拼成，接缝交给 4px 的 resize 条填色。
+ */
+body.body--toolbar-hide .layout__dockl:not(.layout--float),
+body.body--toolbar-hide .layout__dockr:not(.layout--float) {
+  @apply opt:style:m3:side-merge:on:(mt-[42px]);
+}
+
+/* 页签条父级和 dock 顶部一起定到 42，避免内容页顶边短 2px。 */
+body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
+  @apply opt:style:m3:side-merge:on:(h-[42px]);
+}
+
+/* 只有打开的一侧清内侧圆角；关闭时由内容页保留完整圆角。 */
+.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) {
+  @apply opt:style:m3:side-merge:on:(rounded-md rounded-r-none important-mr-[0px]);
+}
+
+.layout__dockr:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) {
+  @apply opt:style:m3:side-merge:on:(rounded-md rounded-l-none important-ml-[0px]);
+}
+
+.layout__center {
+  @apply opt:style:m3:side-merge:on:(rounded-md);
+}
+
+.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) + .layout__resize + .layout__center {
+  @apply opt:style:m3:side-merge:on:(rounded-l-none);
+}
+
+.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
+  @apply opt:style:m3:side-merge:on:(rounded-r-none);
+}
+
+.layout__center .layout-tab-container {
+  @apply opt:style:m3:side-merge:on:(rounded-t-md);
+}
+
+.layout__dockl .layout-tab-container {
+  @apply opt:style:m3:side-merge:on:(rounded-none);
+}
+
+.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none))
+  + .layout__resize
+  + .layout__center
+  .layout-tab-container {
+  @apply opt:style:m3:side-merge:on:(rounded-tl-none);
+}
+
+.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))
+  .layout-tab-container {
+  @apply opt:style:m3:side-merge:on:(rounded-tr-none);
+}
+
+/* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
+.layout__resize--lr {
+  @apply opt:style:m3:side-merge:on:(
+    w-[2px] ml-[0px] mr-[0px] text-surface-container
+    bg-[linear-gradient(to_bottom,transparent_0_42px,currentColor_42px)]
+  );
+}
+
+.layout__resize--lr::before {
+  @apply opt:style:m3:side-merge:on:(absolute inset-[0px_-3px] content-['']);
+}
+
+/* 合并状态下，surface 侧栏的接缝用 surface-container 保留分隔。 */
+.layout__resize--lr {
+  @apply opt:style:m3:side-merge:on:side-background:surface:(text-surface-container);
+  @apply opt:style:m3:side-merge:on:side-background:transparent:(text-transparent);
 }

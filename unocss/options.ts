@@ -9,6 +9,8 @@
 export const OPTION_DEFAULTS = {
   style: 'm3',
   tabbar: 'chrome',
+  'side-background': 'surface-container',
+  'side-merge': 'on',
 } as const;
 
 export type OptionName = keyof typeof OPTION_DEFAULTS;

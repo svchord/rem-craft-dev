@@ -13,11 +13,11 @@
   },
   "appBackground.primary": {
     "default": "Primary container",
-    "zh-CN": "主色容器"
+    "zh-CN": "品牌色底"
   },
   "appBackground.surface": {
     "default": "Surface container",
-    "zh-CN": "表面容器"
+    "zh-CN": "面板底色"
   },
   "sideBackground.title": {
     "default": "Side window background",
@@ -25,7 +25,7 @@
   },
   "sideBackground.description": {
     "default": "Choose the side window background role.",
-    "zh-CN": "选择侧边窗口底色使用的角色。"
+    "zh-CN": "选择侧边窗口的底色；页面底色与内容页一致，面板底色与全局面板一致。"
   },
   "sideBackground.transparent": {
     "default": "Transparent",
@@ -33,11 +33,19 @@
   },
   "sideBackground.surfaceContainer": {
     "default": "Surface container",
-    "zh-CN": "表面容器"
+    "zh-CN": "面板底色"
   },
   "sideBackground.surface": {
     "default": "Surface",
-    "zh-CN": "表面"
+    "zh-CN": "页面底色"
+  },
+  "sideMerge.title": {
+    "default": "Merge side windows",
+    "zh-CN": "侧边窗口与内容页合并"
+  },
+  "sideMerge.description": {
+    "default": "Merge the side windows and the content page into one rounded rectangle.",
+    "zh-CN": "把侧边窗口和中间内容页合成一个圆角矩形。"
   },
   "style.title": {
     "default": "Style",

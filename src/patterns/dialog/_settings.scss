@@ -1,4 +1,10 @@
-@use '../components/list' as list;
+/* 设置弹窗：外壳 + 内部 .config 内容。 */
+@use './common' as common;
+@use '../../components/list' as list;
+
+.b3-dialog[data-theme-dialog-id='settings'] {
+  @include common.panel;
+}
 
 .config {
   /* 面板与内容区同色，留白处露出页面底色；item 卡片用纯白提亮。 */

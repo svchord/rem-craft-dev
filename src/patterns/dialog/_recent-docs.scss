@@ -1,0 +1,30 @@
+/* 复杂弹窗场景样式：大型面板、最近文档、重命名。 */
+
+/* 大型面板由 dialog-id 直接定位，避免 :has 的父级反查开销。 */
+/* 大型面板按 Obsidian settings modal 的 90vw/85vh + 1100/1000 上限统一。 */
+.b3-dialog[data-theme-dialog-id='recent-docs'] {
+  .b3-dialog__header {
+    @apply opt:style:m3:(pb-lg);
+  }
+
+  /* 整个内容区是白色面板；中间分栏用 1px 透明间隙露出底层作为分隔。 */
+  .switch-doc > .fn__flex {
+    @apply opt:style:m3:(px-xl);
+  }
+
+  .switch-doc .b3-list--background {
+    @apply opt:style:m3:(bg-surface-container-lowest border-l-0);
+  }
+
+  .switch-doc .b3-list--background:not(.fn__flex-1) {
+    @apply opt:style:m3:(rounded-l-[20px] rounded-r-xs);
+  }
+
+  .switch-doc .b3-list--background.fn__flex-1 {
+    @apply opt:style:m3:(rounded-r-[20px] rounded-l-xs ml-[2px]);
+  }
+
+  .switch-doc__footer {
+    @apply opt:style:m3:(border-t-0 px-xl py-md);
+  }
+}

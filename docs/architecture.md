@@ -104,7 +104,18 @@ src/
 │   button.scss  dialog.scss  dock.scss  menu.scss
 │   progress.scss  select.scss  slider.scss  switch.scss  text-field.scss
 └── patterns/
-    dialog.scss  config.scss  复杂弹窗与设置场景的组合样式
+    └── dialog/
+        _common.scss            大型面板共用尺寸
+        _data-history.scss      数据历史
+        _document-history.scss  文档历史
+        _command-palette.scss   命令面板
+        _notebook-settings-dialog.scss 笔记本设置弹窗壳
+        _settings.scss           设置弹窗与内容
+        _template-manager.scss   模板管理
+        _snapshot-diff.scss      快照对比
+        _recent-docs.scss        最近文档
+        _rename.scss             重命名
+        _index.scss              场景入口
 ```
 
 `theme.scss` 的 `@use` 顺序固定：**foundation → tokens（material → derived）→ bridge → components → patterns**。

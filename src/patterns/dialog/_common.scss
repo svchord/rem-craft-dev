@@ -1,0 +1,10 @@
+@mixin panel {
+  .b3-dialog__container {
+    @apply opt:style:m3:(important-w-[min(1100px,90vw)] important-h-[min(1000px,85vh)] max-w-[calc(100%_-_48px)] max-h-[calc(100%_-_48px)]);
+    @apply opt:style:m3:p:mobile:(important-w-full important-h-auto);
+  }
+
+  .b3-dialog__header {
+    @apply opt:style:m3:(pb-lg);
+  }
+}

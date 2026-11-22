@@ -1,0 +1,24 @@
+/* 重命名：短文本弹窗收窄到 360；Protyle 编辑器自带的 padding 会二次缩进输入框。 */
+.b3-dialog[data-theme-dialog-id='rename'] {
+  .b3-dialog__container {
+    @apply opt:style:m3:(max-w-[360px]);
+  }
+
+  .document-title-dialog__editor {
+    .protyle-title__rich {
+      @apply opt:style:m3:(overflow-x-auto overflow-y-hidden bg-transparent);
+    }
+
+    .protyle-wysiwyg {
+      @apply opt:style:m3:(p-[0px] leading-[20px]);
+    }
+
+    .protyle-wysiwyg > [data-type='NodeParagraph'] {
+      @apply opt:style:m3:(min-h-[0px] p-[0px] leading-[20px]);
+    }
+
+    .protyle-title__input {
+      @apply opt:style:m3:(min-h-[0px] leading-[20px]);
+    }
+  }
+}

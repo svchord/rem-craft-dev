@@ -1,0 +1,5 @@
+@use './common' as common;
+
+.b3-dialog[data-theme-dialog-id='snapshot-diff'] {
+  @include common.panel;
+}

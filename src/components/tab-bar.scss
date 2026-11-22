@@ -12,7 +12,7 @@
  */
 .layout-tab-bar:not(#layouts .layout-tab-bar) {
   /* M3 tabs 容器不留水平内边距，16dp 在 tab 自己身上。 */
-  @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-surface-container px-[0px] py-[0px] border-b border-outline-variant relative justify-start);
+  @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-transparent px-[0px] py-[0px] border-b border-outline-variant relative justify-start);
   /* anchor-* 只能写原生：任意值语法会把 --tab-active 改写成 var(--tab-active)，指向一个不存在的变量。
    * 底部指示器用 anchor positioning 锚定当前 tab，作用域收在条子内。 */
   anchor-scope: --tab-active;

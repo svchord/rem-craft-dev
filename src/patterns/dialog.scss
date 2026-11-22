@@ -29,25 +29,37 @@
   }
 }
 
+.b3-dialog[data-theme-dialog-id='data-history'] .fn__flex-1.fn__flex > .b3-list.b3-list--background.fn__block {
+  @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-[20px] bg-surface-container-lowest important-px-[8px] important-py-[12px]);
+}
+
+.b3-dialog[data-theme-dialog-id='data-history']
+  > .b3-dialog__container
+  > .b3-dialog__body
+  > .fn__flex-column
+  > .layout-tab-bar {
+  @apply opt:style:m3:(important-px-xl);
+}
+
 .b3-dialog[data-theme-dialog-id='data-history'] {
   .history__repo[data-type='doc'] {
     @apply opt:style:m3:(p-[16px_24px_24px] box-border flex flex-col gap-[2px]);
   }
 
   .history__repo[data-type='doc'] > .history__action {
-    @apply opt:style:m3:(rounded-t-[20px] rounded-b-xs bg-surface-container-lowest border-b-0 overflow-visible);
+    @apply opt:style:m3:(rounded-t-[20px] rounded-b-xs bg-surface-container-lowest border-b-0 overflow-visible py-md px-lg);
 
     .block__icons {
-      @apply opt:style:m3:(gap-sm px-sm py-[4px]);
+      @apply opt:style:m3:(gap-sm h-auto min-h-[0px] p-[0px]);
     }
 
     .block__icon[data-type='docprevious'],
     .block__icon[data-type='docnext'] {
-      @apply opt:style:m3:(h-[40px] w-[40px] box-border flex items-center justify-center rounded-full);
+      @apply opt:style:m3:(h-[32px] w-[32px] box-border flex items-center justify-center rounded-full);
     }
 
     .b3-button[data-type='jumpHistoryPage'] {
-      @apply opt:style:m3:(h-[40px] min-w-[64px] rounded-sm px-md text-on-surface);
+      @apply opt:style:m3:(h-[32px] min-h-[32px] min-w-[64px] rounded-sm px-md text-on-surface);
 
       &:hover:not(:disabled):not(:has(> .theme-ripple-surface)) {
         background-color: color-mix(in oklab, currentColor 8%, transparent);
@@ -103,7 +115,15 @@
   }
 
   .history__repo[data-type='doc'] > .history__panel {
-    @apply opt:style:m3:(min-h-[0px] rounded-t-xs rounded-b-[20px] bg-surface-container-lowest);
+    @apply opt:style:m3:(min-h-[0px] rounded-t-xs rounded-b-[20px] bg-surface-container-lowest p-[0px]);
+
+    > .history__side {
+      @apply opt:style:m3:(important-px-[8px] important-py-[12px]);
+    }
+
+    > .fn__flex-1 {
+      @apply opt:style:m3:(px-[16px] py-[12px]);
+    }
   }
 }
 

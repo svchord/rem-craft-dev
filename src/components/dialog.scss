@@ -23,30 +23,6 @@
   }
 }
 
-/* form dialog 与 basic dialog 的差异集中在这里，其他场景可复用同一套滚动布局。 */
-@mixin dialog-form-layout {
-  .b3-dialog__container {
-    @apply opt:style:m3:(important-h-[560px] max-h-[min(560px,calc(100%_-_48px))]);
-    @apply opt:style:m3:p:mobile:(max-h-[calc(100%-48px)]);
-  }
-
-  .b3-dialog__header {
-    @apply opt:style:m3:(pb-lg);
-  }
-
-  .b3-dialog__body {
-    @apply opt:style:m3:(overflow-hidden);
-  }
-
-  .b3-dialog__content {
-    @apply opt:style:m3:(pt-sm);
-  }
-
-  .b3-dialog__action {
-    @apply opt:style:m3:(bg-transparent);
-  }
-}
-
 /*
  * 普通弹窗：M3 basic dialog。
  * 容器 surface-container-high、corner-extra-large 28dp、level3 阴影、无描边；
@@ -72,29 +48,10 @@
   /* Form dialog：正文含表单控件时，标题/按钮行固定，表单内容独立滚动。
    * M3 没有独立的 form dialog token；这里按 dialog 的 scrollable 布局取
    * title-large 22/28、content 8/24/8，动作行保持 16/24/24。 */
-  /* form 用 M3 560dp 上限；basic 按 M3 width: fit-content，不做固定宽度。 */
-  &[data-theme-dialog-layout='form'] .b3-dialog__container {
-    @apply opt:style:m3:(important-w-[560px] max-w-[min(560px,calc(100%_-_48px))]);
-    @apply opt:style:m3:p:mobile:(important-w-full);
-  }
-
+  /* 统一使用 M3 basic 的 width: fit-content，不再区分 form/list。 */
   &[data-theme-dialog-layout='basic'] .b3-dialog__container {
     @apply opt:style:m3:(important-w-[fit-content] min-w-[280px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
     @apply opt:style:m3:p:mobile:(important-w-full);
-  }
-
-  &[data-theme-dialog-layout='list'] .b3-dialog__container {
-    @apply opt:style:m3:(important-w-[560px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
-    @apply opt:style:m3:p:mobile:(important-w-full);
-  }
-
-  &[data-theme-dialog-layout='form'] {
-    @include dialog-form-layout;
-  }
-
-  &[data-theme-dialog-layout='form'][data-theme-dialog-actions='none'] .b3-dialog__content {
-    @apply opt:style:m3:(pb-[72px]);
-    @apply opt:style:m3:p:mobile:(pb-[80px]);
   }
 
   /* 纵向 flex 默认 min-height:auto 会拒绝收缩，长正文会把动作行挤出弹窗。 */

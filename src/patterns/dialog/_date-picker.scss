@@ -1,0 +1,14 @@
+/* 日期选择器：使用宿主 date-picker-dialog 容器定位。 */
+.date-picker-dialog {
+  .b3-dialog__container {
+    @apply opt:style:m3:(important-w-[300px] important-h-auto min-h-[0px] max-w-[min(300px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))] p-[0px]);
+  }
+
+  .date-picker__calendar button {
+    @apply opt:style:m3:(important-w-[32px] important-min-w-[32px] important-max-w-[32px] important-h-[32px] important-rounded-[8px] important-p-[0px]);
+  }
+
+  .date-picker__month-toggle {
+    @apply opt:style:m3:(important-rounded-[8px]);
+  }
+}

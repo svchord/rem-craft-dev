@@ -1,0 +1,89 @@
+/*
+ * M3 single-select connected button group：
+ * 组内按钮 2px 间距、组首组尾外角全圆、内角 8px、选中整颗变 pill、按下收为 4px。
+ * 各场景的按钮并非容器的唯一子元素，所以首/尾/选中都通过参数传入精确选择器。
+ */
+@mixin connected-group(
+  $items: '> .b3-button',
+  $first: '> .b3-button:first-child',
+  $last: '> .b3-button:last-child',
+  $selected: '> .b3-button[aria-pressed="true"]',
+  $size: 32px,
+  $outer: 16px,
+  $inner: 8px,
+  $pressed-inner: 4px
+) {
+  display: flex;
+  gap: 2px;
+
+  #{$items} {
+    @apply box-border px-md text-label-large;
+    height: $size !important;
+    min-height: $size !important;
+    min-width: 0;
+    border: 0;
+    border-radius: $inner !important;
+    /* 宿主 outlined 按钮用 inset 阴影画描边，组内不允许有描边。 */
+    box-shadow: none !important;
+    transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+
+  #{$first} {
+    border-start-start-radius: $outer !important;
+    border-end-start-radius: $outer !important;
+  }
+
+  #{$last} {
+    border-start-end-radius: $outer !important;
+    border-end-end-radius: $outer !important;
+  }
+
+  /* 选中项按 M3 selected-inner-corner 取 50%，整颗变 pill；放在首尾之后才能覆盖内角。 */
+  #{$selected} {
+    border-radius: $outer !important;
+  }
+
+  /* 按下态必须按元素逐个匹配；$items 是逗号列表，直接拼 :active 只会命中最后一项。 */
+  > .b3-button:active {
+    border-radius: $pressed-inner !important;
+  }
+}
+
+/*
+ * M3 segmented button（SingleSelectSegmentedButtonSample）：
+ * 整组是一个 pill，段间用 1px outline 合并，选中段填 secondary-container。
+ */
+@mixin segmented-group($size: 32px, $radius: 16px) {
+  display: flex;
+  /* 段之间靠 1px 描边重叠合并，宿主给的 gap 会把整组拆散。 */
+  gap: 0 !important;
+
+  > .b3-button {
+    @apply box-border px-md text-label-large;
+    height: $size !important;
+    min-height: $size !important;
+    min-width: 0;
+    border: 1px solid var(--b3-border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background-color: transparent;
+
+    & + .b3-button {
+      margin-left: -1px;
+    }
+  }
+
+  > .b3-button:first-child {
+    border-start-start-radius: $radius !important;
+    border-end-start-radius: $radius !important;
+  }
+
+  > .b3-button:last-child {
+    border-start-end-radius: $radius !important;
+    border-end-end-radius: $radius !important;
+  }
+
+  > .b3-button:not(.b3-button--outline) {
+    @apply bg-secondary-container text-on-secondary-container;
+  }
+}

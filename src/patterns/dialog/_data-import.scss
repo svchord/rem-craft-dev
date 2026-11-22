@@ -1,0 +1,4 @@
+/* 数据导入弹窗使用宿主容器 class 定位，保留 560px 宽度。 */
+.b3-dialog__container.data-import {
+  @apply opt:style:m3:(important-w-[560px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
+}

@@ -54,6 +54,14 @@ $text-field-textarea-height: 64px;
   @apply opt:style:m3:(left-[5px] top-1/2 [transform:translateY(-50%)]);
 }
 
+/* 搜索框内部按钮按普通 text button 处理：28 高、8px 圆角、on-surface。 */
+.b3-form__icon,
+.b3-form__icona {
+  > .b3-button {
+    @apply opt:style:m3:(important-top-[50%] important-h-[28px] important-min-h-[28px] important-rounded-[4px] text-on-surface [transform:translateY(-50%)]);
+  }
+}
+
 /* HTML <textarea> 对应 Compose Material Catalog 的 TextArea 示例（100dp）；桌面取紧凑档 64px。 */
 textarea.b3-text-field:not(.search__input) {
   @include m3-field-outlined($text-field-textarea-height);

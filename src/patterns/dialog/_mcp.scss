@@ -1,0 +1,7 @@
+/* MCP 服务器弹窗使用宿主 data-key 定位，保留 520px / 80vh。 */
+.b3-dialog[data-key='dialog-aimcpserver'] {
+  .b3-dialog__container {
+    @apply opt:style:m3:(important-w-[520px] important-h-[80vh] max-w-[min(520px,calc(100%_-_48px))] max-h-[calc(100%_-_48px)]);
+    @apply opt:style:m3:p:mobile:(important-w-full important-h-auto);
+  }
+}

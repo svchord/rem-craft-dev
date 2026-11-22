@@ -1,6 +1,15 @@
 /* 设置弹窗：外壳 + 内部 .config 内容。 */
 @use './common' as common;
 @use '../../components/list' as list;
+@use '../../components/button-group' as button-group;
+
+/* 集市“已下载”分类按钮按 M3 connected button group；节点在 .config 之外。 */
+.config-bazaar__tabs {
+  @include button-group.segmented-group;
+
+  /* 分类按钮必须整组同排：宿主允许换行，会把“主题/图标”挤到下一行。 */
+  @apply flex-nowrap;
+}
 
 .b3-dialog[data-theme-dialog-id='settings'] {
   @include common.panel;

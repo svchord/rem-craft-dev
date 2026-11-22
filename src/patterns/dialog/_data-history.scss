@@ -1,226 +1,183 @@
 @use './common' as common;
-
-.history__repo.history__snapshots {
-  @apply opt:style:m3:(box-border bg-transparent p-[16px_24px_24px] gap-[2px] overflow-hidden important-h-auto min-h-[0px] self-stretch);
-}
-
-.history__repo.history__snapshots > .history__snapshot-toolbar:first-child {
-  @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px]);
-  border-radius: 20px 20px 4px 4px !important;
-}
-
-.history__repo.history__snapshots .history__snapshot-columns {
-  @apply opt:style:m3:(gap-[2px] bg-transparent);
-}
-
-.history__repo.history__snapshots .history__snapshot-pane {
-  @apply opt:style:m3:(bg-transparent rounded-none p-[0px] gap-[2px] important-border-l-0);
-}
-
-.history__repo.history__snapshots .history__snapshot-pane > .history__snapshot-toolbar,
-.history__repo.history__snapshots .history__snapshot-pane > .history__action,
-.history__repo.history__snapshots .history__snapshot-pane > .history__panel,
-.history__repo.history__snapshots .history__snapshot-pane > .history__snapshot-footer {
-  @apply opt:style:m3:(bg-surface-container-lowest rounded-[4px] important-px-[16px] important-py-[12px]);
-}
-
-.history__repo.history__snapshots .history__snapshot-pane:first-child > .history__snapshot-heading {
-  border-radius: 4px !important;
-}
-
-.history__repo.history__snapshots .history__snapshot-pane:first-child > .history__snapshot-footer {
-  border-radius: 4px 4px 4px 20px !important;
-}
-
-.history__repo.history__snapshots .history__snapshot-pane:last-child > .history__snapshot-heading {
-  border-radius: 4px !important;
-}
-
-.history__repo.history__snapshots .history__snapshot-pane:last-child > .history__snapshot-footer {
-  border-radius: 4px 4px 20px 4px !important;
-}
-
-.b3-dialog[data-theme-dialog-id='data-history'] .fn__flex-1.fn__flex > .b3-list.b3-list--background.fn__block {
-  @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-[20px] bg-surface-container-lowest important-px-[8px] important-py-[12px]);
-}
-
-.b3-dialog[data-theme-dialog-id='data-history']
-  > .b3-dialog__container
-  > .b3-dialog__body
-  > .fn__flex-column
-  > .layout-tab-bar {
-  @apply opt:style:m3:(important-px-xl);
-}
+@use '../../components/button-group' as button-group;
 
 .b3-dialog[data-theme-dialog-id='data-history'] {
   @include common.panel;
 
+  > .b3-dialog__container > .b3-dialog__body > .fn__flex-column > .layout-tab-bar {
+    @apply opt:style:m3:(important-px-xl);
+  }
+
+  .fn__flex-1.fn__flex > .b3-list.b3-list--background.fn__block {
+    @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-[20px] bg-surface-container-lowest important-px-[8px] important-py-[12px]);
+  }
+
   .history__repo[data-type='doc'] {
     @apply opt:style:m3:(p-[16px_24px_24px] box-border flex flex-col gap-[2px]);
-  }
 
-  .history__repo[data-type='doc'] > .history__action {
-    @apply opt:style:m3:(rounded-t-[20px] rounded-b-xs bg-surface-container-lowest border-b-0 overflow-visible py-md px-lg);
+    > .history__action {
+      @apply opt:style:m3:(rounded-t-[20px] rounded-b-xs bg-surface-container-lowest border-b-0 overflow-visible py-md px-lg);
 
-    .block__icons {
-      @apply opt:style:m3:(gap-sm h-auto min-h-[0px] p-[0px]);
-    }
-
-    .block__icon[data-type='docprevious'],
-    .block__icon[data-type='docnext'] {
-      @apply opt:style:m3:(h-[32px] w-[32px] box-border flex items-center justify-center rounded-full);
-    }
-
-    .b3-button[data-type='jumpHistoryPage'] {
-      @apply opt:style:m3:(h-[32px] min-h-[32px] min-w-[64px] rounded-sm px-md text-on-surface);
-
-      &:hover:not(:disabled):not(:has(> .theme-ripple-surface)) {
-        background-color: color-mix(in oklab, currentColor 8%, transparent);
+      .block__icons {
+        @apply opt:style:m3:(gap-sm h-auto min-h-[0px] p-[0px]);
       }
 
-      &:focus-visible:not(:disabled) {
-        background-color: color-mix(in oklab, currentColor 10%, transparent);
+      .block__icon[data-type='docprevious'],
+      .block__icon[data-type='docnext'] {
+        @apply opt:style:m3:(h-[32px] w-[32px] box-border flex items-center justify-center rounded-full);
       }
 
-      &:active:not(:disabled):not(:has(> .theme-ripple-surface)) {
-        background-color: color-mix(in oklab, currentColor 10%, transparent);
+      .b3-button[data-type='jumpHistoryPage'] {
+        @apply opt:style:m3:(h-[32px] min-h-[32px] min-w-[64px] rounded-sm px-md text-on-surface);
+
+        &:hover:not(:disabled):not(:has(> .theme-ripple-surface)) {
+          background-color: color-mix(in oklab, currentColor 8%, transparent);
+        }
+
+        &:focus-visible:not(:disabled) {
+          background-color: color-mix(in oklab, currentColor 10%, transparent);
+        }
+
+        &:active:not(:disabled):not(:has(> .theme-ripple-surface)) {
+          background-color: color-mix(in oklab, currentColor 10%, transparent);
+        }
+      }
+
+      .block__icon[data-type='docprevious']::after,
+      .block__icon[data-type='docnext']::after {
+        @apply opt:style:m3:(right-1/2 top-full bottom-auto left-auto mt-[5px] ml-[0px] [transform:translateX(50%)_scale(0.8)]);
+      }
+
+      .block__icon[data-type='docprevious']:hover::after,
+      .block__icon[data-type='docprevious']:focus-within::after,
+      .block__icon[data-type='docnext']:hover::after,
+      .block__icon[data-type='docnext']:focus-within::after {
+        @apply opt:style:m3:([transform:translateX(50%)_scale(1)]);
+      }
+
+      .fn__space {
+        @apply hidden;
+      }
+
+      .b3-button,
+      .b3-select,
+      .b3-form__icon {
+        @apply shrink-0 whitespace-nowrap;
+      }
+
+      .b3-button {
+        @apply min-w-[64px];
+      }
+
+      .b3-form__icon,
+      .b3-form__icon .b3-text-field {
+        @apply w-[178px];
+      }
+
+      .b3-select.fn__size200 {
+        @apply w-[140px];
+      }
+
+      .b3-select.fn__size200:first-of-type {
+        @apply w-[120px];
       }
     }
 
-    .block__icon[data-type='docprevious']::after,
-    .block__icon[data-type='docnext']::after {
-      @apply opt:style:m3:(right-1/2 top-full bottom-auto left-auto mt-[5px] ml-[0px] [transform:translateX(50%)_scale(0.8)]);
-    }
+    > .history__panel {
+      @apply opt:style:m3:(min-h-[0px] rounded-t-xs rounded-b-[20px] bg-surface-container-lowest p-[0px]);
 
-    .block__icon[data-type='docprevious']:hover::after,
-    .block__icon[data-type='docprevious']:focus-within::after,
-    .block__icon[data-type='docnext']:hover::after,
-    .block__icon[data-type='docnext']:focus-within::after {
-      @apply opt:style:m3:([transform:translateX(50%)_scale(1)]);
-    }
+      > .history__side {
+        @apply opt:style:m3:(important-px-[8px] important-py-[12px]);
+      }
 
-    .fn__space {
-      @apply hidden;
-    }
-
-    .b3-button,
-    .b3-select,
-    .b3-form__icon {
-      @apply shrink-0 whitespace-nowrap;
-    }
-
-    .b3-button {
-      @apply min-w-[64px];
-    }
-
-    .b3-form__icon,
-    .b3-form__icon .b3-text-field {
-      @apply w-[178px];
-    }
-
-    .b3-select.fn__size200 {
-      @apply w-[140px];
-    }
-
-    .b3-select.fn__size200:first-of-type {
-      @apply w-[120px];
+      > .fn__flex-1 {
+        @apply opt:style:m3:(px-[16px] py-[12px]);
+      }
     }
   }
 
-  .history__repo[data-type='doc'] > .history__panel {
-    @apply opt:style:m3:(min-h-[0px] rounded-t-xs rounded-b-[20px] bg-surface-container-lowest p-[0px]);
+  .history__repo.history__snapshots {
+    @apply opt:style:m3:(box-border bg-transparent p-[16px_24px_24px] gap-[2px] overflow-hidden important-h-auto min-h-[0px] self-stretch);
 
-    > .history__side {
-      @apply opt:style:m3:(important-px-[8px] important-py-[12px]);
+    > .history__snapshot-toolbar:first-child {
+      @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px]);
+      border-radius: 20px 20px 4px 4px !important;
     }
 
-    > .fn__flex-1 {
-      @apply opt:style:m3:(px-[16px] py-[12px]);
+    .history__snapshot-columns {
+      @apply opt:style:m3:(gap-[2px] bg-transparent);
+    }
+
+    .history__snapshot-pane {
+      @apply opt:style:m3:(bg-transparent rounded-none p-[0px] gap-[2px] important-border-l-0);
+
+      > .history__snapshot-toolbar,
+      > .history__action,
+      > .history__panel,
+      > .history__snapshot-footer {
+        @apply opt:style:m3:(bg-surface-container-lowest rounded-[4px] important-px-[16px] important-py-[12px]);
+      }
+
+      &:first-child > .history__snapshot-heading {
+        border-radius: 4px !important;
+      }
+
+      &:first-child > .history__snapshot-footer {
+        border-radius: 4px 4px 4px 20px !important;
+      }
+
+      &:last-child > .history__snapshot-heading {
+        border-radius: 4px !important;
+      }
+
+      &:last-child > .history__snapshot-footer {
+        border-radius: 4px 4px 20px 4px !important;
+      }
+    }
+
+    .history__snapshot-toolbar[data-role='date-range'] {
+      @include button-group.connected-group(
+        $items:
+          "> button[data-action='normal'], > button[data-action='tagged'], > button[data-action='plugin-snapshots']",
+        $first: "> button[data-action='normal']",
+        $last: "> button[data-action='plugin-snapshots']",
+        $selected: "> button[data-action][aria-pressed='true']"
+      );
+
+      > button[data-action][aria-pressed='true'] {
+        @apply bg-primary text-on-primary;
+      }
+
+      > button[data-action][aria-pressed='false'] {
+        @apply bg-surface-container text-on-surface-variant;
+      }
+    }
+
+    .history__snapshot-toolbar,
+    .history__snapshot-heading,
+    .history__action,
+    .history__snapshot-footer {
+      border-width: 0 !important;
+    }
+
+    .history__snapshot-heading {
+      @apply opt:style:m3:(important-bg-surface-container-lowest min-h-[56px]);
     }
   }
-}
-/* 第三个 tab：M3 SingleSelectConnectedButtonGroupWithFlowLayoutSample（单选 connected button group）。 */
-.history__repo.history__snapshots .history__snapshot-toolbar[data-role='date-range'] > button[data-action='normal'],
-.history__repo.history__snapshots .history__snapshot-toolbar[data-role='date-range'] > button[data-action='tagged'],
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action='plugin-snapshots'] {
-  @apply opt:style:m3:(h-[32px] min-h-[32px] rounded-none border-0 px-md text-label-large);
-  transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
-}
 
-.history__repo.history__snapshots .history__snapshot-toolbar[data-role='date-range'] > button[data-action='normal'] {
-  border-radius: 16px 8px 8px 16px !important;
-}
+  .history__repo.history__snapshots--plugins {
+    .history__plugin-panel {
+      @apply opt:style:m3:(flex flex-col gap-[2px] min-h-[0px]);
+    }
 
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action='plugin-snapshots'] {
-  border-radius: 8px 16px 16px 8px !important;
-}
+    .history__plugin-panel > .history__snapshot-toolbar:first-child {
+      @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px]);
+      border-radius: 4px !important;
+    }
 
-.history__repo.history__snapshots .history__snapshot-toolbar[data-role='date-range'] > button[data-action='tagged'],
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action='plugin-snapshots'] {
-  margin-left: -6px;
-}
-
-.history__repo.history__snapshots .history__snapshot-toolbar[data-role='date-range'] > button[data-action='tagged'] {
-  border-radius: 8px !important;
-}
-
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action][aria-pressed='true'] {
-  @apply bg-primary text-on-primary;
-  border-radius: 16px !important;
-}
-
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action][aria-pressed='false'] {
-  @apply bg-surface-container text-on-surface-variant;
-}
-/* 第三个 tab：工具栏/标题/操作区和两栏都作为独立白色区域，内部不再画分割线。 */
-.history__repo.history__snapshots .history__snapshot-toolbar,
-.history__repo.history__snapshots .history__snapshot-heading,
-.history__repo.history__snapshots .history__action,
-.history__repo.history__snapshots .history__snapshot-footer {
-  border-width: 0 !important;
-}
-
-.history__repo.history__snapshots .history__snapshot-heading {
-  @apply opt:style:m3:(important-bg-surface-container-lowest min-h-[56px]);
-}
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action='normal']:active {
-  border-radius: 16px 4px 4px 16px !important;
-}
-
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action='tagged']:active {
-  border-radius: 4px !important;
-}
-
-.history__repo.history__snapshots
-  .history__snapshot-toolbar[data-role='date-range']
-  > button[data-action='plugin-snapshots']:active {
-  border-radius: 4px 16px 16px 4px !important;
-}
-/* 插件快照：搜索行与结果面板按同一套白色区域处理。 */
-.history__repo.history__snapshots--plugins .history__plugin-panel {
-  @apply opt:style:m3:(flex flex-col gap-[2px] min-h-[0px]);
-}
-
-.history__repo.history__snapshots--plugins .history__plugin-panel > .history__snapshot-toolbar:first-child {
-  @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px]);
-  border-radius: 4px !important;
-}
-
-.history__repo.history__snapshots--plugins .history__plugin-panels {
-  @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px] flex flex-col min-h-[0px]);
-  border-radius: 4px 4px 20px 20px !important;
+    .history__plugin-panels {
+      @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px] flex flex-col min-h-[0px]);
+      border-radius: 4px 4px 20px 20px !important;
+    }
+  }
 }

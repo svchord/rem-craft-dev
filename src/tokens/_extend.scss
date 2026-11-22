@@ -6,4 +6,7 @@
   --rc-space-md: 12px;
   --rc-space-lg: 16px;
   --rc-space-xl: 24px;
+
+  /* 弹窗滚动分隔线：组件只消费这个本地别名，不直接读 --rc-*。 */
+  --dialog-divider-color: var(--rc-color-outline-variant);
 }

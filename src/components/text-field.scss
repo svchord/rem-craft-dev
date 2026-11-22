@@ -45,6 +45,15 @@ $text-field-textarea-height: 64px;
   @apply opt:style:m3:p:mobile:focus:(outline-[3px] outline-offset-[-3px] outline-primary);
 }
 
+/* 图标输入框的前置图标按字段高度居中，避免 desktop/mobile 高度变化后贴近顶部。 */
+.b3-form__icon-icon {
+  @apply opt:style:m3:(left-[9px] top-1/2 [transform:translateY(-50%)]);
+}
+
+.b3-form__icon--small .b3-form__icon-icon {
+  @apply opt:style:m3:(left-[5px] top-1/2 [transform:translateY(-50%)]);
+}
+
 /* HTML <textarea> 对应 Compose Material Catalog 的 TextArea 示例（100dp）；桌面取紧凑档 64px。 */
 textarea.b3-text-field:not(.search__input) {
   @include m3-field-outlined($text-field-textarea-height);

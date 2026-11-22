@@ -57,12 +57,13 @@ components
 
 ## 2. 目录与分层
 
-### 2.1 两层定义与依赖
+### 2.1 三层定义与依赖
 
-| 层           | 内容     | 选择器形态                   |
-| ------------ | -------- | ---------------------------- |
-| `tokens`     | 全部变量 | 只有 `:root` / `:root[attr]` |
-| `components` | 全部样式 | 组件选择器 + 变体链          |
+| 层           | 内容                       | 选择器形态                   |
+| ------------ | -------------------------- | ---------------------------- |
+| `tokens`     | 全部变量                   | 只有 `:root` / `:root[attr]` |
+| `components` | 可复用的基础组件样式       | 组件选择器 + 变体链          |
+| `patterns`   | 多组件组合的产品级复杂场景 | 场景选择器 + 组件选择器组合  |
 
 「层」只表示覆盖顺序，判断标准是写变量还是写选择器。`foundation/` 只放 UnoCSS 基线变量（§8.2），不是设计层。
 
@@ -74,6 +75,7 @@ components
 | `tokens/derived.scss`    | `--md-ref-palette-*` 的 static 档位、`sys-color`                | `--b3-*`、组件类名                   |
 | `tokens/bridge.scss`     | `--rc-*`（sys 角色 / 派生角色 / 静态标注 token）                | `--md-ref-*`、定义新角色             |
 | `components/*.scss`      | 短工具类                                                        | 字面色值、`var(--rc-*)`、`--b3-ui-*` |
+| `patterns/*.scss`        | 短工具类、组件选择器、属性选择器                                | 字面色值、`var(--rc-*)`、`--b3-ui-*` |
 
 `bridge.scss` 是唯一允许定义 `--b3-*` 的文件。
 
@@ -98,12 +100,14 @@ src/
 │   ├── _extend.scss          项目扩展 space-* / size-*
 │   ├── bridge.scss           137 条 --b3-*（手写）
 │   └── fluent/  shadcn/      预留
-└── components/
-    button.scss  dialog.scss  dock.scss  menu.scss
-    progress.scss  select.scss  slider.scss  switch.scss  text-field.scss
+├── components/
+│   button.scss  dialog.scss  dock.scss  menu.scss
+│   progress.scss  select.scss  slider.scss  switch.scss  text-field.scss
+└── patterns/
+    dialog.scss  config.scss  复杂弹窗与设置场景的组合样式
 ```
 
-`theme.scss` 的 `@use` 顺序固定：**foundation → tokens（material → derived）→ bridge → components**。
+`theme.scss` 的 `@use` 顺序固定：**foundation → tokens（material → derived）→ bridge → components → patterns**。
 
 ### 2.3 当前实际状态
 

@@ -10,7 +10,7 @@
 @use 'tokens/shadcn';
 
 @use 'components/menu';
-@use 'components/dialog';
+@use 'components/dialog' as dialog;
 @use 'components/dock';
 @use 'components/app-background';
 @use 'components/toolbar';
@@ -25,3 +25,6 @@
 @use 'components/select';
 @use 'components/progress';
 @use 'components/slider';
+
+@use 'patterns/dialog' as dialog-pattern;
+@use 'patterns/config';

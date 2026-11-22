@@ -23,18 +23,18 @@
 
     /*
      * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
-     * 水波纹在时状态层由 .rc-ripple-surface 的 ::before 负责，CSS 底色必须清掉，
+     * 水波纹在时状态层由 .theme-ripple-surface 的 ::before 负责，CSS 底色必须清掉，
      * 否则 8% + 8% 叠成 15%，比 M3 规范重一倍。
      */
     &:not(.item--focus):hover {
       @apply opt:style:m3:(text-on-surface);
     }
 
-    &:not(.item--focus):not(:has(.rc-ripple-surface)):hover {
+    &:not(.item--focus):not(:has(.theme-ripple-surface)):hover {
       @apply opt:style:m3:(bg-on-surface/8);
     }
 
-    &:not(.item--focus):not(:has(.rc-ripple-surface)):active {
+    &:not(.item--focus):not(:has(.theme-ripple-surface)):active {
       @apply opt:style:m3:(bg-primary/12);
     }
 
@@ -44,11 +44,11 @@
       /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
       anchor-name: --tab-active;
 
-      &:not(:has(.rc-ripple-surface)):hover {
+      &:not(:has(.theme-ripple-surface)):hover {
         @apply opt:style:m3:(bg-primary/8);
       }
 
-      &:not(:has(.rc-ripple-surface)):active {
+      &:not(:has(.theme-ripple-surface)):active {
         @apply opt:style:m3:(bg-primary/12);
       }
     }
@@ -245,14 +245,18 @@
 }
 
 /*
- * 集市页：tab 条和下面筛选行都透出面板底色，顶部留 8px 呼吸。
+ * 设置页所有 tab 条统一顶部和左右间距；集市只额外保留 57px/透明的外观。
  * 必须走 opt:style:m3: —— 通用 tab 规则带 :root:not([data-rc-style]) 前缀，
  * 裸选择器的特异性更低，压不住它的背景和高度。
  */
+:is(#model, #menu, .b3-dialog--open) .config__tab-container .layout-tab-bar {
+  @apply opt:style:m3:(mx-[16px] mt-[8px]);
+}
+
 :is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] {
   /* 集市条是透明的，用 margin 把整条收进内容列，底部横线才和下面那行同宽。 */
   .layout-tab-bar {
-    @apply opt:style:m3:(box-border mx-[16px] my-[0px] h-[57px] items-end bg-transparent px-[0px] pt-[8px]);
+    @apply opt:style:m3:(box-border h-[57px] items-end bg-transparent px-[0px]);
   }
 
   .config-bazaar__title {

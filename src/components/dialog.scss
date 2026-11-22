@@ -2,7 +2,228 @@
  * 设置弹窗：按 Google Account 设置页的容器层级——浅灰蓝页面、独立白色 item 卡片、无分割线。
  * 左侧导航按 M3 navigation rail 做两种形态：宽屏展开态、≤750px 折叠态。
  */
+@use '../foundation/dialog' as dialog;
 @use './list' as list;
+
+/* 内容可滚动时，用滚动时间线在正文上下边显示分隔线：到顶隐藏上边、到底隐藏下边。 */
+@keyframes dialog-scroll-top {
+  from {
+    border-top-color: transparent;
+  }
+  to {
+    border-top-color: dialog.$divider-color;
+  }
+}
+
+@keyframes dialog-scroll-bottom {
+  0%,
+  90% {
+    border-bottom-color: dialog.$divider-color;
+  }
+  100% {
+    border-bottom-color: transparent;
+  }
+}
+
+/* form dialog 与 basic dialog 的差异集中在这里，其他场景可复用同一套滚动布局。 */
+@mixin dialog-form-layout {
+  .b3-dialog__container {
+    @apply opt:style:m3:(important-h-[560px] max-h-[min(560px,calc(100%_-_48px))]);
+    @apply opt:style:m3:p:mobile:(max-h-[calc(100%-48px)]);
+  }
+
+  .b3-dialog__header {
+    @apply opt:style:m3:(pb-lg);
+  }
+
+  .b3-dialog__body {
+    @apply opt:style:m3:(overflow-hidden);
+  }
+
+  .b3-dialog__content {
+    @apply opt:style:m3:(pt-sm);
+  }
+
+  .b3-dialog__action {
+    @apply opt:style:m3:(bg-transparent);
+  }
+}
+
+/*
+ * 普通弹窗：M3 basic dialog。
+ * 容器 surface-container-high、corner-extra-large 28dp、level3 阴影、无描边；
+ * 标题 title-large 22/28；正文 body-medium 14/20；动作行 16/24 内边距、8dp 按钮间距。
+ */
+.b3-dialog {
+  /* 移动端为底部抽屉：容器贴底，只保留顶部圆角。 */
+  @apply opt:style:m3:p:mobile:(items-end);
+
+  &__scrim {
+    @apply opt:style:m3:(bg-scrim/32);
+  }
+
+  &__container {
+    @apply opt:style:m3:(min-h-[140px] min-w-[280px] rounded-xl border-0 bg-surface-container-high shadow-level3);
+    @apply opt:style:m3:p:mobile:(important-w-full important-max-w-full rounded-t-xl rounded-b-none);
+  }
+
+  &__header {
+    @apply opt:style:m3:(border-b-0 px-xl pt-xl pb-[0px] text-title-large font-regular text-on-surface);
+  }
+
+  /* Form dialog：正文含表单控件时，标题/按钮行固定，表单内容独立滚动。
+   * M3 没有独立的 form dialog token；这里按 dialog 的 scrollable 布局取
+   * title-large 22/28、content 8/24/8，动作行保持 16/24/24。 */
+  /* form 用 M3 560dp 上限；basic 按 M3 width: fit-content，不做固定宽度。 */
+  &[data-theme-dialog-layout='form'] .b3-dialog__container {
+    @apply opt:style:m3:(important-w-[560px] max-w-[min(560px,calc(100%_-_48px))]);
+    @apply opt:style:m3:p:mobile:(important-w-full);
+  }
+
+  &[data-theme-dialog-layout='basic'] .b3-dialog__container {
+    @apply opt:style:m3:(important-w-[fit-content] min-w-[280px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
+    @apply opt:style:m3:p:mobile:(important-w-full);
+  }
+
+  &[data-theme-dialog-layout='list'] .b3-dialog__container {
+    @apply opt:style:m3:(important-w-[560px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
+    @apply opt:style:m3:p:mobile:(important-w-full);
+  }
+
+  /* 大型面板由 dialog-id 直接定位，避免 :has 的父级反查开销。 */
+  /* 大型面板按 Obsidian settings modal 的 90vw/85vh + 1100/1000 上限统一。 */
+  &[data-theme-dialog-id='data-history'] .b3-dialog__header {
+    @apply opt:style:m3:(pb-lg);
+  }
+
+  &[data-theme-dialog-id='recent-docs'] {
+    .b3-dialog__header {
+      @apply opt:style:m3:(pb-lg);
+    }
+
+    /* 整个内容区是白色面板；中间分栏用 1px 透明间隙露出底层作为分隔。 */
+    .switch-doc > .fn__flex {
+      @apply opt:style:m3:(px-xl);
+    }
+
+    .switch-doc .b3-list--background {
+      @apply opt:style:m3:(bg-surface-container-lowest border-l-0);
+    }
+
+    .switch-doc .b3-list--background:not(.fn__flex-1) {
+      @apply opt:style:m3:(rounded-l-[20px] rounded-r-xs);
+    }
+
+    .switch-doc .b3-list--background.fn__flex-1 {
+      @apply opt:style:m3:(rounded-r-[20px] rounded-l-xs ml-[2px]);
+    }
+
+    .switch-doc__footer {
+      @apply opt:style:m3:(border-t-0 px-xl py-md);
+    }
+  }
+
+  &[data-theme-dialog-id='settings'] .b3-dialog__container {
+    /* 内部 config 面板背景会从 28px 圆角外露出亮边，裁到容器圆角内。 */
+    @apply overflow-hidden;
+  }
+
+  &[data-theme-dialog-id='settings'],
+  &[data-theme-dialog-id='notebook-settings'],
+  &[data-theme-dialog-id='template-manager'],
+  &[data-theme-dialog-id='data-history'],
+  &[data-theme-dialog-id='document-history'],
+  &[data-theme-dialog-id='snapshot-diff'],
+  &[data-theme-dialog-id='command-palette'] {
+    .b3-dialog__container {
+      @apply opt:style:m3:(important-w-[min(1100px,90vw)] important-h-[min(1000px,85vh)] max-w-[calc(100%_-_48px)] max-h-[calc(100%_-_48px)]);
+      @apply opt:style:m3:p:mobile:(important-w-full important-h-auto);
+    }
+  }
+
+  &[data-theme-dialog-layout='form'] {
+    @include dialog-form-layout;
+  }
+
+  &[data-theme-dialog-layout='form'][data-theme-dialog-actions='none'] .b3-dialog__content {
+    @apply opt:style:m3:(pb-[72px]);
+    @apply opt:style:m3:p:mobile:(pb-[80px]);
+  }
+
+  /* 重命名：短文本弹窗收窄到 360；Protyle 编辑器自带的 padding 会二次缩进输入框。 */
+  &[data-theme-dialog-id='rename'] {
+    .b3-dialog__container {
+      @apply opt:style:m3:(max-w-[360px]);
+    }
+
+    .document-title-dialog__editor {
+      .protyle-title__rich {
+        @apply opt:style:m3:(overflow-x-auto overflow-y-hidden bg-transparent);
+      }
+
+      .protyle-wysiwyg {
+        @apply opt:style:m3:(p-[0px] leading-[20px]);
+      }
+
+      .protyle-wysiwyg > [data-type='NodeParagraph'] {
+        @apply opt:style:m3:(min-h-[0px] p-[0px] leading-[20px]);
+      }
+
+      .protyle-title__input {
+        @apply opt:style:m3:(min-h-[0px] leading-[20px]);
+      }
+    }
+  }
+
+  /* 纵向 flex 默认 min-height:auto 会拒绝收缩，长正文会把动作行挤出弹窗。 */
+  &__body {
+    @apply opt:style:m3:(min-h-[0px]);
+  }
+
+  &__content {
+    @apply opt:style:m3:(min-h-[0px] border-y border-solid border-transparent p-xl text-body-medium text-on-surface-variant);
+    animation:
+      dialog-scroll-top linear both,
+      dialog-scroll-bottom linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0 1px,
+      0% 100%;
+  }
+
+  /* 普通 dialog 正文里的说明/卡片/列表附属文字统一到 body-medium 14/20。
+   * 含 b3-typography 预览或 Protyle 编辑器的特殊弹窗整体不参与此覆盖。 */
+  &[data-theme-dialog-content='plain']
+    .b3-dialog__content
+    :is(
+      .ft__smaller,
+      .b3-label__text,
+      .b3-list-item__text,
+      .b3-list-item__meta,
+      .b3-card__desc,
+      .b3-card__actions,
+      .data-import__list,
+      .memory-manager__hint,
+      .password-strength
+    ) {
+    @apply opt:style:m3:(text-body-medium);
+  }
+
+  /* 有动作行时正文底部只留 8dp，与动作行的 16dp 顶部内边距合成 24dp。 */
+  &[data-theme-dialog-actions='present'] .b3-dialog__content {
+    @apply opt:style:m3:(pb-sm);
+  }
+
+  &__action {
+    @apply opt:style:m3:(gap-sm border-t-0 px-xl pt-lg pb-xl);
+    @apply opt:style:m3:p:mobile:(pb-[max(24px,env(safe-area-inset-bottom))]);
+  }
+
+  /* 宿主在按钮之间插 8dp 占位；动作行已用 gap 统一间距。 */
+  &__action .fn__space {
+    @apply opt:style:m3:(hidden);
+  }
+}
 
 .config {
   /* 面板与内容区同色，留白处露出页面底色；item 卡片用纯白提亮。 */

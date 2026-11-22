@@ -10,7 +10,7 @@
  * 轨道 mask 会在 thumb 两侧挖出留白，但 Chromium 的轨道 mask 会把原生 thumb
  * 一起裁掉，所以有进度的滑块把 thumb 画在 input 背景上；其它滑块保留原生 thumb。
  */
-@mixin rc-slider(
+@mixin theme-slider(
   $input-height,
   $track-height,
   $thumb-length,
@@ -94,7 +94,7 @@
 }
 
 /* 只有拿到进度的滑块才画 active track 和 thumb 两侧留白。 */
-@mixin rc-slider-progress {
+@mixin theme-slider-progress {
   /* 视觉 thumb 画在 input 背景上，避开轨道 mask 对 thumb 的裁剪。 */
   @supports selector(::-webkit-slider-runnable-track) {
     /* 上下两个圆帽 + 中间矩形拼出带圆角的 thumb；thumb 在旋转后的滚动条里会变成横向。 */
@@ -147,11 +147,11 @@
 }
 
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include rc-slider(32px, 12px, 4px, 32px, 4px);
+  @include theme-slider(32px, 12px, 4px, 32px, 4px);
 }
 
 :is(body.body--android, body.body--ios, body.body--harmony) .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include rc-slider(44px, 16px, 4px, 44px, 6px);
+  @include theme-slider(44px, 16px, 4px, 44px, 6px);
 }
 
 /* 动态滚动条：父级 rotate(90deg)，始终复用普通滑块的完整几何。本地 4×32 的 thumb 旋转后是横向 32×4。 */
@@ -217,7 +217,7 @@
 
       .b3-slider {
         @apply w-[var(--b3-dynamicscroll-width)];
-        @include rc-slider(32px, 12px, 4px, 32px, 4px);
+        @include theme-slider(32px, 12px, 4px, 32px, 4px);
       }
     }
   }
@@ -234,12 +234,12 @@
 
 :is(.config-range__desktop[aria-label], .b3-tooltips[aria-label]):has(.b3-slider) .b3-slider,
 .b3-slider[aria-label],
-.b3-slider.rc-slider--enhanced {
-  @include rc-slider-progress;
+.b3-slider.theme-slider--enhanced {
+  @include theme-slider-progress;
 }
 
 /* 插件装饰层也跟随 M3 的按下/聚焦宽度；transform 只影响视觉，不改变命中区。 */
-.b3-slider.rc-slider--enhanced:active ~ .rc-slider-thumb-visual,
-.b3-slider.rc-slider--enhanced:focus-visible ~ .rc-slider-thumb-visual {
+.b3-slider.theme-slider--enhanced:active ~ .theme-slider-thumb-visual,
+.b3-slider.theme-slider--enhanced:focus-visible ~ .theme-slider-thumb-visual {
   @apply [transform:scaleX(0.5)];
 }

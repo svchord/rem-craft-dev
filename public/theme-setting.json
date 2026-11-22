@@ -8,13 +8,18 @@
         "style": "m3"
       },
       "selector": ".b3-menu__item, .config__side .b3-list-item, .b3-button:not(:disabled), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly)",
-      "className": "rc-ripple",
+      "className": "theme-ripple",
       "duration": 450
     },
     "slider": {
       "tab": "general",
       "group": "function",
       "groupTitle": "$group.function",
+      "showWhen": {
+        "style": "m3"
+      }
+    },
+    "dialog-id": {
       "showWhen": {
         "style": "m3"
       }

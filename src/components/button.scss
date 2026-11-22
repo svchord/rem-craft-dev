@@ -1,5 +1,5 @@
 @mixin m3-button-state($role) {
-  &:hover:not(:disabled):not(:has(> .rc-ripple-surface)) {
+  &:hover:not(:disabled):not(:has(> .theme-ripple-surface)) {
     @apply bg-state-hover-#{$role};
   }
 
@@ -7,7 +7,7 @@
     @apply bg-state-focus-#{$role};
   }
 
-  &:active:not(:disabled):not(:has(> .rc-ripple-surface)) {
+  &:active:not(:disabled):not(:has(> .theme-ripple-surface)) {
     @apply bg-state-pressed-#{$role};
   }
 }
@@ -19,7 +19,7 @@
     rounded-full px-md py-[4px] font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] no-underline bg-primary text-on-primary shadow-none
   );
 
-  > .rc-ripple-surface {
+  > .theme-ripple-surface {
     @apply -z-1;
   }
 

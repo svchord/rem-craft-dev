@@ -22,12 +22,17 @@ $select-padding-inline: 12px;
    */
   @supports (appearance: base-select) {
     :is(.body--windows, .body--linux) & {
+      /* 与桌面菜单同一套几何：面板 8px 圆角 + 4px 内边距，选项 4px 圆角、间距 4px。 */
       &::picker(select) {
-        @apply opt:style:m3:(rounded-xs border-0 bg-surface-container p-sm shadow-level2);
+        @apply opt:style:m3:(rounded-sm border-0 bg-surface-container p-[4px] shadow-level2);
       }
 
       option {
-        @apply opt:style:m3:(h-[32px] rounded-xs px-sm text-label-large font-medium leading-[20px]);
+        @apply opt:style:m3:(h-[32px] rounded-xs px-md text-label-large font-medium leading-[20px] m-[0px]);
+      }
+
+      option + option {
+        @apply opt:style:m3:(mt-[4px]);
       }
 
       option:checked {

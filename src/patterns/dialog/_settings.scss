@@ -34,8 +34,22 @@
   }
 
   /* 宿主 #model/#menu 的 ID 规则给移动端 item 加了 16px 左右 margin、16px 0 padding，
-   * 并把分组名压成 13/20 常规，需同级覆盖。 */
-  :is(#model, #menu) &--mobile {
+   * 并把分组名压成 13/20 常规，需同级覆盖。
+   * 插件自建抽屉也带 .side-panel--all，同样要覆盖，否则会退回宿主默认几何。 */
+  :is(#model, #menu, .side-panel--all) &--mobile {
+    /* 宿主把面板内边距、分组外边距写在 #model / #menu 的 ID 规则里，自建抽屉拿不到，这里补齐同一套几何。 */
+    &.config--mobile-items {
+      @apply opt:style:m3:(p-[8px_16px_max(16px,var(--mobile-bottom-bar-safe-area))]);
+    }
+
+    .config-group {
+      @apply opt:style:m3:(m-0 mb-[16px]);
+
+      &:last-child {
+        @apply opt:style:m3:(mb-[0px]);
+      }
+    }
+
     .config-items {
       @apply opt:style:m3:(bg-transparent);
     }
@@ -52,6 +66,8 @@
 
     .config-title {
       @include list.m3-list-title;
+      /* 宿主基础规则是 24/16/16 外边距 + 15px 粗体，和 #model 内的 8/16 内边距不一致。 */
+      @apply opt:style:m3:(important-m-[0px] important-px-[16px] important-py-[8px]);
     }
   }
 

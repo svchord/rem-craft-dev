@@ -67,6 +67,28 @@
 /* 宿主给全屏菜单的 .b3-menu__items 铺了 --b3-theme-surface，比设置页的
  * surface-container 浅一档；分组容器透明、卡片 20px 圆角、标题 16/24 中等字重，和设置页一致。
  * 分组间距 24px、容器底部 56px，分别对齐 Google Account 移动版与桌面设置页。 */
+/* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
+.b3-menu--fullscreen.b3-menu--sheet {
+  .b3-menu__items--menu {
+    @apply opt:style:m3:(flex flex-col gap-[2px] bg-transparent);
+  }
+
+  .b3-menu__item {
+    @include list.m3-list-item;
+    @apply opt:style:m3:(flex items-center gap-[16px] text-body-large);
+
+    .b3-menu__label {
+      @apply opt:style:m3:(m-0 text-body-large font-medium);
+    }
+
+    .b3-menu__icon {
+      @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
+    }
+
+    @include list.m3-list-item-edges('.b3-menu__item');
+  }
+}
+
 #menu .mobile-main-menu__groups {
   @apply opt:style:m3:(bg-transparent pb-[max(56px,var(--mobile-bottom-bar-safe-area))]);
 

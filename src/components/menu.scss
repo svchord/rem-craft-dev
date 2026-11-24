@@ -75,9 +75,9 @@
   @apply opt:style:m3:(shadow-none);
 }
 
-/* 移动端 fullscreen 菜单（含 submenu）的标题栏统一跟菜单面板同底色，
- * 宿主默认是更浅的 theme-surface。 */
-.b3-menu--fullscreen .b3-menu__title {
+/* 所有菜单/子菜单标题栏统一跟菜单面板同底色，宿主默认是更浅的 theme-surface。 */
+.b3-menu .b3-menu__title,
+.b3-menu__submenu .b3-menu__title {
   @apply opt:style:m3:(bg-surface-container);
 }
 

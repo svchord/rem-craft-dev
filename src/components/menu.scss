@@ -70,6 +70,11 @@
   @apply opt:style:m3:(bg-surface-container-lowest);
 }
 
+/* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面，不需要浮层阴影。 */
+.b3-menu--fullscreen .b3-menu__submenu {
+  @apply opt:style:m3:(shadow-none);
+}
+
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
 .b3-menu--fullscreen.b3-menu--sheet {
   /* title--root 的拖拽把手区域要和 sheet 面板同底色，宿主默认是更浅的 theme-surface。 */

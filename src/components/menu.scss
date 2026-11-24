@@ -36,7 +36,7 @@
     }
 
     .b3-menu__item {
-      @apply opt:style:m3:(relative overflow-hidden my-[0px] flex h-[32px] w-[calc(100%-8px)] items-center rounded-xs px-md text-label-large font-medium);
+      @apply opt:style:m3:(relative overflow-hidden my-[0px] flex min-h-[32px] w-[calc(100%-8px)] items-center rounded-xs px-md py-[6px] text-label-large font-medium);
 
       > .b3-menu__icon {
         @apply opt:style:m3:(h-[14px] w-[14px]);
@@ -79,6 +79,11 @@
 
   .b3-menu__items--menu {
     @apply opt:style:m3:(flex flex-col gap-[2px] bg-transparent);
+
+    /* 没有 separator 的相邻分组，last → first 用更大的分组间距，而不是 item 的 2px gap。 */
+    > .b3-menu__item--group-last + .b3-menu__item--group-first {
+      @apply opt:style:m3:(mt-[8px]);
+    }
   }
 
   .b3-menu__item {

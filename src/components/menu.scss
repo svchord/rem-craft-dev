@@ -64,6 +64,12 @@
   }
 }
 
+/* 移动端 item 是白色卡片，触摸后 :hover 会一直停在透明态（露出灰底），这里保持白底，
+ * 状态反馈交给 ripple。 */
+.b3-menu--fullscreen .b3-menu__item:not(.b3-menu__item--selected):not(.b3-menu__item--show):is(:hover, :active) {
+  @apply opt:style:m3:(bg-surface-container-lowest);
+}
+
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
 .b3-menu--fullscreen.b3-menu--sheet {
   /* title--root 的拖拽把手区域要和 sheet 面板同底色，宿主默认是更浅的 theme-surface。 */

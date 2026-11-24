@@ -75,13 +75,14 @@
   @apply opt:style:m3:(shadow-none);
 }
 
+/* 移动端 fullscreen 菜单（含 submenu）的标题栏统一跟菜单面板同底色，
+ * 宿主默认是更浅的 theme-surface。 */
+.b3-menu--fullscreen .b3-menu__title {
+  @apply opt:style:m3:(bg-surface-container);
+}
+
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
 .b3-menu--fullscreen.b3-menu--sheet {
-  /* title--root 的拖拽把手区域要和 sheet 面板同底色，宿主默认是更浅的 theme-surface。 */
-  > .b3-menu__title {
-    @apply opt:style:m3:(bg-surface-container);
-  }
-
   .b3-menu__items--menu {
     @apply opt:style:m3:(flex flex-col gap-[2px] bg-transparent);
   }

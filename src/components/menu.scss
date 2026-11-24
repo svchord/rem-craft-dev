@@ -36,7 +36,7 @@
     }
 
     .b3-menu__item {
-      @apply opt:style:m3:(relative overflow-hidden my-[0px] flex min-h-[32px] w-[calc(100%-8px)] items-center rounded-xs px-md py-[6px] text-label-large font-medium);
+      @apply opt:style:m3:(relative shrink-0 overflow-hidden my-[0px] flex min-h-[32px] w-[calc(100%-8px)] items-center rounded-xs px-md py-[6px] text-label-large font-medium);
 
       > .b3-menu__icon {
         @apply opt:style:m3:(h-[14px] w-[14px]);
@@ -49,7 +49,7 @@
 
     /* M3 divider：通栏、无任何 margin，上下间距只由 items 的 gap 提供。 */
     .b3-menu__separator {
-      @apply opt:style:m3:(bg-outline-variant m-[0px] w-full);
+      @apply opt:style:m3:(shrink-0 bg-outline-variant m-[0px] w-full);
     }
   }
 
@@ -79,16 +79,15 @@
 
   .b3-menu__items--menu {
     @apply opt:style:m3:(flex flex-col gap-[2px] bg-transparent);
+  }
 
-    /* 没有 separator 的相邻分组，last → first 用更大的分组间距，而不是 item 的 2px gap。 */
-    > .b3-menu__item--group-last + .b3-menu__item--group-first {
-      @apply opt:style:m3:(mt-[8px]);
-    }
+  .b3-menu__separator {
+    @apply opt:style:m3:(h-[16px] shrink-0);
   }
 
   .b3-menu__item {
     @include list.m3-list-item;
-    @apply opt:style:m3:(flex items-center gap-[16px] text-body-large);
+    @apply opt:style:m3:(flex shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
 
     .b3-menu__label {
       @apply opt:style:m3:(m-0 text-body-large font-medium);
@@ -127,7 +126,7 @@
 
   .b3-menu__item {
     @include list.m3-list-item;
-    @apply opt:style:m3:(flex items-center gap-[16px] text-body-large);
+    @apply opt:style:m3:(flex shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
 
     .b3-menu__label {
       @apply opt:style:m3:(m-0 text-body-large font-medium);

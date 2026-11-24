@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig, presetWind3, transformerDirectives, transformerVariantGroup } from 'unocss';
+import { defineConfig, presetIcons, presetWind3, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { theme } from './unocss/theme';
 import { OPTION_DEFAULTS } from './unocss/options';
 import { createDimensionVariants } from './unocss/variants';
@@ -13,6 +13,10 @@ export default defineConfig({
     presetWind3({
       dark: { dark: '[data-theme-mode="dark"]', light: '[data-theme-mode="light"]' },
     }),
+    // 图标用 Iconify 的 Material Symbols 数据生成，不再手写 data URL。
+    // mask 模式只留 alpha，颜色由 currentColor 决定，能跟主题色走；
+    // layer 必须是 default：放在 icons 层时 @apply 拿不到规则，图标会静默不渲染。
+    presetIcons({ mode: 'mask', scale: 1, layer: 'default' }),
   ],
   transformers: [transformerDirectives(), transformerVariantGroup()],
   variants: createDimensionVariants(assertDimensionsDeclared(OPTION_DEFAULTS)),

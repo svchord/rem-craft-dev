@@ -70,9 +70,9 @@
   @apply opt:style:m3:(bg-surface-container-lowest);
 }
 
-/* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面，不需要浮层阴影。 */
+/* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面：底色跟随菜单面板，不要浮层阴影。 */
 .b3-menu--fullscreen .b3-menu__submenu {
-  @apply opt:style:m3:(shadow-none);
+  @apply opt:style:m3:(bg-surface-container shadow-none);
 }
 
 /* 所有菜单/子菜单标题栏统一跟菜单面板同底色，宿主默认是更浅的 theme-surface。 */

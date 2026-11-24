@@ -59,14 +59,18 @@
 
   /* 状态层全部交给 ripple：宿主 .b3-menu__item:hover 会铺 --b3-list-hover（8%），
    * 不清掉就和 ::before 叠成两层。selected / show 的底色要保住。 */
-  &__item:not(.b3-menu__item--selected):not(.b3-menu__item--show):is(:hover, :active) {
+  &__item:not(.b3-menu__item--selected):not(.b3-menu__item--current):not(.b3-menu__item--show):is(:hover, :active) {
     @apply opt:style:m3:(bg-transparent);
   }
 }
 
 /* 移动端 item 是白色卡片，触摸后 :hover 会一直停在透明态（露出灰底），这里保持白底，
- * 状态反馈交给 ripple。 */
-.b3-menu--fullscreen .b3-menu__item:not(.b3-menu__item--selected):not(.b3-menu__item--show):is(:hover, :active) {
+ * 状态反馈交给 ripple。选中项要排除，否则点过之后底色会被这条规则刷回白色。 */
+.b3-menu--fullscreen
+  .b3-menu__item:not(.b3-menu__item--selected):not(.b3-menu__item--current):not(.b3-menu__item--show):is(
+    :hover,
+    :active
+  ) {
   @apply opt:style:m3:(bg-surface-container-lowest);
 }
 
@@ -123,6 +127,17 @@
     &--group-last {
       @apply opt:style:m3:(rounded-b-[20px]);
     }
+
+    /* 抽屉里的 item 都铺了白色卡片底，选中态必须在这里同特异性覆盖，否则被白色压掉。 */
+    &--selected,
+    &--current {
+      @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
+
+      .b3-menu__label,
+      .b3-menu__icon {
+        @apply opt:style:m3:(text-on-secondary-container);
+      }
+    }
   }
 }
 
@@ -161,6 +176,17 @@
 
     &--group-last {
       @apply opt:style:m3:(rounded-b-[20px]);
+    }
+
+    /* 主菜单的选中项由宿主打 --current（设置页签），样式与抽屉一致。 */
+    &--selected,
+    &--current {
+      @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
+
+      .b3-menu__label,
+      .b3-menu__icon {
+        @apply opt:style:m3:(text-on-secondary-container);
+      }
     }
   }
 

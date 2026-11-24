@@ -83,6 +83,16 @@
 
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
 .b3-menu--fullscreen.b3-menu--sheet {
+  /* M3 bottom sheet drag handle：32×4、corner-full、opacity .4、on-surface-variant；
+   * 手柄上下 padding 各 22dp，所以 title--root 热区高 48dp。 */
+  > .b3-menu__title--root {
+    @apply opt:style:m3:(h-[48px] p-[0px]);
+
+    &::before {
+      @apply opt:style:m3:(top-[22px] left-[calc(50%-16px)] h-[4px] w-[32px] rounded-full bg-on-surface-variant opacity-[0.4]);
+    }
+  }
+
   .b3-menu__items--menu {
     @apply opt:style:m3:(flex flex-col gap-[2px] bg-transparent);
   }

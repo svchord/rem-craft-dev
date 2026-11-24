@@ -70,9 +70,9 @@
   @apply opt:style:m3:(bg-surface-container-lowest);
 }
 
-/* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面：底色跟随菜单面板，不要浮层阴影。 */
+/* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面：底色跟随菜单面板，不要浮层阴影和圆角。 */
 .b3-menu--fullscreen .b3-menu__submenu {
-  @apply opt:style:m3:(bg-surface-container shadow-none);
+  @apply opt:style:m3:(rounded-none bg-surface-container shadow-none);
 }
 
 /* 所有菜单/子菜单标题栏统一跟菜单面板同底色，宿主默认是更浅的 theme-surface。 */
@@ -83,6 +83,9 @@
 
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
 .b3-menu--fullscreen.b3-menu--sheet {
+  /* M3 bottom sheet container shape = corner-extra-large-top（28px）。 */
+  @apply opt:style:m3:(rounded-t-xl rounded-b-none);
+
   /* M3 bottom sheet drag handle：32×4、corner-full、opacity .4、on-surface-variant；
    * 手柄上下 padding 各 22dp，所以 title--root 热区高 48dp。 */
   > .b3-menu__title--root {

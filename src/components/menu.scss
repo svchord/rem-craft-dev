@@ -1,23 +1,55 @@
 /*
- * 菜单：M3 menu 容器 + 列表项。
+ * 菜单：M3 menus 容器 + 列表项。
  *
- * 尺寸按 M3 comp token：容器内边距 8dp、item 高度 48dp、容器圆角 corner-extra-small。
- * 思源桌面按 0.67 收到 32dp；移动端普通 .b3-menu--fullscreen 是整页列表，宿主给了
- * 36px 行高 + 16px 上下留白，主题不接管；mobile-main-menu__groups 例外，按设置页列表处理。
+ * 桌面按 M3 menus comp 的 32px 档（44dp→32px，0.73）：图标 20dp→14px（与 32px button
+ * 同档）、label-large 14/20/500、左右 16dp→12px。
+ * 圆角按官方 md.comp.menu token：容器 corner-extra-small 4px；菜单项官方无独立圆角，
+ * 这里取同档 4px，避免直角；item 距边缘 4px。
+ * 移动端普通 .b3-menu--fullscreen 是整页列表，宿主给了 36px 行高 + 16px 上下留白，
+ * 主题不接管；mobile-main-menu__groups 例外，按设置页列表处理。
  */
 @use './list' as list;
 
 .b3-menu {
   &,
   &__submenu {
-    @apply opt:style:m3:(overflow-hidden rounded-md shadow-level2);
+    /* M3 菜单只有 elevation level2，没有描边；宿主默认有 1px 边框，去掉后 padding 才是净 4px。 */
+    @apply opt:style:m3:(overflow-hidden rounded-xs border-0 shadow-level2);
   }
 
   &:not(.b3-menu--fullscreen) {
-    @apply opt:style:m3:(py-2);
+    /* M3 的 item 背景四边都距容器 4dp：菜单管上下 4px，items 管左右 4px。 */
+    @apply opt:style:m3:(py-[4px]);
+
+    .b3-menu__submenu {
+      @apply opt:style:m3:(py-[4px] px-[0px]);
+    }
+
+    /* 面板左右 padding 归零；内部所有非分割线直接子元素（item、text-field、
+     * window-workspace 等 custom 内容）统一加左右 4px margin，保证同一左边界。 */
+    .b3-menu__items {
+      @apply opt:style:m3:(overflow-x-clip p-[0px] flex flex-col gap-[4px]);
+
+      > :not(.b3-menu__separator) {
+        @apply opt:style:m3:(mx-xs);
+      }
+    }
 
     .b3-menu__item {
-      @apply opt:style:m3:(relative overflow-hidden my-[0px] flex h-[32px] items-center rounded-sm px-sm text-body-medium);
+      @apply opt:style:m3:(relative overflow-hidden my-[0px] flex h-[32px] w-[calc(100%-8px)] items-center rounded-xs px-md text-label-large font-medium);
+
+      > .b3-menu__icon {
+        @apply opt:style:m3:(h-[14px] w-[14px]);
+      }
+
+      &:focus-visible {
+        @apply opt:style:m3:(outline outline-[3px] outline-offset-[2px] outline-secondary);
+      }
+    }
+
+    /* M3 divider：通栏、无任何 margin，上下间距只由 items 的 gap 提供。 */
+    .b3-menu__separator {
+      @apply opt:style:m3:(bg-outline-variant m-[0px] w-full);
     }
   }
 
@@ -29,10 +61,6 @@
    * 不清掉就和 ::before 叠成两层。selected / show 的底色要保住。 */
   &__item:not(.b3-menu__item--selected):not(.b3-menu__item--show):is(:hover, :active) {
     @apply opt:style:m3:(bg-transparent);
-  }
-
-  &__separator {
-    @apply opt:style:m3:(bg-surface-variant);
   }
 }
 

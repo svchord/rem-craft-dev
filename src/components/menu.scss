@@ -93,7 +93,13 @@
       @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
     }
 
-    @include list.m3-list-item-edges('.b3-menu__item');
+    &--group-first {
+      @apply opt:style:m3:(rounded-t-[20px]);
+    }
+
+    &--group-last {
+      @apply opt:style:m3:(rounded-b-[20px]);
+    }
   }
 }
 
@@ -109,7 +115,9 @@
 
   .b3-menu__group-items {
     @include list.m3-list;
-    @apply opt:style:m3:(rounded-[20px]);
+    /* 主菜单是宿主静态 DOM，没有 item 的 group-first/group-last 类，
+     * 用分组容器裁切即可得到 20px 外角，不依赖 :first-child / :last-child。 */
+    @apply opt:style:m3:(overflow-hidden rounded-[20px]);
   }
 
   .b3-menu__item {
@@ -124,7 +132,13 @@
       @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
     }
 
-    @include list.m3-list-item-edges('.b3-menu__item');
+    &--group-first {
+      @apply opt:style:m3:(rounded-t-[20px]);
+    }
+
+    &--group-last {
+      @apply opt:style:m3:(rounded-b-[20px]);
+    }
   }
 
   .b3-menu__group-title {

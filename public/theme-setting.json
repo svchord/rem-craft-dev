@@ -23,6 +23,14 @@
       "showWhen": {
         "style": "m3"
       }
+    },
+    "install-progress": {
+      "tab": "general",
+      "group": "function",
+      "groupTitle": "$group.function",
+      "showWhen": {
+        "style": "m3"
+      }
     }
   },
   "tabs": [

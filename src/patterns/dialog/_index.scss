@@ -1,6 +1,8 @@
 /* 弹窗场景：每个文件只负责一个弹窗或一组同构面板。 */
 @use 'data-import';
 @use 'mcp';
+@use 'color-panel';
+@use 'export-markdown';
 @use 'date-picker';
 @use 'recent-docs';
 @use 'data-history';

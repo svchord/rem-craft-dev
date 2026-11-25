@@ -46,9 +46,10 @@
     @include m3-button-state('transparent');
   }
 
+  /* 宿主 outlined 按钮按 M3 filled tonal（FilledTonalButtonSample）：secondary-container 容器 + on-secondary-container 内容。 */
   &--outline {
-    @apply opt:style:m3:(bg-transparent px-md text-on-surface-variant shadow-[inset_0_0_0_1px] shadow-outline-variant);
-    @include m3-button-state('transparent');
+    @apply opt:style:m3:(bg-secondary-container px-md text-on-secondary-container shadow-none);
+    @include m3-button-state(secondary-container);
   }
 
   &--cancel {
@@ -102,6 +103,19 @@
     @include m3-button-state('transparent');
   }
 
+  /*
+   * 集市安装按钮的进度显示交给 theme-settings 插件的 install-progress 功能（M3 CircularWavy 圆环），
+   * 这里把宿主的整块遮罩去掉：它铺满按钮、盖住文字，完成和未完成又几乎同色，读不出进度。
+   */
+  &--progress-text::before {
+    @apply hidden;
+  }
+
+  /* 安装中宿主会 disable + aria-busy，禁用态会把容器压成 10% 灰，这里保持 primary。 */
+  &:disabled[aria-busy='true'] {
+    @apply opt:style:m3:(bg-primary text-on-primary shadow-none [cursor:progress]);
+  }
+
   &--wrap {
     @apply opt:style:m3:(h-auto min-h-[32px] whitespace-normal text-center);
   }
@@ -145,24 +159,14 @@
     }
   }
 
-  /* outline 的 1px 内描边在所有交互态保持。 */
-  &--outline:is(:hover, :focus, :active):not(:disabled) {
-    @apply shadow-[inset_0_0_0_1px] shadow-outline-variant;
-  }
-
   &:disabled {
     @apply opt:style:m3:(cursor-not-allowed bg-on-surface/10 text-on-surface/38 opacity-100 shadow-none);
   }
 
   &--text:disabled,
   &--cancel:disabled,
-  &--remove:disabled,
-  &--outline:disabled {
+  &--remove:disabled {
     @apply opt:style:m3:(bg-transparent shadow-none);
-  }
-
-  &--outline:disabled {
-    @apply opt:style:m3:(shadow-[inset_0_0_0_1px] shadow-on-surface/12);
   }
 
   &--remove:disabled {

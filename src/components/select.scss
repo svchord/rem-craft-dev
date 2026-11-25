@@ -1,18 +1,28 @@
-/* 下拉框：filled 容器；桌面紧凑档 32px。 */
+/* 下拉框：与 tonal text field 同一套容器（surface-container、4dp 圆角）；桌面紧凑档 32px。 */
 $select-height: 32px;
 $select-padding-inline: 12px;
 
 .b3-select {
   @apply opt:style:m3:(
     box-border h-[#{$select-height}] rounded-xs border-0
-    bg-surface-container-highest text-body-medium text-on-surface
+    bg-surface-container text-body-medium text-on-surface
     shadow-none outline-none field-sizing-fixed
-    hover:(bg-state-hover-surface-container-highest shadow-none outline-none)
   );
+
+  /* 交互态与 text field 一致：底色不变，只清掉宿主描边和阴影。 */
+  &:hover:not(:disabled),
+  &:focus:not(:disabled) {
+    @apply opt:style:m3:(bg-surface-container shadow-none outline-none);
+  }
+
+  &:disabled {
+    @apply opt:style:m3:(bg-surface-container/38 text-on-surface/38 shadow-none);
+  }
+
   @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pl-[#{$select-padding-inline}] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
 
-  /* 移动端不跟桌面密度缩放，回到 M3 field 的原始 56dp 触控高度。 */
-  @apply opt:style:m3:p:mobile:(h-[56px] pl-lg pr-[39px] text-body-large);
+  /* 移动端与 text field 同一档：56dp 触控高度 + corner-medium 12dp 圆角。 */
+  @apply opt:style:m3:p:mobile:(h-[56px] rounded-md pl-lg pr-[39px] text-body-large);
 
   /*
    * picker 只在思源启用了 base-select 的平台生效——宿主的规则是

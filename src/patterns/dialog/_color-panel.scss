@@ -1,0 +1,10 @@
+@use '../../components/dialog' as dialog;
+
+/*
+ * 颜色面板（含「管理颜色」）：正文是列表 + 开关，按 form dialog 处理，
+ * 宽高与 MCP、导出 Markdown 一致（560 / 80vw / 85vh）。
+ * 宿主用 createDialog 动态创建、没有 data-key，由插件按标题补 data-theme-dialog-id。
+ */
+.b3-dialog[data-theme-dialog-id='颜色'] {
+  @include dialog.dialog-form-layout;
+}

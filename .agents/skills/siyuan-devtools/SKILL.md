@@ -5,24 +5,31 @@ description: 测量思源主题/插件的真实渲染（样式、令牌、对比
 
 # siyuan-devtools
 
-在真实思源前端页面里读事实、驱动交互。浏览器会话由本工具管理，一次 `open` 之后所有命令复用同一个页面。
+在真实思源前端页面里读事实、驱动交互。
 
-## 会话
+## 第一步：起一个常驻会话（不可跳过）
 
 ```bash
-siyuan-devtools open --frontend desktop     # 起浏览器并打开桌面页
-siyuan-devtools status                      # 测量状态：open/frontend/theme/density/url/viewport
-siyuan-devtools close                       # 关掉整个浏览器
+# 后台任务里启动，拿到 job id 后**全程不要 kill**
+siyuan-devtools open --frontend desktop
+siyuan-devtools status                       # 必须看到 open: true
 ```
 
-`open` 只创建**你指定的那一个前端**页面。别的前端在第一次用到时自动创建（约 2 秒），之后一直复用。
+`open` 会在前台一直占着进程——它托管着浏览器 daemon。**进程结束 = 会话结束**，所以
+必须放到后台任务/独立终端里跑，并把 job id 留到测量结束。在会被超时截断的前台命令里
+直接跑 `open`，超时杀进程时会把浏览器一起带走，这就是「会话没起来」的典型原因。
 
-已经开着会话时再 `open` 不会重开浏览器，但会**重新导航**当前页——hover、菜单、滚动位置全丢。加载新产物用 `reload` 就够了，不需要 `open`。
+会话只有一个 live 页。`reload --frontend mobile` 是把**这一页**导航到移动端，桌面端的
+hover / 打开的菜单 / 滚动位置全部丢失。纯读数要看移动端就用 `--at mobile/...`（工具会
+懒建独立测量页并复用），只有需要**在移动端点按**时才切前端，并且用完切回
+`reload --frontend desktop`。
+
+`close` 关掉整个浏览器，只在收尾时用。
 
 ## 改完源码后：watcher 必须一直在跑
 
-**Agent 测量期间必须常驻一个 `pnpm dev` watcher，不要把它结束掉。** watcher 会监听源码、重建并自动刷新页面，
-所以改完源码只需等 `[vite-plugin-siyuan] build #N ready`，不需要手动 `reload`。
+**测量期间必须常驻一个 `pnpm dev` watcher，不要把它结束掉。** watcher 会监听源码、重建并
+自动刷新页面，所以改完源码只需等 `[vite-plugin-siyuan] build #N ready`，不需要手动 `reload`。
 
 ```
 1. 后台起 pnpm dev（保留 job id，全程不要 kill）
@@ -45,7 +52,7 @@ siyuan-devtools read contrast --rc-text-primary --rc-bg-page
 ```
 
 `read element` 默认只给 `found/count/visible/styles`（`--box` 加 `boxes`）；`--meta` 才带
-`tag`/`className`，只要数值时别加。
+`tag`/`className`，只要数值时别加。`--limit` 只能和 `--box` 一起用。
 
 `read contrast` 的两个参数可以都是令牌名、都是颜色字面量，或一令牌一颜色。两个字面量颜色不碰浏览器，也不需要会话。
 
@@ -65,7 +72,7 @@ siyuan-devtools read tokens --brand-8 --at desktop/dark/default/data-rc-style=fl
 - 合法域由工具定义：desktop 4 格 + mobile 2 格 = 6 格；`mobile/compact` 不存在（会跳过并在 stderr 说明）。
 - 输出是表：`cells`（行标签）+ `columns` + `rows`，所有格相同的列折叠进 `same`，失败的格进 `errors`。
 
-**`--at` 不会弄乱当前页**：当前前端就在你这一页上改属性、读、再把属性设回去——主题和密度只是 `<html>` 属性，菜单和 hover 都保留。其它前端在独立页面里跑，看不到也不影响你。
+**`--at` 不会弄乱当前页**：当前前端就在你这一页上改属性、读、再把属性设回去——主题和密度只是 `<html>` 属性，菜单和 hover 都保留。其它前端在独立测量页里跑，看不到也不影响你。
 
 `--at` 只用于 `read` 和 `shot`。要批量执行动作，写 audit 计划。
 
@@ -85,7 +92,8 @@ siyuan-devtools do menu arco-calendar-topbar   # 菜单 id 因主题/插件而�
 `click`/`hover`/`dblclick`/`fill`/`drag`/`select`。
 
 选择器必须**唯一命中**：playwright 是 strict 模式，`.dock__item` 这类命中多个会直接报错，
-用 `[data-type=x]` / `:nth-child` 收窄。交互态跨命令保留：`do hover` 后直接 `read element`
+用 `[data-type=x]` / `:nth-child()` 收窄（`>> nth=` 只对 playwright locator 有效，`--diff`
+走的是 `querySelector`，会报无效选择器）。交互态跨命令保留：`do hover` 后直接 `read element`
 读到的就是 hover 后的样式。
 
 ## 明暗与密度
@@ -143,6 +151,16 @@ siyuan-devtools shot --out shots          # 只截当前页，不导航
   "steps": [{ "read": "tokens", "names": ["--rc-bg-surface"] }]
 }
 ```
+
+## 实测检查清单
+
+一次完整的组件测量至少覆盖：
+
+1. 默认态、hover、active（`:active` 用 `do mousedown` 无法直接模拟时用 `--diff` 观察 click 前后）。
+2. focus（`do click` 或 `do press Tab`）。
+3. disabled（页面上有 disabled 实例就直接读；没有就只能在样式层核对选择器）。
+4. 明暗两套（`--at desktop/light,desktop/dark`）。
+5. 移动端（`--at mobile/light`，或切前端后点开对应面板）。
 
 ## 约定
 

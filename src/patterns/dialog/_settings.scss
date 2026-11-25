@@ -100,9 +100,24 @@
       }
     }
 
-    /* 侧栏搜索：沿用主题的 outlined text field（1px 描边、聚焦 2px primary），只把圆角拉满成胶囊。 */
+    /*
+     * 侧栏搜索按 ExpressiveOutlinedTextFieldSample（OutlinedTextFieldDefaults.tonalColors()）：
+     * 透明容器 + outline-variant 描边，聚焦只把描边加粗到 2dp、颜色不变。
+     * 高度与圆角沿用侧栏胶囊（36px / full）。
+     */
     .config__tab-head .b3-text-field {
-      @apply opt:style:m3:(h-[36px] rounded-full px-[16px] text-body-medium);
+      @apply opt:style:m3:(
+        h-[36px] rounded-full px-[16px] text-body-medium
+        bg-transparent outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
+      );
+
+      &:hover:not(:disabled) {
+        @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px]);
+      }
+
+      &:focus:not(:disabled) {
+        @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[2px] outline-offset-[-2px]);
+      }
     }
 
     /* 原生 drawer item 56 高、零间距；这里行高降到 36，留 4dp 让悬浮/选中胶囊不与相邻行粘连。

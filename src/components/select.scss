@@ -1,28 +1,39 @@
-/* 下拉框：与 tonal text field 同一套容器（surface-container、4dp 圆角）；桌面紧凑档 32px。 */
-$select-height: 32px;
-$select-padding-inline: 12px;
+@use './field' as field;
 
+/* 下拉框复用 text field 的 tonal 容器；桌面紧凑档 32px。 */
 .b3-select {
-  @apply opt:style:m3:(
-    box-border h-[#{$select-height}] rounded-xs border-0
-    bg-surface-container text-body-medium text-on-surface
-    shadow-none outline-none field-sizing-fixed
-  );
-
-  /* 交互态与 text field 一致：底色不变，只清掉宿主描边和阴影。 */
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    @apply opt:style:m3:(bg-surface-container shadow-none outline-none);
-  }
-
-  &:disabled {
-    @apply opt:style:m3:(bg-surface-container/38 text-on-surface/38 shadow-none);
-  }
-
-  @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pl-[#{$select-padding-inline}] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
+  @include field.field-filled;
+  @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
 
   /* 移动端与 text field 同一档：56dp 触控高度 + corner-medium 12dp 圆角。 */
   @apply opt:style:m3:p:mobile:(h-[56px] rounded-md pl-lg pr-[39px] text-body-large);
+
+  /*
+   * 智能体权限选择器：宿主在 compact 布局下把 .agent-chat__permission-label 设为 display:none，
+   * 只剩 14px 图标。此时它退化成图标按钮，外观与交互都按 text button：
+   * 32dp 正方形、corner-full 透明胶囊，状态层用 transparent 角色。
+   * 用宿主的 --compact 父类判断，不用 :has()——display:none 的子元素无法作为状态锚点。
+   */
+  .agent-chat__button-options--compact &--noborder,
+  .agent-chat__button-options--compact &.agent-chat__permission {
+    @apply opt:style:m3:(
+      important-h-[32px] important-w-[32px] important-min-w-[32px]
+      important-p-[0px] important-justify-center
+      important-bg-transparent important-text-on-surface
+    );
+
+    &:hover:not(:disabled) {
+      @apply opt:style:m3:(important-bg-state-hover-transparent);
+    }
+
+    &:focus-visible:not(:disabled) {
+      @apply opt:style:m3:(important-bg-state-focus-transparent);
+    }
+
+    &:active:not(:disabled) {
+      @apply opt:style:m3:(important-bg-state-pressed-transparent);
+    }
+  }
 
   /*
    * picker 只在思源启用了 base-select 的平台生效——宿主的规则是

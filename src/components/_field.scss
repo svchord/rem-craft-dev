@@ -1,0 +1,65 @@
+/*
+ * M3 text field / select 共用的容器 mixin。
+ * 桌面紧凑档：body-medium 20 行高 + 2×6 垂直内边距 = 32px。
+ * 两套外观都来自 Compose Material Catalog 的 tonal 变体，聚焦都不换底色。
+ */
+$field-height: 32px;
+$field-padding-block: 6px;
+$field-padding-inline: 12px;
+
+/*
+ * M3 Expressive outlined text field（ExpressiveOutlinedTextFieldSample：
+ * OutlinedTextFieldDefaults.tonalColors()）：透明容器 + outline-variant 描边，
+ * 聚焦只把描边加粗到 2dp、颜色不变。
+ */
+@mixin field-outlined($height: $field-height) {
+  @apply opt:style:m3:(
+      box-border rounded-xs
+      bg-transparent text-on-surface
+      shadow-none field-sizing-fixed
+      h-[#{$height}]
+      px-[#{$field-padding-inline}]
+      py-[#{$field-padding-block}]
+      text-body-medium
+      outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
+    );
+
+  /* 交互态只改描边粗细：focusedIndicatorColor 与 unfocused 同为 outline-variant。 */
+  &:hover:not(:disabled) {
+    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px] shadow-none);
+  }
+
+  &:focus:not(:disabled) {
+    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[2px] outline-offset-[-2px] shadow-none);
+  }
+
+  &:disabled {
+    @apply opt:style:m3:(bg-transparent text-on-surface/38 outline-on-surface/12 shadow-none);
+  }
+}
+
+/*
+ * M3 filled text field（ExpressiveTextFieldSample：TextFieldDefaults.tonalColors()）：
+ * 容器统一 surface-container，聚焦不换底色，也不画描边和下划线。
+ */
+@mixin field-filled($height: $field-height) {
+  @apply opt:style:m3:(
+      box-border rounded-xs border-0 outline-none
+      bg-surface-container text-on-surface
+      shadow-none field-sizing-fixed
+      h-[#{$height}]
+      px-[#{$field-padding-inline}]
+      py-[#{$field-padding-block}]
+      text-body-medium
+    );
+
+  /* 交互态只压掉宿主描边和阴影：focusedContainerColor 与 unfocused 同为 surface-container。 */
+  &:hover:not(:disabled),
+  &:focus:not(:disabled) {
+    @apply opt:style:m3:(shadow-none outline-none);
+  }
+
+  &:disabled {
+    @apply opt:style:m3:(bg-surface-container/38 text-on-surface/38 shadow-none);
+  }
+}

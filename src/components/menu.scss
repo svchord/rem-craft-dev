@@ -3,9 +3,8 @@
  *
  * 桌面按 M3 menus comp 的 32px 档（44dp→32px，0.73）：图标 20dp→14px（与 32px button
  * 同档）、label-large 14/20/500、左右 16dp→12px。
- * 圆角按 M3 离散等级整体下移两档（菜单在桌面是小尺寸浮层，原值偏大）：
- * 容器 corner-large 16 → corner-small 8px；首尾项 corner-medium 12 → corner-extra-small 4px。
- * 菜单项统一 4px。面板四周各 4px，item 不再自带左右 margin。
+ * 圆角：容器 corner-medium 12px；首项上左右、末项下左右各 8px（容器圆角减去 4px 内边距），中间项保持 4px。
+ * 面板四周各 4px，item 不再自带左右 margin。
  * 移动端普通 .b3-menu--fullscreen 是整页列表，宿主给了 36px 行高 + 16px 上下留白，
  * 主题不接管；mobile-main-menu__groups 例外，按设置页列表处理。
  */
@@ -15,7 +14,7 @@
   &,
   &__submenu {
     /* M3 菜单只有 elevation level2，没有描边；宿主默认有 1px 边框，去掉后 padding 才是净 4px。 */
-    @apply opt:style:m3:(overflow-hidden rounded-sm border-0 shadow-level2);
+    @apply opt:style:m3:(overflow-hidden rounded-md border-0 shadow-level2);
   }
 
   &:not(.b3-menu--fullscreen) {
@@ -40,22 +39,46 @@
       &:focus-visible {
         @apply opt:style:m3:(outline outline-[3px] outline-offset-[2px] outline-secondary);
       }
+
+      /* 首尾项靠近面板边缘的两角取 8px：容器 12px 减去 4px 内边距。 */
+      &:first-child {
+        @apply opt:style:m3:(rounded-t-sm);
+      }
+
+      &:last-child {
+        @apply opt:style:m3:(rounded-b-sm);
+      }
     }
 
-    /* M3 divider：通栏、无任何 margin，上下间距只由 items 的 gap 提供。 */
+    /*
+     * M3 divider：通栏、无 margin，上下间距只由 items 的 gap 提供。
+     * 用 0 高 + 1px 下边框而不是 height:1px：宿主把分割线渲染成 button，
+     * 1px 高度在非整数缩放下会被舍入成 0 或 2px。
+     */
     .b3-menu__separator {
-      @apply opt:style:m3:(shrink-0 bg-outline-variant m-[0px] w-full);
+      @apply opt:style:m3:(shrink-0 h-[0px] bg-transparent border-0 border-b border-solid border-b-outline-variant m-[0px] w-full);
     }
   }
 
+  /* 只有 --selected 是真正的选中态（多选/单选菜单项）。 */
   &__item--selected {
     @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
   }
 
-  /* 状态层全部交给 ripple：宿主 .b3-menu__item:hover 会铺 --b3-list-hover（8%），
-   * 不清掉就和 ::before 叠成两层。selected / show 的底色要保住。 */
-  &__item:not(.b3-menu__item--selected):not(.b3-menu__item--current):not(.b3-menu__item--show):is(:hover, :active) {
+  /*
+   * 状态层交给 ripple：宿主 .b3-menu__item:hover 铺 --b3-list-hover（8%），
+   * 不清掉就和 ::before 叠成两层。
+   * --current 是宿主的"鼠标悬停 / 键盘导航高亮"标记（main.js 在 mouseover 和
+   * 方向键导航时增删），语义等同 hover，同样要清底。
+   * 宿主 --current 规则带 :not(--readonly)，特异性高于普通状态选择器，这里用
+   * .theme-ripple-host 抬一级。
+   */
+  &__item:not(.b3-menu__item--selected):not(.b3-menu__item--show):is(:hover, :active, .b3-menu__item--current) {
     @apply opt:style:m3:(bg-transparent);
+  }
+
+  &__item.theme-ripple-host:not(.b3-menu__item--selected):is(.b3-menu__item--current, :hover, :active) {
+    @apply opt:style:m3:(important-bg-transparent);
   }
 }
 

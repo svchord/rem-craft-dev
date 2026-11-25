@@ -2,6 +2,7 @@
 @use './common' as common;
 @use '../../components/list' as list;
 @use '../../components/button-group' as button-group;
+@use '../../components/field' as field;
 
 /* 集市“已下载”分类按钮按 M3 connected button group；节点在 .config 之外。 */
 .config-bazaar__tabs {
@@ -100,24 +101,10 @@
       }
     }
 
-    /*
-     * 侧栏搜索按 ExpressiveOutlinedTextFieldSample（OutlinedTextFieldDefaults.tonalColors()）：
-     * 透明容器 + outline-variant 描边，聚焦只把描边加粗到 2dp、颜色不变。
-     * 高度与圆角沿用侧栏胶囊（36px / full）。
-     */
+    /* 侧栏搜索：默认 outlined 外观，只把高度与圆角换回侧栏胶囊（36px / full）。 */
     .config__tab-head .b3-text-field {
-      @apply opt:style:m3:(
-        h-[36px] rounded-full px-[16px] text-body-medium
-        bg-transparent outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
-      );
-
-      &:hover:not(:disabled) {
-        @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px]);
-      }
-
-      &:focus:not(:disabled) {
-        @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[2px] outline-offset-[-2px]);
-      }
+      @include field.field-outlined(36px);
+      @apply opt:style:m3:(rounded-full px-[16px]);
     }
 
     /* 原生 drawer item 56 高、零间距；这里行高降到 36，留 4dp 让悬浮/选中胶囊不与相邻行粘连。

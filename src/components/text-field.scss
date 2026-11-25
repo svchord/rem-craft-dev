@@ -1,43 +1,17 @@
-/* M3 filled text field 的桌面紧凑档：body-medium 20 行高 + 2×6 垂直内边距 = 32px。 */
-$text-field-height: 32px;
-$text-field-padding-block: 6px;
-$text-field-padding-inline: 12px;
-$text-field-textarea-height: 64px;
+@use './field' as field;
 
-/*
- * 文本输入按 M3 Expressive 的 tonal text field（Compose Material Catalog / ExpressiveTextFieldSample：
- * TextFieldDefaults.tonalColors()）：容器统一 surface-container，聚焦不换底色，也不画描边和下划线。
- */
-@mixin m3-field-filled($height: $text-field-height) {
-  @apply opt:style:m3:(
-      box-border rounded-xs border-0 outline-none
-      bg-surface-container text-on-surface
-      shadow-none field-sizing-fixed
-      h-[#{$height}]
-      px-[#{$text-field-padding-inline}]
-      py-[#{$text-field-padding-block}]
-      text-body-medium
-    );
-
-  /* 交互态只压掉宿主的描边和阴影：tonalColors 的 focusedContainerColor 与 unfocused 同为 surface-container。 */
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    @apply opt:style:m3:(shadow-none outline-none);
-  }
-
-  /* tonal disabled：surface-container 38% 容器 + on-surface 38% 文字。 */
-  &:disabled {
-    @apply opt:style:m3:(bg-surface-container/38 text-on-surface/38 shadow-none);
-  }
-}
-
-/* 文本输入：M3 filled text field；桌面 32dp 高（body-medium 20 + 2×6）、4dp 圆角、12dp 左右内边距。 */
+/* 文本输入：默认按 M3 outlined text field；桌面 32dp 高、12dp 左右内边距。 */
 .b3-text-field {
-  @include m3-field-filled;
+  @include field.field-outlined;
   @apply opt:style:m3:(block);
 
   /* 移动端对标 ExpressiveTextFieldSample 的总高：16 + 24 + 16 = 56dp，圆角取 roundedShape（corner-medium）。 */
   @apply opt:style:m3:p:mobile:(h-[56px] rounded-md px-lg py-[16px] text-body-large);
+}
+
+/* 颜色取色器由浏览器绘制内部色块，任何内边距都会挤压它，只保留容器几何。 */
+input.b3-text-field[type='color'] {
+  @apply opt:style:m3:(p-[0px] [&::-webkit-color-swatch-wrapper]:p-[0px] [&::-webkit-color-swatch]:border-0 [&::-moz-color-swatch]:border-0);
 }
 
 /* 图标输入框的前置图标按字段高度居中，避免 desktop/mobile 高度变化后贴近顶部。 */
@@ -59,6 +33,6 @@ $text-field-textarea-height: 64px;
 
 /* HTML <textarea> 对应 Compose Material Catalog 的 TextArea 示例（100dp）；桌面取紧凑档 64px。 */
 textarea.b3-text-field:not(.search__input) {
-  @include m3-field-filled($text-field-textarea-height);
+  @include field.field-outlined(64px);
   @apply opt:style:m3:p:mobile:(h-[100px] rounded-md px-lg py-[16px] text-body-large);
 }

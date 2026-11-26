@@ -1,19 +1,18 @@
-@use '../../components/dialog' as dialog;
+@use './common' as common;
 
 /*
  * 表单弹窗：标题/动作行固定、正文独立滚动，统一走 560 / 80vw / 85vh。
- * 这个尺寸等于 Obsidian 普通弹窗的 --dialog-* 变量，也等于 M3 DialogMaxWidth。
  */
 .b3-dialog[data-theme-dialog-id='mcp-server'],
 .b3-dialog[data-theme-dialog-id='oidc'],
 .b3-dialog[data-theme-dialog-id='color-panel'],
 .b3-dialog[data-theme-dialog-id='color-panel-av'] {
-  @include dialog.dialog-form-layout;
+  @include common.form;
 }
 
 /* 导出 Markdown 的正文是长设置列表，额外允许收缩到 0，交给容器滚动。 */
 .b3-dialog[data-theme-dialog-id='export-markdown'] {
-  @include dialog.dialog-form-layout;
+  @include common.form;
 
   .b3-dialog__content {
     @apply opt:style:m3:(min-h-[0px]);

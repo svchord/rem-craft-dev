@@ -1,10 +1,49 @@
+/* 弹窗档位：宽高、正文滚动、动作行底色，按档位组合使用。 */
+
+/*
+ * 大面板：正文条目多、需要横向铺开的弹窗。
+ * 宽高上限 1100 / 1000，实际取 90vw / 85vh 与上限的较小值。
+ */
+@mixin panel-size {
+  @apply opt:style:m3:(important-w-[min(1100px,90vw)] important-h-[min(1000px,85vh)] max-w-[calc(100%_-_48px)] max-h-[calc(100%_-_48px)]);
+  @apply opt:style:m3:p:mobile:(important-w-full important-h-auto);
+}
+
+/*
+ * 表单弹窗尺寸：取 Obsidian 普通弹窗的官方变量（obsidian.asar/app.css）——
+ * --dialog-width: 560px、--dialog-max-width: 80vw、--dialog-max-height: 85vh；
+ * 560 同时等于 M3 DialogMaxWidth。
+ */
+@mixin form-size {
+  @apply opt:style:m3:(important-w-[560px] important-max-w-[80vw] important-max-h-[85vh]);
+  @apply opt:style:m3:p:mobile:(important-w-full important-max-w-full);
+}
+
+/* 表单弹窗的滚动骨架：标题/动作行固定，正文独立滚动。 */
+@mixin form-scroll {
+  .b3-dialog__body {
+    @apply opt:style:m3:(overflow-hidden);
+  }
+
+  .b3-dialog__action {
+    @apply opt:style:m3:(bg-transparent);
+  }
+}
+
 @mixin panel {
   .b3-dialog__container {
-    @apply opt:style:m3:(important-w-[min(1100px,90vw)] important-h-[min(1000px,85vh)] max-w-[calc(100%_-_48px)] max-h-[calc(100%_-_48px)]);
-    @apply opt:style:m3:p:mobile:(important-w-full important-h-auto);
+    @include panel-size;
   }
 
   .b3-dialog__header {
     @apply opt:style:m3:(pb-lg);
   }
+}
+
+@mixin form {
+  .b3-dialog__container {
+    @include form-size;
+  }
+
+  @include form-scroll;
 }

@@ -1,4 +1,9 @@
-/* 数据导入弹窗使用宿主容器 class 定位，保留 560px 宽度。 */
+@use './common' as common;
+
+/*
+ * 数据导入弹窗用宿主容器 class 定位（无 data-key）。
+ * 尺寸与表单弹窗同档，但没有动作行，也不需要正文滚动骨架，所以只取宽度。
+ */
 .b3-dialog__container.data-import {
-  @apply opt:style:m3:(important-w-[560px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
+  @include common.form-size;
 }

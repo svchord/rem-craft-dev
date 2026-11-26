@@ -25,27 +25,6 @@
 }
 
 /*
- * form dialog：标题/动作行固定，正文独立滚动。
- * 尺寸取 Obsidian 普通弹窗的官方变量（obsidian.asar/app.css）：
- * --dialog-width: 560px、--dialog-max-width: 80vw、--dialog-max-height: 85vh；
- * 560 同时等于 M3 DialogMaxWidth。需要它的弹窗显式引用，不做自动判断。
- */
-@mixin dialog-form-layout {
-  .b3-dialog__container {
-    @apply opt:style:m3:(important-w-[560px] important-max-w-[80vw] important-max-h-[85vh]);
-    @apply opt:style:m3:p:mobile:(important-w-full important-max-w-full);
-  }
-
-  .b3-dialog__body {
-    @apply opt:style:m3:(overflow-hidden);
-  }
-
-  .b3-dialog__action {
-    @apply opt:style:m3:(bg-transparent);
-  }
-}
-
-/*
  * 普通弹窗：M3 basic dialog。
  * 容器 surface-container-high、corner-extra-large 28dp、level3 阴影、无描边；
  * 标题 title-large 22/28；正文 body-medium 14/20；动作行 16/24 内边距、8dp 按钮间距。

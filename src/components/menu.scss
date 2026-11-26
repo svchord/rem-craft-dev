@@ -66,19 +66,14 @@
   }
 
   /*
-   * 状态层交给 ripple：宿主 .b3-menu__item:hover 铺 --b3-list-hover（8%），
-   * 不清掉就和 ::before 叠成两层。
-   * --current 是宿主的"鼠标悬停 / 键盘导航高亮"标记（main.js 在 mouseover 和
-   * 方向键导航时增删），语义等同 hover，同样要清底。
-   * 宿主 --current 规则带 :not(--readonly)，特异性高于普通状态选择器，这里用
-   * .theme-ripple-host 抬一级。
+   * 宿主给 --current 项铺 --b3-list-hover（规则是 .b3-menu__item--current.b3-menu__item:not(--readonly)，
+   * 特异性 (0,4,0)），会和 ripple 的 ::before 叠成两层。
+   * --current 是"鼠标悬停 / 键盘导航高亮"标记（main.js 在 mouseover 与方向键时增删），语义等同 hover；
+   * --show 只是子菜单展开，同样不是选中态，不能排除，否则带子菜单的项会漏掉。
+   * 用 .theme-ripple-host 前缀抬特异性压过宿主规则；--selected 是真正的选中态，保留。
    */
-  &__item:not(.b3-menu__item--selected):not(.b3-menu__item--show):is(:hover, :active, .b3-menu__item--current) {
+  &__item.theme-ripple-host:not(.b3-menu__item--selected):is(:hover, :active, .b3-menu__item--current) {
     @apply opt:style:m3:(bg-transparent);
-  }
-
-  &__item.theme-ripple-host:not(.b3-menu__item--selected):is(.b3-menu__item--current, :hover, :active) {
-    @apply opt:style:m3:(important-bg-transparent);
   }
 }
 

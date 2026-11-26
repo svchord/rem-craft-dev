@@ -1,5 +1,6 @@
 @mixin m3-button-state($role) {
-  &:hover:not(:disabled):not(:has(> .theme-ripple-surface)) {
+  /* ripple 存在时状态层由它的 ::before/::after 负责，CSS 底色必须让位，否则叠成两层。 */
+  &:hover:not(:disabled):not(.theme-ripple-host) {
     @apply bg-state-hover-#{$role};
   }
 
@@ -7,7 +8,7 @@
     @apply bg-state-focus-#{$role};
   }
 
-  &:active:not(:disabled):not(:has(> .theme-ripple-surface)) {
+  &:active:not(:disabled):not(.theme-ripple-host) {
     @apply bg-state-pressed-#{$role};
   }
 }

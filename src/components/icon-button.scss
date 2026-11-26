@@ -11,20 +11,16 @@
     @apply opt:style:m3:(h-[16px] w-[16px]);
   }
 
-  /*
-   * 状态层交给插件注入的 ripple（theme-settings 的 ripple feature 已把 .block__icon 纳入）。
-   * 插件会在宿主上打 .theme-ripple-host，主题用它判断即可，不需要 :has() 反查——
-   * :has() 会抬高特异性，反而让"清底"规则失效、叠出两层状态。
-   */
+  /* ripple 存在时让位给它的 ::before，否则 8% + 8% 叠成两层。 */
   &:is(:hover, :active):not(:disabled):not([disabled]):not(.theme-ripple-host) {
     @apply opt:style:m3:(bg-state-hover-transparent text-on-surface);
   }
 
   /*
-   * 清掉宿主 hover 底色：宿主 .block__icon:hover 带 4 个 :not()，特异性高于普通状态选择器，
-   * 这里用等长的 :not() 链 + .theme-ripple-host 压过去。
+   * 宿主的 .block__icon:hover 带 4 个 :not()，特异性高于上一条，
+   * 且 :active 走的是同一组选择器。用 .theme-ripple-host 抬一级压过它。
    */
-  &.theme-ripple-host:is(:hover, :active):not(:disabled):not([disabled]):not(.block__icon--text) {
+  &.theme-ripple-host:is(:hover, :active):not(:disabled):not([disabled]) {
     @apply opt:style:m3:(bg-transparent);
   }
 

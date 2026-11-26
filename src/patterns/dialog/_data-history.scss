@@ -30,7 +30,8 @@
       .b3-button[data-type='jumpHistoryPage'] {
         @apply opt:style:m3:(h-[32px] min-h-[32px] min-w-[64px] rounded-sm px-md text-on-surface);
 
-        &:hover:not(:disabled):not(:has(> .theme-ripple-surface)) {
+        /* ripple 存在时让位给它的 ::before，否则叠成两层。 */
+        &:hover:not(:disabled):not(.theme-ripple-host) {
           background-color: color-mix(in oklab, currentColor 8%, transparent);
         }
 
@@ -38,7 +39,7 @@
           background-color: color-mix(in oklab, currentColor 10%, transparent);
         }
 
-        &:active:not(:disabled):not(:has(> .theme-ripple-surface)) {
+        &:active:not(:disabled):not(.theme-ripple-host) {
           background-color: color-mix(in oklab, currentColor 10%, transparent);
         }
       }

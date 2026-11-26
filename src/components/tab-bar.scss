@@ -30,11 +30,11 @@
       @apply opt:style:m3:(text-on-surface);
     }
 
-    &:not(.item--focus):not(:has(.theme-ripple-surface)):hover {
+    &:not(.item--focus):not(.theme-ripple-host):hover {
       @apply opt:style:m3:(bg-on-surface/8);
     }
 
-    &:not(.item--focus):not(:has(.theme-ripple-surface)):active {
+    &:not(.item--focus):not(.theme-ripple-host):active {
       @apply opt:style:m3:(bg-primary/12);
     }
 
@@ -44,11 +44,11 @@
       /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
       anchor-name: --tab-active;
 
-      &:not(:has(.theme-ripple-surface)):hover {
+      &:not(.theme-ripple-host):hover {
         @apply opt:style:m3:(bg-primary/8);
       }
 
-      &:not(:has(.theme-ripple-surface)):active {
+      &:not(.theme-ripple-host):active {
         @apply opt:style:m3:(bg-primary/12);
       }
     }
@@ -220,7 +220,8 @@
         @apply opt:style:m3:tabbar:chrome:(h-[16px] w-[16px]);
       }
 
-      &:hover {
+      /* ripple 存在时让位，避免 8% + 8% 叠成两层。 */
+      &:hover:not(.theme-ripple-host) {
         @apply opt:style:m3:tabbar:chrome:(bg-on-surface/8 text-on-surface);
       }
     }

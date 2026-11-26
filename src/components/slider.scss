@@ -198,7 +198,8 @@
         @apply opt:style:m3:(h-[18px] w-[18px]);
       }
 
-      &:hover {
+      /* ripple 存在时让位，避免 8% + 8% 叠成两层。 */
+      &:hover:not(.theme-ripple-host) {
         @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
       }
 

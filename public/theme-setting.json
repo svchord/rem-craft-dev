@@ -7,7 +7,7 @@
       "showWhen": {
         "style": "m3"
       },
-      "selector": ".b3-menu__item, .config__side .b3-list-item, .b3-button:not(:disabled), .block__icon:not(.fn__none), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly)",
+      "selector": ".b3-menu__item:not(.b3-menu__item--readonly):not(.b3-menu__item--disabled):not([disabled]), .config__side .b3-list-item, .b3-button:not(:disabled), .block__icon:not(.fn__none), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly)",
       "className": "theme-ripple",
       "duration": 450
     },

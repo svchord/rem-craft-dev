@@ -43,13 +43,22 @@
    */
   @supports (appearance: base-select) {
     :is(.body--windows, .body--linux) & {
-      /* 与桌面菜单同一套几何：面板 8px 圆角 + 4px 内边距，选项 4px 圆角、间距 4px。 */
+      /* 与桌面菜单同一套几何：面板 12px 圆角 + 4px 内边距，选项 4px 圆角、间距 4px。 */
       &::picker(select) {
-        @apply opt:style:m3:(rounded-sm border-0 bg-surface-container p-[4px] shadow-level2);
+        @apply opt:style:m3:(rounded-md border-0 bg-surface-container p-[4px] shadow-level2);
       }
 
       option {
         @apply opt:style:m3:(h-[32px] rounded-xs px-md text-label-large font-medium leading-[20px] m-[0px]);
+      }
+
+      /* 首尾选项贴合面板圆角：12px 减去 4px 内边距 = 8px，与菜单首尾项一致。 */
+      option:first-of-type {
+        @apply opt:style:m3:(rounded-t-sm);
+      }
+
+      option:last-of-type {
+        @apply opt:style:m3:(rounded-b-sm);
       }
 
       option + option {

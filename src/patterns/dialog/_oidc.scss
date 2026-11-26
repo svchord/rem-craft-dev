@@ -1,0 +1,10 @@
+@use '../../components/dialog' as dialog;
+
+/*
+ * OIDC 登录配置：正文是 b3-label--inner 表单行（开关、下拉、输入框、textarea），
+ * 底部有动作行，按 form dialog 处理。
+ * 宿主声明 620px × 80vh，归一到 560 / 80vw / 85vh；锚点是宿主硬编码的 #oidcConfigForm。
+ */
+.b3-dialog[data-theme-dialog-id='oidc'] {
+  @include dialog.dialog-form-layout;
+}

@@ -3,9 +3,8 @@
 /*
  * 导出 Markdown：正文是一长串设置行（标题 + 说明 + 右侧控件）。
  * 按 form dialog 处理（560px / 80vw / 85vh，即 Obsidian 普通弹窗尺寸），容器内部滚动。
- * data-key 挂在 .b3-dialog--open 外层，不是 .b3-dialog 自身。
  */
-.b3-dialog--open[data-key='dialog-exportmarkdown'] {
+.b3-dialog[data-theme-dialog-id='export-markdown'] {
   @include dialog.dialog-form-layout;
 
   .b3-dialog__content {

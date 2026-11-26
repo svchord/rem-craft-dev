@@ -2,8 +2,7 @@
 
 /*
  * MCP 服务器是表单弹窗：标题/动作行固定，正文滚动，容器 560dp 高。
- * data-key 挂在 .b3-dialog--open 外层，不是 .b3-dialog 自身。
  */
-.b3-dialog--open[data-key='dialog-aimcpserver'] {
+.b3-dialog[data-theme-dialog-id='mcp-server'] {
   @include dialog.dialog-form-layout;
 }

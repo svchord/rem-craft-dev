@@ -1,0 +1,13 @@
+@use './common' as common;
+
+/*
+ * 大面板：正文条目多、需要横向铺开的弹窗，统一走 panel 的 1100 / 90vw、85vh。
+ * 各自有额外定制的（设置、数据历史、最近文档）仍单独成文件。
+ */
+.b3-dialog[data-theme-dialog-id='command-palette'],
+.b3-dialog[data-theme-dialog-id='document-history'],
+.b3-dialog[data-theme-dialog-id='snapshot-diff'],
+.b3-dialog[data-theme-dialog-id='template-manager'],
+.b3-dialog[data-theme-dialog-id='notebook-settings'] {
+  @include common.panel;
+}

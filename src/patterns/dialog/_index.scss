@@ -1,16 +1,9 @@
 /* 弹窗场景：每个文件只负责一个弹窗或一组同构面板。 */
+@use 'panel';
+@use 'form';
 @use 'data-import';
-@use 'mcp';
-@use 'color-panel';
-@use 'oidc';
-@use 'export-markdown';
 @use 'date-picker';
 @use 'recent-docs';
 @use 'data-history';
 @use 'settings';
-@use 'notebook-settings-dialog';
-@use 'template-manager';
-@use 'document-history';
-@use 'snapshot-diff';
-@use 'command-palette';
 @use 'rename';

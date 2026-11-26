@@ -1,8 +1,0 @@
-@use '../../components/dialog' as dialog;
-
-/*
- * MCP 服务器是表单弹窗：标题/动作行固定，正文滚动，容器 560dp 高。
- */
-.b3-dialog[data-theme-dialog-id='mcp-server'] {
-  @include dialog.dialog-form-layout;
-}

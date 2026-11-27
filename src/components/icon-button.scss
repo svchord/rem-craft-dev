@@ -11,6 +11,14 @@
     @apply opt:style:m3:(h-[16px] w-[16px]);
   }
 
+  /*
+   * 图标 + 文字的信息块（下载量、评分、作者）要按内容撑宽。
+   * 固定 28dp 会把文字挤出容器、压到相邻图标上，集市卡片底栏会叠成一团。
+   */
+  &.block__icon--text {
+    @apply opt:style:m3:(w-auto min-w-[0px]);
+  }
+
   /* ripple 存在时让位给它的 ::before，否则 8% + 8% 叠成两层。 */
   &:is(:hover, :active):not(:disabled):not([disabled]):not(.theme-ripple-host) {
     @apply opt:style:m3:(bg-state-hover-transparent text-on-surface);

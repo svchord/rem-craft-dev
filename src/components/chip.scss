@@ -21,10 +21,10 @@
  */
 /* 组件私有变量：勾的 mask 与弹簧缓动只服务 chip，不进 --rc-* 设计层契约。 */
 .b3-chip {
-  --chip-gap: 4px;
-  /* 图标要贴到紧凑档，父级内距随档位变，差额由负 margin 补。
-     桌面/移动都是 8dp（4-12 / 8-16），只有 --small 是 4dp。 */
-  --chip-icon-inset: -8px;
+  --chip-gap: 8px;
+  /* 图标侧要贴到 8dp，父级内距 12dp，差额由负 margin 补（12-8=4）。
+     移动端内距 16dp、图标仍是 8dp，所以 inset 为 -8；--small 内距 8dp 时是 0。 */
+  --chip-icon-inset: -4px;
   --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
   --chip-spring: linear(
     0,
@@ -81,7 +81,7 @@
   );
 
   @apply opt:style:m3:(
-    relative isolate box-border inline-flex h-[28px] items-center justify-center gap-xs
+    relative isolate box-border inline-flex h-[28px] items-center justify-center gap-sm
     rounded-xs bg-transparent px-md py-[0px]
     font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] whitespace-nowrap no-underline
     text-on-surface-variant
@@ -232,7 +232,8 @@
    * 圆角保持 corner-extra-small 4dp 不再降——再降就是 0，M3 形状阶梯里没有比它更小的非零档。
    */
   &--small {
-    --chip-icon-inset: -4px;
+    /* 内距 8dp、图标 8dp，不需要负 margin。 */
+    --chip-icon-inset: 0px;
 
     @apply opt:style:m3:(
       h-[24px] rounded-xs px-sm py-[0px]
@@ -262,11 +263,11 @@
    * 直接改内距即可，不需要 :has。未选中时内距仍是常规档。
    */
   &--current {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0 pl-xs);
+    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0 pl-sm);
   }
 
   &[aria-pressed='true'] {
-    @apply opt:style:m3:(pl-xs);
+    @apply opt:style:m3:(pl-sm);
   }
 
   /*
@@ -343,17 +344,11 @@
    */
   :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) & {
     --chip-gap: 8px;
+    --chip-icon-inset: -8px;
 
-    @apply h-[32px] gap-sm rounded-sm text-label-large tracking-[0.00625rem];
+    @apply h-[32px] gap-sm rounded-sm px-lg text-label-large tracking-[0.00625rem];
 
-    /* 与桌面同一结构：内距恒为 M3 原生的 16dp，图标自己用负 margin 吃掉差额。 */
-    @apply px-lg;
-
-    &--current,
-    &[aria-pressed='true'] {
-      @apply pl-sm;
-    }
-
+    /* 宿主的 --middle 自带紧凑内距，这里拉回基类几何。 */
     &--middle {
       @apply h-[32px] px-lg text-label-large tracking-[0.00625rem];
     }
@@ -363,15 +358,17 @@
       --chip-icon-inset: -4px;
 
       @apply h-[28px] rounded-xs px-md text-label-medium tracking-[0.03125rem];
-
-      &--current,
-      &[aria-pressed='true'] {
-        @apply pl-xs;
-      }
     }
 
     &--list {
       @apply h-[24px] w-[24px] rounded-xs px-[0px];
+    }
+
+    /* 选中态的勾是 leading icon，贴到 8dp。放在所有档位之后，
+       否则会被 --middle / --small 的内距覆盖。 */
+    &--current,
+    &[aria-pressed='true'] {
+      @apply pl-sm;
     }
   }
 

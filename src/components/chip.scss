@@ -134,7 +134,7 @@
    * M3 的 ContentPadding 恒定 8dp，两侧留白由 horizontalArrangement 决定。
    * FilterChipSample 走无参重载，拿到的是 ChipArrangement(8) 对称间距，
    * 所以"图标侧收窄"只发生在有图标的那一侧，另一侧保持常规值。
-   * 这里各值取 M3 降一档（内距 8→4 不成立，见下：无图标侧保持 12）。
+   * 注意选中态的勾是 ::after 伪元素，:has() 看不见它，必须用选中态选择器单独收窄。
    */
   &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
     @apply opt:style:m3:(px-md);
@@ -261,6 +261,18 @@
   }
 
   /*
+   * 选中态的勾是 ::after，:has() 看不见它，会被"无图标"分支的常规内距盖住。
+   * 用与那条规则相同的 :not(:has()) 结构保证同优先级，靠书写顺序取胜。
+   */
+  &--current:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+    @apply opt:style:m3:(pl-xs);
+  }
+
+  &[aria-pressed='true']:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+    @apply opt:style:m3:(pl-xs);
+  }
+
+  /*
    * 选中时左侧展开一个勾。Compose 的 AnimatingChipContent 用
    * expandHorizontally(expandSpec = FastSpatial) + fadeIn(DefaultEffects) 把 leading icon
    * 从 0 宽展开到 18dp，所以是"宽度弹出来"而不是整体缩放。
@@ -348,6 +360,12 @@
 
     &:has(> svg:not(.b3-chip__close)):has(> .b3-chip__close) {
       @apply pl-sm pr-sm;
+    }
+
+    /* 选中态的勾同桌面：与"无图标"分支同优先级，靠顺序取胜。 */
+    &--current:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)),
+    &[aria-pressed='true']:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+      @apply pl-sm;
     }
 
     &--middle {

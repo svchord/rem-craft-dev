@@ -22,6 +22,9 @@
 /* 组件私有变量：勾的 mask 与弹簧缓动只服务 chip，不进 --rc-* 设计层契约。 */
 .b3-chip {
   --chip-gap: 4px;
+  /* 图标要贴到紧凑档，父级内距随档位变，差额由负 margin 补。
+     桌面/移动都是 8dp（4-12 / 8-16），只有 --small 是 4dp。 */
+  --chip-icon-inset: -8px;
   --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
   --chip-spring: linear(
     0,
@@ -79,7 +82,7 @@
 
   @apply opt:style:m3:(
     relative isolate box-border inline-flex h-[28px] items-center justify-center gap-xs
-    rounded-xs bg-transparent px-xs py-[0px]
+    rounded-xs bg-transparent px-md py-[0px]
     font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] whitespace-nowrap no-underline
     text-on-surface-variant
     outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
@@ -131,25 +134,20 @@
   }
 
   /*
-   * M3 的 ContentPadding 恒定 8dp，两侧留白由 horizontalArrangement 决定。
-   * FilterChipSample 走无参重载，拿到的是 ChipArrangement(8) 对称间距，
-   * 所以"图标侧收窄"只发生在有图标的那一侧，另一侧保持常规值。
-   * 注意选中态的勾是 ::after 伪元素，:has() 看不见它，必须用选中态选择器单独收窄。
+   * M3 的 ContentPadding 恒定 8dp，两侧留白由 horizontalArrangement 决定：
+   * 图标侧收窄到紧凑档，无图标侧保持常规档。FilterChipSample 走无参重载，
+   * 拿到的是 ChipArrangement(8) 对称间距，所以两档都从同一个基数算。
+   *
+   * 这里不用 :has 判断"有没有图标"，而是让父级内距恒定，由图标自己用负 margin
+   * 吃掉差额（8dp 降一档 = 4dp）。图标在不在，父级内距都一样，天然满足 M3 的
+   * "ContentPadding 恒定"；负 margin 只作用于图标自身，不影响另一侧。
    */
-  &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
-    @apply opt:style:m3:(px-md);
+  > svg:not(.b3-chip__close) {
+    @apply opt:style:m3:(ml-[var(--chip-icon-inset)]);
   }
 
-  &:has(> .b3-chip__close):not(:has(> svg:not(.b3-chip__close))) {
-    @apply opt:style:m3:(pl-md pr-xs);
-  }
-
-  &:has(> svg:not(.b3-chip__close)):not(:has(> .b3-chip__close)) {
-    @apply opt:style:m3:(pl-xs pr-md);
-  }
-
-  &:has(> svg:not(.b3-chip__close)):has(> .b3-chip__close) {
-    @apply opt:style:m3:(pl-xs pr-xs);
+  > .b3-chip__close {
+    @apply opt:style:m3:(mr-[var(--chip-icon-inset)]);
   }
 
   /* 宿主用内联背景色表达"已选中的标签"；按 M3 selected input chip 去掉描边。 */
@@ -234,6 +232,8 @@
    * 圆角保持 corner-extra-small 4dp 不再降——再降就是 0，M3 形状阶梯里没有比它更小的非零档。
    */
   &--small {
+    --chip-icon-inset: -4px;
+
     @apply opt:style:m3:(
       h-[24px] rounded-xs px-sm py-[0px]
       text-label-medium tracking-[0.03125rem]
@@ -256,19 +256,16 @@
     }
   }
 
-  &--current {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0);
-  }
-
   /*
-   * 选中态的勾是 ::after，:has() 看不见它，会被"无图标"分支的常规内距盖住。
-   * 用与那条规则相同的 :not(:has()) 结构保证同优先级，靠书写顺序取胜。
+   * 选中态的勾是 leading icon，按 M3 该贴到紧凑档内距（8dp 降一档 4dp）。
+   * 勾是 ::after 伪元素，:has() 判断不到它，但选中态本身就有明确的类名/属性，
+   * 直接改内距即可，不需要 :has。未选中时内距仍是常规档。
    */
-  &--current:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
-    @apply opt:style:m3:(pl-xs);
+  &--current {
+    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0 pl-xs);
   }
 
-  &[aria-pressed='true']:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+  &[aria-pressed='true'] {
     @apply opt:style:m3:(pl-xs);
   }
 
@@ -278,10 +275,13 @@
    * 从 0 宽展开到 18dp，所以是"宽度弹出来"而不是整体缩放。
    * 未选中时宽度为 0 但仍是 flex item，会白吃一个 gap，用等于 gap 的负 margin 抵消。
    * 桌面 gap 4dp、移动端 8dp，所以负 margin 跟随 --chip-gap 而不是写死。
+   * 左内距同理：勾在选中时是 leading icon，用负 margin 贴到紧凑档，
+   * 不靠 :has 判断存在性——伪元素本来就用不上 :has。
    */
   &::after {
     @apply opt:style:m3:(
-      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 mr-[calc(-1*var(--chip-gap))]
+      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 ml-[0px] mr-[calc(-1*var(--chip-gap))]
+      ml-[0px]
       bg-current opacity-0
       [mask-image:var(--chip-checkmark)] [-webkit-mask-image:var(--chip-checkmark)]
       [mask-size:contain] [-webkit-mask-size:contain]
@@ -293,7 +293,8 @@
     transition:
       width 420ms var(--chip-spring),
       opacity 150ms cubic-bezier(0.2, 0, 0, 1),
-      margin-right 420ms var(--chip-spring);
+      margin-right 420ms var(--chip-spring),
+      margin-left 420ms var(--chip-spring);
   }
 
   &--current::after,
@@ -345,26 +346,11 @@
 
     @apply h-[32px] gap-sm rounded-sm text-label-large tracking-[0.00625rem];
 
-    /* 与桌面同一结构，数值回到 M3 原生：无图标侧 16dp、图标侧 8dp，间距 8dp。 */
-    &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
-      @apply px-lg;
-    }
+    /* 与桌面同一结构：内距恒为 M3 原生的 16dp，图标自己用负 margin 吃掉差额。 */
+    @apply px-lg;
 
-    &:has(> .b3-chip__close):not(:has(> svg:not(.b3-chip__close))) {
-      @apply pl-lg pr-sm;
-    }
-
-    &:has(> svg:not(.b3-chip__close)):not(:has(> .b3-chip__close)) {
-      @apply pl-sm pr-lg;
-    }
-
-    &:has(> svg:not(.b3-chip__close)):has(> .b3-chip__close) {
-      @apply pl-sm pr-sm;
-    }
-
-    /* 选中态的勾同桌面：与"无图标"分支同优先级，靠顺序取胜。 */
-    &--current:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)),
-    &[aria-pressed='true']:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+    &--current,
+    &[aria-pressed='true'] {
       @apply pl-sm;
     }
 
@@ -374,7 +360,14 @@
 
     /* 移动端同样比基类再降一档：32→28、16→12、8→4、label-large→label-medium；圆角同样不低于 4dp。 */
     &--small {
+      --chip-icon-inset: -4px;
+
       @apply h-[28px] rounded-xs px-md text-label-medium tracking-[0.03125rem];
+
+      &--current,
+      &[aria-pressed='true'] {
+        @apply pl-xs;
+      }
     }
 
     &--list {

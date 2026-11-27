@@ -1,4 +1,4 @@
-@use './field' as field;
+@use '../mixins/field' as field;
 
 /* 文本输入：默认按 M3 outlined text field；桌面 32dp 高、12dp 左右内边距。 */
 .b3-text-field {

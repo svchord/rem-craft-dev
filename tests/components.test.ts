@@ -11,12 +11,13 @@ import unoConfig from '../uno.config';
 /* 组件层断言（架构 §8、§9、§13.4 B2 / B15 / B16 / B21 / B22 / B23）。
  *
  * 组件层本轮只有这一个样式测试：用真实的 uno.config 对一个内联 fixture 做 @apply 展开，
- * 断言工具类确实解析到 --rc-* 契约；再对 src/components/ 做静态守卫扫描。
- * src/components/ 尚未落地时，扫描断言按空目录处理，不 fail。
+ * 断言工具类确实解析到 --rc-* 契约；再对 src/components/ 与 src/mixins/ 做静态守卫扫描。
+ * 两处都是组件层产物来源，守卫必须同等覆盖。
  */
 
 const repoRoot = join(import.meta.dirname, '..');
 const componentsDir = join(repoRoot, 'src', 'components');
+const mixinsDir = join(repoRoot, 'src', 'mixins');
 
 interface MagicStringLike {
   toString(): string;
@@ -193,7 +194,7 @@ describe('components / B21 boxShadow uses shadow recipes', () => {
 });
 
 describe('components / B2 B15 B16 B23 component style guards', () => {
-  const files = collectScss(componentsDir);
+  const files = [...collectScss(componentsDir), ...collectScss(mixinsDir)];
 
   it('treats a missing component layer as empty', () => {
     // 组件层本轮尚未落地；目录不存在时按空层处理，落地后本断言自动让位给下面的守卫。
@@ -229,6 +230,15 @@ describe('components / B2 B15 B16 B23 component style guards', () => {
     const violations = files.filter((file) =>
       /(^|[\s,{>+~])\.dark(?![\w-])/.test(stripComments(readFileSync(file, 'utf8')))
     );
+    expect(violations).toEqual([]);
+  });
+
+  it('mixins/ compiles to no CSS on its own', () => {
+    // 只含 @mixin / @function 的文件单独编译出来必须是空样式表，否则说明它偷偷带了选择器。
+    const violations = collectScss(mixinsDir).filter((file) => {
+      const css = stripComments(compile(file, { loadPaths: [join(repoRoot, 'node_modules')] }).css);
+      return css.replace(/@charset\s+"[^"]*";/g, '').trim().length > 0;
+    });
     expect(violations).toEqual([]);
   });
 

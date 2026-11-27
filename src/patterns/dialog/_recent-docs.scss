@@ -1,4 +1,5 @@
 /* 复杂弹窗场景样式：大型面板、最近文档、重命名。 */
+@use '../../mixins/list' as list;
 
 /* 大型面板由 dialog-id 直接定位，避免 :has 的父级反查开销。 */
 /* 大型面板按 Obsidian settings modal 的 90vw/85vh + 1100/1000 上限统一。 */
@@ -7,21 +8,26 @@
     @apply opt:style:m3:(pb-lg);
   }
 
-  /* 整个内容区是白色面板；中间分栏用 1px 透明间隙露出底层作为分隔。 */
   .switch-doc > .fn__flex {
     @apply opt:style:m3:(px-xl);
   }
 
+  /* 左右两栏并排：2dp 竖缝就是两栏之间的分割。两栏在第二层 .fn__flex 里，不是它的父级。 */
+  .switch-doc .fn__flex > .fn__flex {
+    @include list.m3-list('row');
+  }
+
   .switch-doc .b3-list--background {
-    @apply opt:style:m3:(bg-surface-container-lowest border-l-0);
+    @include list.m3-list-card;
+    @apply opt:style:m3:(border-l-0);
   }
 
   .switch-doc .b3-list--background:not(.fn__flex-1) {
-    @apply opt:style:m3:(rounded-l-[20px] rounded-r-xs);
+    @include list.m3-list-card-start($axis: 'row');
   }
 
   .switch-doc .b3-list--background.fn__flex-1 {
-    @apply opt:style:m3:(rounded-r-[20px] rounded-l-xs ml-[2px]);
+    @include list.m3-list-card-end($axis: 'row');
   }
 
   .switch-doc__footer {

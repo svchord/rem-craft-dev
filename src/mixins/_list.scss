@@ -1,0 +1,131 @@
+/*
+ * M3 list 的 segmented 变体：间隙即分割线，条目为白色卡片，
+ * 最小高度 56dp、12/16 内边距、4dp 圆角；组首/组尾外角放大到 20dp。
+ * 设置页、数据历史、最近文档、移动端菜单共用这套几何。
+ */
+
+/*
+ * 间隙的方向是语义的一部分，不能写死：纵向堆叠时 2dp 是行与行之间的横缝，
+ * 横向排列时是栏与栏之间的竖缝。本主题两种都有（快照两栏、最近文档左右栏），
+ * 所以轴向由调用方声明，不靠子元素 margin 手工造缝。
+ */
+@mixin m3-list($axis: 'col') {
+  @apply opt:style:m3:(flex gap-[2px] bg-transparent);
+
+  @if $axis == 'row' {
+    @apply opt:style:m3:(flex-row);
+  } @else {
+    @apply opt:style:m3:(flex-col);
+  }
+}
+
+@mixin m3-list-title {
+  @apply opt:style:m3:(text-title-medium font-medium text-on-surface);
+}
+
+/* 白色卡片底。$important 用于压过宿主 ID 规则。 */
+@mixin m3-list-card($important: false) {
+  @if $important {
+    @apply opt:style:m3:(important-bg-surface-container-lowest);
+  } @else {
+    @apply opt:style:m3:(bg-surface-container-lowest);
+  }
+}
+
+@mixin m3-list-item-padding($important: false) {
+  @if $important {
+    @apply opt:style:m3:(important-px-[16px] important-py-[12px]);
+  } @else {
+    @apply opt:style:m3:(px-[16px] py-[12px]);
+  }
+}
+
+/* $important 只抬内距与左右外边距：底色保持普通权重，选中/悬浮态才能覆盖。 */
+@mixin m3-list-item($important: false) {
+  @include m3-list-card;
+  @include m3-list-item-padding($important);
+  @apply opt:style:m3:(min-h-[56px] rounded-xs border-0);
+
+  /* 宿主 #model / #menu 的 ID 规则给 item 加了 16px 左右 margin，移动端要再抬一次特异性。
+   * 圆角不参与，否则会盖掉组首组尾的 20dp 外角。 */
+  @if $important {
+    @apply opt:style:m3:(important-mx-[0px]);
+  } @else {
+    @apply opt:style:m3:(mx-0);
+  }
+}
+
+/*
+ * 外大圆角落在哪些角由布局决定，不能按“上下”或“左右”写死：
+ * 快照左栏只放大左下角、右栏只放大右下角；最近文档左栏是左上+左下。
+ * 所以原语直接收角名组合（tl/tr/br/bl 任意一个或几个），轴向只用来推导首/尾的默认值。
+ */
+@mixin m3-list-corner($corners, $radius: 'lg-inc', $important: false) {
+  $prefix: '';
+  @if $important {
+    $prefix: 'important-';
+  }
+
+  $utilities: '';
+  @each $corner in $corners {
+    $utilities: $utilities + ' ' + $prefix + 'rounded-' + $corner + '-' + $radius;
+  }
+
+  @apply opt:style:m3:(#{$utilities});
+}
+
+/* 主轴起点侧的角：col 取上方两角，row 取左侧两角。 */
+@function m3-list-start-corners($axis: 'col') {
+  @if $axis == 'row' {
+    @return (tl, bl);
+  }
+  @return (tl, tr);
+}
+
+@function m3-list-end-corners($axis: 'col') {
+  @if $axis == 'row' {
+    @return (tr, br);
+  }
+  @return (bl, br);
+}
+
+/* 一张卡片被 2dp 间隙切成首/尾两段：首段放大起点外角，尾段放大终点外角，
+ * 接缝处回到 4dp。起点/终点随 m3-list 的轴向走。 */
+@mixin m3-list-card-start($axis: 'col', $important: false) {
+  @include m3-list-corner(m3-list-start-corners($axis), 'lg-inc', $important);
+  @include m3-list-corner(m3-list-end-corners($axis), 'xs', $important);
+}
+
+@mixin m3-list-card-end($axis: 'col', $important: false) {
+  @include m3-list-corner(m3-list-end-corners($axis), 'lg-inc', $important);
+  @include m3-list-corner(m3-list-start-corners($axis), 'xs', $important);
+}
+
+/* 组首/组尾外角。选择器由调用方给：菜单是 --group-first/--group-last，搜索列表要按可见项算。 */
+@mixin m3-list-edges($first, $last, $axis: 'col') {
+  #{$first} {
+    @include m3-list-corner(m3-list-start-corners($axis));
+  }
+
+  #{$last} {
+    @include m3-list-corner(m3-list-end-corners($axis));
+  }
+}
+
+/* 搜索会隐藏部分 item，首尾圆角必须按“可见项”计算。 */
+@mixin m3-list-item-edges($item: '.config-item', $axis: 'col') {
+  @include m3-list-edges(
+    '&:first-child, &:nth-child(1 of #{$item}:not(.config-search-hidden):not(.fn__none))',
+    '&:last-child, &.config-item--last-visible, &:nth-last-child(1 of #{$item}:not(.config-search-hidden):not(.fn__none))',
+    $axis
+  );
+}
+
+/* 卡片内 16dp 栏距：宿主用 8px 的 .fn__space 撑间隔，统一改成 gap。 */
+@mixin m3-list-item-spacing {
+  @apply opt:style:m3:(gap-[16px]);
+
+  > .fn__space {
+    @apply opt:style:m3:(hidden);
+  }
+}

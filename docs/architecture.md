@@ -67,15 +67,18 @@ components
 
 「层」只表示覆盖顺序，判断标准是写变量还是写选择器。`foundation/` 只放 UnoCSS 基线变量（§8.2），不是设计层。
 
+`mixins/` 也不是设计层：它不参与 `theme.scss` 的 `@use` 顺序，自身编译为空样式表，只被 `components/` 与 `patterns/` 引用。
+
 **依赖方向：**
 
-| 文件                     | 可以引用                                                        | 禁止引用                             |
-| ------------------------ | --------------------------------------------------------------- | ------------------------------------ |
-| `tokens/material/*.scss` | `@material/web` 包内 `tokens/versions/latest/sass` 的 Sass 变量 | 任何 `--b3-*`、组件类名              |
-| `tokens/derived.scss`    | `--md-ref-palette-*` 的 static 档位、`sys-color`                | `--b3-*`、组件类名                   |
-| `tokens/bridge.scss`     | `--rc-*`（sys 角色 / 派生角色 / 静态标注 token）                | `--md-ref-*`、定义新角色             |
-| `components/*.scss`      | 短工具类                                                        | 字面色值、`var(--rc-*)`、`--b3-ui-*` |
-| `patterns/*.scss`        | 短工具类、组件选择器、属性选择器                                | 字面色值、`var(--rc-*)`、`--b3-ui-*` |
+| 文件                     | 可以引用                                                        | 禁止引用                                         |
+| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------ |
+| `tokens/material/*.scss` | `@material/web` 包内 `tokens/versions/latest/sass` 的 Sass 变量 | 任何 `--b3-*`、组件类名                          |
+| `tokens/derived.scss`    | `--md-ref-palette-*` 的 static 档位、`sys-color`                | `--b3-*`、组件类名                               |
+| `tokens/bridge.scss`     | `--rc-*`（sys 角色 / 派生角色 / 静态标注 token）                | `--md-ref-*`、定义新角色                         |
+| `mixins/*.scss`          | 短工具类、参数化 Sass 变量与选择器插值                          | 顶层选择器、字面色值、`var(--rc-*)`、`--b3-ui-*` |
+| `components/*.scss`      | 短工具类、`mixins/`                                             | 字面色值、`var(--rc-*)`、`--b3-ui-*`             |
+| `patterns/*.scss`        | 短工具类、`mixins/`、组件选择器、属性选择器                     | 字面色值、`var(--rc-*)`、`--b3-ui-*`             |
 
 `bridge.scss` 是唯一允许定义 `--b3-*` 的文件。
 
@@ -100,9 +103,14 @@ src/
 │   ├── _extend.scss          项目扩展 space-* / size-*
 │   ├── bridge.scss           137 条 --b3-*（手写）
 │   └── fluent/  shadcn/      预留
-├── components/
+├── components/               只产出选择器的组件样式
 │   button.scss  chip.scss  dialog.scss  dock.scss  menu.scss
 │   progress.scss  select.scss  slider.scss  switch.scss  text-field.scss
+├── mixins/                   只含 @mixin / @function，自身不产出选择器
+│   _list.scss                M3 segmented list，轴向可声明（col / row）
+│   _button-group.scss        connected / segmented button group
+│   _field.scss               outlined / filled text field 容器
+│   _scale.scss               rc-scale() 密度换算
 └── patterns/
     └── dialog/
         _common.scss            大型面板共用尺寸
@@ -138,6 +146,7 @@ Token 层（实施顺序第 1–7 步）与桥接层（第 8 步）已落地，�
 | `src/tokens/fluent/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='fluent']` 覆盖入口                                                 |
 | `src/tokens/shadcn/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='shadcn']` 覆盖入口                                                 |
 | `src/components/`                  | 🟡 初版   | button / chip / dialog / dock / menu / progress / select / slider / switch / text-field  |
+| `src/mixins/`                      | ✅ 已落地 | list / button-group / field / scale，均只含 `@mixin` / `@function`                       |
 | `@material/web`（devDependency）   | ✅ 已引入 | **2.5.0 精确锁定**（`"@material/web": "2.5.0"`，无 `^`）；内置 token 34.0.21             |
 
 旧文件已按计划处理：`src/theme.css` 改名重写为 `theme.scss`，`src/foundation/semantic.css` 与 `tests/theme-entry.test.ts` 一并删除。`--rc-contract-version` 已从架构中移除：插件不读它，`vite-plugin-siyuan` 不读它，唯一引用它的旧测试已删除。
@@ -693,7 +702,9 @@ Sass 管 token 层（§4.2），UnoCSS 管组件层。两者处理不同输入�
 ### 9.1 编写规则
 
 - 按界面区域拆分文件，不按平台拆目录；同一组件的桌面与移动端规则放同一文件。
-- `select` 与 `text-field` 各自维护 field 样式，不抽共享 mixin；text-field 的比例变量和局部 mixin 留在 `text-field.scss`。
+- 被两处以上引用的几何（list 卡片、field 容器、button group、密度换算）放 `src/mixins/`：那里只允许 `@mixin` / `@function`，自身不产出选择器，`components/` 与 `patterns/` 都可 `@use`。单文件内部用的局部 mixin 仍留在该文件。
+- 分段列表的 2dp 间隙**方向即语义**：`m3-list($axis)` 必须由调用方声明 `col` / `row`，不要在 mixin 里写死 `flex-col`，也不要用子元素 `margin-left` 手工造竖缝。
+- 外大圆角**落在哪几个角是布局决定的**，不是"上下"或"左右"二选一：`m3-list-corner((bl), 'lg-inc')` 直接收角名组合（`tl` / `tr` / `br` / `bl` 任意一个或几个），`$axis` 只用于推导首/尾的默认角集（`m3-list-card-start/end`、`m3-list-edges`）。遇到快照左栏只放大左下角这类情况，直接给角名，不要新加轴向分支。
 - M3 组件差异用 `s:m3:` 变体表达；不要用 Sass scope mixin 包整文件——它会重复选择器，并且与 `p:` 变体组合时会生成 `.body--windows :is(:root…) .x` 这类永不命中的选择器。
 - 组件只写短工具类，不出现 `var(--rc-*)`，也不读 `--b3-ui-*`。
 - 颜色默认由 `bridge.scss` 接管（思源原生选择器已消费 `--b3-*`）；只有实测确认 bridge 的取值不符合 M3（如 nav rail 选中态需要 secondary-container）时，组件层才用颜色工具类覆盖。
@@ -858,7 +869,7 @@ const high = new SchemeTonalSpot(hct, isDark, 1.0);
 | 编号 | 规则                                                                                                                                                                                                                                     |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | B1   | 产物无 `@layer`（插件已覆盖，主题侧不重复）                                                                                                                                                                                              |
-| B2   | `components/` 内只能写短工具类；不得出现颜色字面量、`var(--rc-*)`、`--b3-ui-*`                                                                                                                                                           |
+| B2   | `components/` 与 `mixins/` 内只能写短工具类；不得出现颜色字面量、`var(--rc-*)`、`--b3-ui-*`（`mixins/` 还不得有顶层选择器）                                                                                                              |
 | B3   | `bridge.scss` 覆盖全部 **147** 个颜色 `--b3-*`（对照 daylight/midnight 快照）                                                                                                                                                            |
 | B4   | `tokens/` 里不得出现组件类名（分层守卫）                                                                                                                                                                                                 |
 | B5   | 产物中不存在 `[data-theme-mode="dark"] :root`                                                                                                                                                                                            |

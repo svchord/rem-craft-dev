@@ -1,5 +1,6 @@
 @use './common' as common;
-@use '../../components/button-group' as button-group;
+@use '../../mixins/button-group' as button-group;
+@use '../../mixins/list' as list;
 
 .b3-dialog[data-theme-dialog-id='data-history'] {
   @include common.panel;
@@ -9,14 +10,18 @@
   }
 
   .fn__flex-1.fn__flex > .b3-list.b3-list--background.fn__block {
-    @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-[20px] bg-surface-container-lowest important-px-[8px] important-py-[12px]);
+    @include list.m3-list-card;
+    @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-lg-inc important-px-[8px] important-py-[12px]);
   }
 
   .history__repo[data-type='doc'] {
-    @apply opt:style:m3:(p-[16px_24px_24px] box-border flex flex-col gap-[2px]);
+    @include list.m3-list;
+    @apply opt:style:m3:(p-[16px_24px_24px] box-border);
 
     > .history__action {
-      @apply opt:style:m3:(rounded-t-[20px] rounded-b-xs bg-surface-container-lowest border-b-0 overflow-visible py-md px-lg);
+      @include list.m3-list-card;
+      @include list.m3-list-card-start;
+      @apply opt:style:m3:(border-b-0 overflow-visible py-md px-lg);
 
       .block__icons {
         @apply opt:style:m3:(gap-sm h-auto min-h-[0px] p-[0px]);
@@ -85,7 +90,9 @@
     }
 
     > .history__panel {
-      @apply opt:style:m3:(min-h-[0px] rounded-t-xs rounded-b-[20px] bg-surface-container-lowest p-[0px]);
+      @include list.m3-list-card;
+      @include list.m3-list-card-end;
+      @apply opt:style:m3:(min-h-[0px] p-[0px]);
 
       > .history__side {
         @apply opt:style:m3:(important-px-[8px] important-py-[12px]);
@@ -98,41 +105,50 @@
   }
 
   .history__repo.history__snapshots {
-    @apply opt:style:m3:(box-border bg-transparent p-[16px_24px_24px] gap-[2px] overflow-hidden important-h-auto min-h-[0px] self-stretch);
+    @include list.m3-list;
+    @apply opt:style:m3:(box-border p-[16px_24px_24px] overflow-hidden important-h-auto min-h-[0px] self-stretch);
 
     > .history__snapshot-toolbar:first-child {
-      @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px]);
-      border-radius: 20px 20px 4px 4px !important;
+      @include list.m3-list-card;
+      @include list.m3-list-item-padding($important: true);
+      @include list.m3-list-card-start($important: true);
     }
 
+    /* 两栏并排：2dp 间隙是竖缝，栏内各卡片仍是 2dp 横缝。 */
     .history__snapshot-columns {
-      @apply opt:style:m3:(gap-[2px] bg-transparent);
+      @include list.m3-list('row');
     }
 
     .history__snapshot-pane {
-      @apply opt:style:m3:(bg-transparent rounded-none p-[0px] gap-[2px] important-border-l-0);
+      @include list.m3-list;
+      @apply opt:style:m3:(rounded-none p-[0px] important-border-l-0);
 
       > .history__snapshot-toolbar,
       > .history__action,
       > .history__panel,
       > .history__snapshot-footer {
-        @apply opt:style:m3:(bg-surface-container-lowest rounded-[4px] important-px-[16px] important-py-[12px]);
+        @include list.m3-list-card;
+        @include list.m3-list-item-padding($important: true);
+        @apply opt:style:m3:(important-rounded-xs);
       }
 
       &:first-child > .history__snapshot-heading {
-        border-radius: 4px !important;
+        @apply opt:style:m3:(important-rounded-xs);
       }
 
+      /* 两栏的底角只在各自外侧放大：左栏放大左下角，右栏放大右下角。 */
       &:first-child > .history__snapshot-footer {
-        border-radius: 4px 4px 4px 20px !important;
+        @include list.m3-list-corner((bl), 'lg-inc', true);
+        @include list.m3-list-corner((tl, tr, br), 'xs', true);
       }
 
       &:last-child > .history__snapshot-heading {
-        border-radius: 4px !important;
+        @apply opt:style:m3:(important-rounded-xs);
       }
 
       &:last-child > .history__snapshot-footer {
-        border-radius: 4px 4px 20px 4px !important;
+        @include list.m3-list-corner((br), 'lg-inc', true);
+        @include list.m3-list-corner((tl, tr, bl), 'xs', true);
       }
     }
 
@@ -162,23 +178,28 @@
     }
 
     .history__snapshot-heading {
-      @apply opt:style:m3:(important-bg-surface-container-lowest min-h-[56px]);
+      @include list.m3-list-card($important: true);
+      @apply opt:style:m3:(min-h-[56px]);
     }
   }
 
   .history__repo.history__snapshots--plugins {
     .history__plugin-panel {
-      @apply opt:style:m3:(flex flex-col gap-[2px] min-h-[0px]);
+      @include list.m3-list;
+      @apply opt:style:m3:(min-h-[0px]);
     }
 
     .history__plugin-panel > .history__snapshot-toolbar:first-child {
-      @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px]);
-      border-radius: 4px !important;
+      @include list.m3-list-card;
+      @include list.m3-list-item-padding($important: true);
+      @apply opt:style:m3:(important-rounded-xs);
     }
 
     .history__plugin-panels {
-      @apply opt:style:m3:(bg-surface-container-lowest important-px-[16px] important-py-[12px] flex flex-col min-h-[0px]);
-      border-radius: 4px 4px 20px 20px !important;
+      @include list.m3-list-card;
+      @include list.m3-list-item-padding($important: true);
+      @include list.m3-list-card-end($important: true);
+      @apply opt:style:m3:(flex flex-col min-h-[0px]);
     }
   }
 }

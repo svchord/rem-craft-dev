@@ -4,7 +4,7 @@
  * 只接管全屏抽屉（#menu / .side-panel--all）的直属顶栏：
  * 第三方插件自建抽屉时沿用同一套宿主类名即可，不要求它挂在 #model 下。
  */
-@use './list' as list;
+@use '../mixins/list' as list;
 
 #menu > .toolbar,
 .side-panel--all > .toolbar {
@@ -80,16 +80,12 @@
 
   .config-items {
     @include list.m3-list;
-    @apply opt:style:m3:(rounded-[20px]);
+    @apply opt:style:m3:(rounded-lg-inc);
   }
 
   .config-item {
-    @include list.m3-list-item;
+    @include list.m3-list-item($important: true);
     @include list.m3-list-item-edges;
-    @apply opt:style:m3:(gap-[16px] important-mx-[0px] important-px-[16px] important-py-[12px]);
-
-    > .fn__space {
-      @apply opt:style:m3:(hidden);
-    }
+    @include list.m3-list-item-spacing;
   }
 }

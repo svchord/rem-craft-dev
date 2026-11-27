@@ -1,4 +1,4 @@
-@use './field' as field;
+@use '../mixins/field' as field;
 
 /* 下拉框复用 text field 的 tonal 容器；桌面紧凑档 32px。 */
 .b3-select {

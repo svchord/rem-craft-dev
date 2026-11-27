@@ -8,7 +8,7 @@
  * 移动端普通 .b3-menu--fullscreen 是整页列表，宿主给了 36px 行高 + 16px 上下留白，
  * 主题不接管；mobile-main-menu__groups 例外，按设置页列表处理。
  */
-@use './list' as list;
+@use '../mixins/list' as list;
 
 .b3-menu {
   &,
@@ -114,7 +114,7 @@
   }
 
   .b3-menu__items--menu {
-    @apply opt:style:m3:(flex flex-col gap-[2px] bg-transparent);
+    @include list.m3-list;
   }
 
   .b3-menu__separator {
@@ -123,6 +123,7 @@
 
   .b3-menu__item {
     @include list.m3-list-item;
+    @include list.m3-list-edges('&--group-first', '&--group-last');
     @apply opt:style:m3:(flex shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
 
     .b3-menu__label {
@@ -131,14 +132,6 @@
 
     .b3-menu__icon {
       @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
-    }
-
-    &--group-first {
-      @apply opt:style:m3:(rounded-t-[20px]);
-    }
-
-    &--group-last {
-      @apply opt:style:m3:(rounded-b-[20px]);
     }
 
     /* 抽屉里的 item 都铺了白色卡片底，选中态必须在这里同特异性覆盖，否则被白色压掉。 */
@@ -168,11 +161,12 @@
     @include list.m3-list;
     /* 主菜单是宿主静态 DOM，没有 item 的 group-first/group-last 类，
      * 用分组容器裁切即可得到 20px 外角，不依赖 :first-child / :last-child。 */
-    @apply opt:style:m3:(overflow-hidden rounded-[20px]);
+    @apply opt:style:m3:(overflow-hidden rounded-lg-inc);
   }
 
   .b3-menu__item {
     @include list.m3-list-item;
+    @include list.m3-list-edges('&--group-first', '&--group-last');
     @apply opt:style:m3:(flex shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
 
     .b3-menu__label {
@@ -181,14 +175,6 @@
 
     .b3-menu__icon {
       @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
-    }
-
-    &--group-first {
-      @apply opt:style:m3:(rounded-t-[20px]);
-    }
-
-    &--group-last {
-      @apply opt:style:m3:(rounded-b-[20px]);
     }
 
     /* 主菜单的选中项由宿主打 --current（设置页签），样式与抽屉一致。 */

@@ -2,7 +2,7 @@
  * 设置弹窗：按 Google Account 设置页的容器层级——浅灰蓝页面、独立白色 item 卡片、无分割线。
  * 左侧导航按 M3 navigation rail 做两种形态：宽屏展开态、≤750px 折叠态。
  */
-@use './list' as list;
+@use '../mixins/list' as list;
 
 /* 内容可滚动时，用滚动时间线在正文上下边显示分隔线：到顶隐藏上边、到底隐藏下边。 */
 @keyframes dialog-scroll-top {

@@ -1,5 +1,5 @@
 @use 'sass:math';
-@use '../foundation/scale' as scale;
+@use '../mixins/scale' as scale;
 
 /*
  * 开关：M3 轨道 52×32、outline 2px、手柄 16 / 24、按下 28、状态层 40。

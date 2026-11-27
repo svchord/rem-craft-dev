@@ -1,0 +1,383 @@
+/*
+ * Chip：M3 chip（@material/web tokens 34.0.21）。
+ * 四种 chip（assist / filter / input / suggestion）的容器高度 token 全是 32dp、corner-small、
+ * label-large 14/20/500、1px outline-variant，所以这里只有一档尺寸。
+ * 宿主把同一套类名用在文档标签、设置筛选器和数据库选项上，按 M3 input/filter chip 的
+ * 未选中态打底；--current / 语义色变体直接换 M3 container 角色。
+ *
+ * 几何取自 MWC chips/internal：
+ *   _shared.scss        .primary.action 左右各 16dp；.has-icon 时左内距 8dp
+ *   _trailing-icon.scss .trailing.action 左右各 8dp（尾图标把 chip 右内距压到 8dp）
+ *                       .trailing.action 的状态层是 calc(4/3 × 18) = 24dp 圆，超出 18dp 图标
+ *   图标 18dp、图标与标签间距 8dp（icon-label-space）
+ * 宿主给 chip 内的 svg 写了负 margin（-5px / -2px）来贴边，这里必须清零才能量出 8dp / 16dp。
+ *
+ * 选中勾：MWC 的 checkmark 是 viewBox 0 0 18 18 的内联 SVG（filter-chip.js renderLeadingIcon），
+ * 这里用 mask 复用同一份 path，避免依赖宿主的 #iconCheck 符号是否存在。
+ * 弹性动画：Compose 的 AnimatingChipContent 在 leadingIcon 出现时用
+ * expandHorizontally(expandSpec = FastSpatial) 把宽度从 0 展开，配 fadeIn(DefaultEffects)。
+ * FastSpatial 的 Expressive 参数是 damping 0.6 / stiffness 800；CSS 没有物理弹簧，
+ * 按该参数采样成 linear()（过冲约 9.4%），宽度走弹簧、透明度走 effects 曲线。
+ */
+/* 组件私有变量：勾的 mask 与弹簧缓动只服务 chip，不进 --rc-* 设计层契约。 */
+.b3-chip {
+  --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
+  --chip-spring: linear(
+    0,
+    0.0256,
+    0.0925,
+    0.1871,
+    0.2981,
+    0.4158,
+    0.5328,
+    0.6437,
+    0.7445,
+    0.8328,
+    0.9073,
+    0.9679,
+    1.015,
+    1.0497,
+    1.0734,
+    1.0876,
+    1.094,
+    1.0942,
+    1.0898,
+    1.082,
+    1.0722,
+    1.0613,
+    1.0501,
+    1.0392,
+    1.0291,
+    1.0201,
+    1.0124,
+    1.0059,
+    1.0008,
+    0.9969,
+    0.9941,
+    0.9923,
+    0.9913,
+    0.991,
+    0.9912,
+    0.9918,
+    0.9926,
+    0.9936,
+    0.9947,
+    0.9957,
+    0.9967,
+    0.9977,
+    0.9985,
+    0.9991,
+    0.9997,
+    1.0001,
+    1.0004,
+    1.0006,
+    1.0008,
+    1.0008,
+    1.0008
+  );
+
+  @apply opt:style:m3:(
+    relative isolate box-border inline-flex h-[28px] items-center justify-center gap-xs
+    rounded-xs bg-transparent px-xs py-[0px]
+    font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] whitespace-nowrap no-underline
+    text-on-surface-variant
+    outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
+  );
+
+  /* M3 状态层叠在容器内，color 取标签色（currentColor）即可覆盖所有变体与宿主内联色。 */
+  &::before {
+    @apply opt:style:m3:(
+      content-[''] pointer-events-none absolute inset-0 z-[-1] rounded-[inherit]
+      opacity-0 transition-opacity duration-short2 ease-standard bg-current
+    );
+  }
+
+  /*
+   * 悬停关闭图标时，状态层只属于那个 24dp 圆：MWC 把尾图标做成独立的 .trailing.action，
+   * 它有自己的一层，主体 action 不会同时亮。chip 的 :hover 在子树里依然成立，
+   * 所以主体这层（含插件 ripple）必须让位，否则叠成两层。
+   */
+  &:hover:not(:disabled):not(.theme-ripple-host):not(:has(> .b3-chip__close:is(:hover, :active)))::before {
+    @apply opt:style:m3:(opacity-[0.08]);
+  }
+
+  &:has(> .b3-chip__close:is(:hover, :active)) > .theme-ripple-surface::before,
+  &:has(> .b3-chip__close:is(:hover, :active)) > .theme-ripple-surface::after {
+    @apply opt:style:m3:(opacity-0);
+  }
+
+  &:focus-visible:not(:disabled)::before,
+  &:active:not(:disabled):not(.theme-ripple-host)::before {
+    @apply opt:style:m3:(opacity-[0.1]);
+  }
+
+  &:disabled::before {
+    @apply opt:style:m3:(hidden);
+  }
+
+  &:focus-visible:not(:disabled) {
+    @apply opt:style:m3:(outline-[3px] outline-offset-[2px] outline-secondary);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @apply opt:style:m3:(cursor-not-allowed text-on-surface/38 outline-on-surface/12);
+  }
+
+  /* M3 的 chip 图标是固定 18dp token，不随 density 缩放；28dp 容器仍放得下。 */
+  > svg:not(.b3-chip__close) {
+    @apply opt:style:m3:(m-[0px] h-[18px] w-[18px] shrink-0);
+  }
+
+  /*
+   * M3 的 ContentPadding 恒定，两侧留白由 horizontalArrangement 决定：
+   * 图标侧取紧凑间距，无图标侧取常规间距。ChipArrangement 在无前置图标时会改用 sp2，
+   * 所以"只有关闭图标"时左内距也是紧凑档。这里按同一结构表达，各值取 M3 降一档。
+   */
+  &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+    @apply opt:style:m3:(px-md);
+  }
+
+  &:has(> .b3-chip__close):not(:has(> svg:not(.b3-chip__close))) {
+    @apply opt:style:m3:(pl-sm pr-xs);
+  }
+
+  &:has(> svg:not(.b3-chip__close)):not(:has(> .b3-chip__close)) {
+    @apply opt:style:m3:(pl-xs pr-md);
+  }
+
+  &:has(> svg:not(.b3-chip__close)):has(> .b3-chip__close) {
+    @apply opt:style:m3:(pl-xs pr-xs);
+  }
+
+  /* 宿主用内联背景色表达"已选中的标签"；按 M3 selected input chip 去掉描边。 */
+  &[style*='background-color'] {
+    @apply opt:style:m3:(outline-0);
+  }
+
+  /*
+   * M3 trailing icon：图标 18dp（固定 token），状态层是 calc(4/3 × 18) = 24dp 圆，超出图标 3dp。
+   * 用 ::after 画圆而不是给 svg 加 padding：padding 会把图标顶离容器边缘。
+   */
+  &__close {
+    @apply opt:style:m3:(
+      relative box-border h-[18px] w-[18px] shrink-0 rounded-full p-[0px] m-[0px]
+      opacity-[0.68] transition-opacity duration-150 ease-standard
+    );
+
+    &::after {
+      @apply opt:style:m3:(
+        content-[''] pointer-events-none absolute inset-[-3px] rounded-full
+        bg-current opacity-0 transition-opacity duration-short2 ease-standard
+      );
+    }
+
+    /* 宿主给 :hover 铺了 --b3-list-icon-hover 底色，会和 M3 状态层叠成两层；状态只留 ::after 一层。 */
+    &:hover:not([disabled]) {
+      @apply opt:style:m3:(bg-transparent opacity-100 shadow-none);
+    }
+
+    &:hover:not([disabled])::after {
+      @apply opt:style:m3:(opacity-[0.08]);
+    }
+
+    &:active:not([disabled]) {
+      @apply opt:style:m3:(bg-transparent opacity-100 shadow-none);
+    }
+
+    &:active:not([disabled])::after {
+      @apply opt:style:m3:(opacity-[0.1]);
+    }
+
+    &:focus-visible:not([disabled]) {
+      @apply opt:style:m3:(bg-transparent opacity-100 shadow-none outline outline-[0px] outline-offset-[0px]);
+    }
+
+    /* 焦点环不能画在 ::after 上：24dp 的圆贴着 chip 边缘，outline 会被 chip 的 overflow 裁掉。 */
+    &:focus-visible:not([disabled])::after {
+      @apply opt:style:m3:(opacity-[0.1]);
+    }
+
+    &[disabled] {
+      @apply opt:style:m3:(cursor-not-allowed opacity-[0.38]);
+    }
+  }
+
+  /*
+   * 关闭图标拿到焦点时，M3 的焦点环画在 chip 上（3dp secondary + 2dp 外扩），
+   * 画在 24dp 的关闭图标上会被 chip 的 overflow 裁掉。
+   */
+  &:has(> .b3-chip__close:focus-visible):not(:disabled) {
+    @apply opt:style:m3:(outline-[3px] outline-offset-[2px] outline-secondary);
+  }
+
+  /* 宿主用 --hover / --pointer 标记可点击的 chip；状态层已统一处理，这里只补光标与去掉宿主阴影。 */
+  &--hover,
+  &--pointer {
+    @apply opt:style:m3:(cursor-pointer opacity-100);
+  }
+
+  &--hover:hover:not(:disabled) {
+    @apply opt:style:m3:(shadow-none);
+  }
+
+  /* 宿主给 --middle 加了 4px/6px 的紧凑内距，这里拉回基类几何。 */
+  &--middle {
+    @apply opt:style:m3:(h-[28px] px-md py-[0px] text-label-large tracking-[0.00625rem]);
+  }
+
+  /*
+   * --small 是集市关键词/徽标这类只读小标签，比基类再降一档：
+   * 高度 28→24（density 再 −4dp）、内距 12→8、字号 label-large→label-medium。
+   * 圆角保持 corner-extra-small 4dp 不再降——再降就是 0，M3 形状阶梯里没有比它更小的非零档。
+   */
+  &--small {
+    @apply opt:style:m3:(
+      h-[24px] rounded-xs px-sm py-[0px]
+      text-label-medium tracking-[0.03125rem]
+    );
+  }
+
+  /*
+   * 数据历史的操作徽标是只读单字母（宿主渲染成 span，没有点击行为），
+   * 做成 24dp 圆角方块，并且不带状态层和 ripple。
+   */
+  &--list {
+    @apply opt:style:m3:(h-[24px] w-[24px] shrink-0 rounded-xs px-[0px] py-[0px] font-mono);
+
+    &::before {
+      @apply opt:style:m3:(hidden);
+    }
+
+    > .theme-ripple-surface {
+      @apply opt:style:m3:(hidden);
+    }
+  }
+
+  &--current {
+    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0);
+  }
+
+  /*
+   * 选中时左侧展开一个勾。Compose 的 AnimatingChipContent 用
+   * expandHorizontally(expandSpec = FastSpatial) + fadeIn(DefaultEffects) 把 leading icon
+   * 从 0 宽展开到 18dp，所以是"宽度弹出来"而不是整体缩放。
+   * 未选中时宽度为 0 但仍是 flex item，会白吃一个 gap，用负 margin 抵消那 4dp。
+   */
+  &::after {
+    @apply opt:style:m3:(
+      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 -mr-xs
+      bg-current opacity-0
+      [mask-image:var(--chip-checkmark)] [-webkit-mask-image:var(--chip-checkmark)]
+      [mask-size:contain] [-webkit-mask-size:contain]
+      [mask-repeat:no-repeat] [-webkit-mask-repeat:no-repeat]
+      [mask-position:left] [-webkit-mask-position:left]
+    );
+    /* 宽度走弹簧，透明度走 effects 曲线（Compose 的 fadeIn 用 DefaultEffects，约 150ms）。
+       组件不能直接读 --rc-*，标准缓动值内联在这里。 */
+    transition:
+      width 420ms var(--chip-spring),
+      opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+      margin-right 420ms var(--chip-spring);
+  }
+
+  &--current::after,
+  &[aria-pressed='true']::after {
+    @apply opt:style:m3:(w-[18px] opacity-100 mr-[0px]);
+  }
+
+  &--primary {
+    @apply opt:style:m3:(bg-primary text-on-primary outline-0);
+  }
+
+  &--secondary {
+    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0);
+  }
+
+  /* 宿主把 format 操作固定标成粉色，用静态标注色保持粉而不是跟随当前配色的 tertiary。 */
+  &--pink {
+    @apply opt:style:m3:(bg-static-pink-90 text-static-pink-40 outline-0);
+  }
+
+  &--info {
+    @apply opt:style:m3:(bg-info-container text-on-info-container outline-0);
+  }
+
+  &--warning {
+    @apply opt:style:m3:(bg-warning-container text-on-warning-container outline-0);
+  }
+
+  &--error {
+    @apply opt:style:m3:(bg-error-container text-on-error-container outline-0);
+  }
+
+  &--success {
+    @apply opt:style:m3:(bg-success-container text-on-success-container outline-0);
+  }
+
+  /* M3 dragged chip 抬到 level4。 */
+  &--dragging,
+  &--dragclone {
+    @apply opt:style:m3:(shadow-level4);
+  }
+
+  /*
+   * 移动端回到 M3 chip 原始 32dp：高度、内距、圆角各比桌面档大一级。
+   * 这里不能用 opt: 变体——它自带 :root 前缀，会和外面手写的 :root 叠成两层。
+   */
+  :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) & {
+    @apply h-[32px] gap-xs rounded-sm text-label-large tracking-[0.00625rem];
+
+    /* 与桌面同一结构，数值回到 M3 原生：无图标侧 16dp、图标侧 8dp，间距 4dp。 */
+    &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
+      @apply px-lg;
+    }
+
+    &:has(> .b3-chip__close):not(:has(> svg:not(.b3-chip__close))) {
+      @apply pl-md pr-sm;
+    }
+
+    &:has(> svg:not(.b3-chip__close)):not(:has(> .b3-chip__close)) {
+      @apply pl-sm pr-lg;
+    }
+
+    &:has(> svg:not(.b3-chip__close)):has(> .b3-chip__close) {
+      @apply pl-sm pr-sm;
+    }
+
+    &--middle {
+      @apply h-[32px] px-lg text-label-large tracking-[0.00625rem];
+    }
+
+    /* 移动端同样比基类再降一档：32→28、16→12、8→4、label-large→label-medium；圆角同样不低于 4dp。 */
+    &--small {
+      @apply h-[28px] rounded-xs px-md text-label-medium tracking-[0.03125rem];
+    }
+
+    &--list {
+      @apply h-[24px] w-[24px] rounded-xs px-[0px];
+    }
+  }
+
+  /* ripple 的 surface 是绝对定位的装饰层，压到内容下面。 */
+  > .theme-ripple-surface {
+    @apply -z-1;
+  }
+}
+
+/* M3 chip set 的 8dp 间距由容器 gap 提供，单个 chip 不再自带 margin。 */
+.b3-chips {
+  @apply opt:style:m3:(flex flex-wrap gap-sm p-[0px]);
+
+  .b3-chip {
+    @apply opt:style:m3:(m-[0px]);
+  }
+}
+
+.b3-chips__doctag {
+  @apply opt:style:m3:(p-[0px]);
+
+  .b3-chip {
+    @apply opt:style:m3:(m-[0px]);
+  }
+}

@@ -21,6 +21,7 @@
  */
 /* 组件私有变量：勾的 mask 与弹簧缓动只服务 chip，不进 --rc-* 设计层契约。 */
 .b3-chip {
+  --chip-gap: 4px;
   --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
   --chip-spring: linear(
     0,
@@ -130,16 +131,17 @@
   }
 
   /*
-   * M3 的 ContentPadding 恒定，两侧留白由 horizontalArrangement 决定：
-   * 图标侧取紧凑间距，无图标侧取常规间距。ChipArrangement 在无前置图标时会改用 sp2，
-   * 所以"只有关闭图标"时左内距也是紧凑档。这里按同一结构表达，各值取 M3 降一档。
+   * M3 的 ContentPadding 恒定 8dp，两侧留白由 horizontalArrangement 决定。
+   * FilterChipSample 走无参重载，拿到的是 ChipArrangement(8) 对称间距，
+   * 所以"图标侧收窄"只发生在有图标的那一侧，另一侧保持常规值。
+   * 这里各值取 M3 降一档（内距 8→4 不成立，见下：无图标侧保持 12）。
    */
   &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
     @apply opt:style:m3:(px-md);
   }
 
   &:has(> .b3-chip__close):not(:has(> svg:not(.b3-chip__close))) {
-    @apply opt:style:m3:(pl-sm pr-xs);
+    @apply opt:style:m3:(pl-md pr-xs);
   }
 
   &:has(> svg:not(.b3-chip__close)):not(:has(> .b3-chip__close)) {
@@ -262,11 +264,12 @@
    * 选中时左侧展开一个勾。Compose 的 AnimatingChipContent 用
    * expandHorizontally(expandSpec = FastSpatial) + fadeIn(DefaultEffects) 把 leading icon
    * 从 0 宽展开到 18dp，所以是"宽度弹出来"而不是整体缩放。
-   * 未选中时宽度为 0 但仍是 flex item，会白吃一个 gap，用负 margin 抵消那 4dp。
+   * 未选中时宽度为 0 但仍是 flex item，会白吃一个 gap，用等于 gap 的负 margin 抵消。
+   * 桌面 gap 4dp、移动端 8dp，所以负 margin 跟随 --chip-gap 而不是写死。
    */
   &::after {
     @apply opt:style:m3:(
-      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 -mr-xs
+      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 mr-[calc(-1*var(--chip-gap))]
       bg-current opacity-0
       [mask-image:var(--chip-checkmark)] [-webkit-mask-image:var(--chip-checkmark)]
       [mask-size:contain] [-webkit-mask-size:contain]
@@ -326,15 +329,17 @@
    * 这里不能用 opt: 变体——它自带 :root 前缀，会和外面手写的 :root 叠成两层。
    */
   :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) & {
-    @apply h-[32px] gap-xs rounded-sm text-label-large tracking-[0.00625rem];
+    --chip-gap: 8px;
 
-    /* 与桌面同一结构，数值回到 M3 原生：无图标侧 16dp、图标侧 8dp，间距 4dp。 */
+    @apply h-[32px] gap-sm rounded-sm text-label-large tracking-[0.00625rem];
+
+    /* 与桌面同一结构，数值回到 M3 原生：无图标侧 16dp、图标侧 8dp，间距 8dp。 */
     &:not(:has(> svg:not(.b3-chip__close))):not(:has(> .b3-chip__close)) {
       @apply px-lg;
     }
 
     &:has(> .b3-chip__close):not(:has(> svg:not(.b3-chip__close))) {
-      @apply pl-md pr-sm;
+      @apply pl-lg pr-sm;
     }
 
     &:has(> svg:not(.b3-chip__close)):not(:has(> .b3-chip__close)) {

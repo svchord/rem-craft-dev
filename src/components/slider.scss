@@ -123,7 +123,15 @@
 
 /* M3：按下和键盘聚焦时手柄宽度从 4dp 缩到 2dp（pressed-handle-width）。
  * 只缩视觉层，拖动命中区不变。装饰层与 input 同一局部坐标系，滚动条旋转后
- * scaleX 自然对应视觉上的纵向收窄。 */
+ * scaleX 自然对应视觉上的纵向收窄。
+ * 必须带过渡：:active 在整个拖动期间都成立，没有过渡就会一拖就瞬间变细。 */
+.b3-slider ~ .theme-slider-thumb-visual {
+  @apply [transition:transform_120ms_cubic-bezier(0.2,0,0,1)];
+}
+
+/* 按住期间用插件挂的类名而不是 :active：触屏拖动时 :active 不可靠，
+ * 收窄会滞后或残留（松手后手柄停在 2dp）。 */
+.b3-slider.theme-slider--dragging ~ .theme-slider-thumb-visual,
 .b3-slider:active ~ .theme-slider-thumb-visual,
 .b3-slider:focus-visible ~ .theme-slider-thumb-visual {
   @apply [transform:scaleX(0.5)];
@@ -137,11 +145,14 @@
   @include theme-slider(44px, 16px, 4px, 44px, 6px);
 }
 
-/* 移动端是 M3 原始尺寸，停止点按 drawTrack 的公式定位：圆心距末端 =
- * 轨道半高 + trailing-space 6dp = 8 + 6 = 14px，折算成 4px 圆点的
- * 右边缘内缩 14 - 2 = 12px。桌面紧凑档不套这个公式，保持 4px。 */
+/* 移动端是 M3 原始尺寸，停止点按 Slider.kt drawTrack 的公式定位：
+ * offset = end - cornerSize，cornerSize = size.height / 2（轨道半高），
+ * 且 drawStopIndicator 把这个 offset 直接当圆心、radius = size / 2。
+ * 所以圆心距末端 = 8px，4px 圆点的右边缘内缩 8 - 2 = 6px。
+ * 注意 StopIndicatorTrailingSpace(6dp) 并没有参与 drawTrack 的定位。
+ * 桌面紧凑档不套这个公式，保持 4px。 */
 :is(body.body--android, body.body--ios, body.body--harmony) .b3-slider ~ .theme-slider-track--inactive {
-  background-position: right calc(var(--slider-track-h, 16px) / 2 + 4px) center;
+  background-position: right calc(var(--slider-track-h, 16px) / 2 - 2px) center;
 }
 
 /* 动态滚动条：父级 rotate(90deg)，始终复用普通滑块的完整几何。本地 4×32 的 thumb 旋转后是横向 32×4。 */
@@ -210,6 +221,80 @@
         @apply w-[var(--b3-dynamicscroll-width)];
         @include theme-slider(32px, 12px, 4px, 32px, 4px);
       }
+    }
+  }
+}
+
+/* 移动端动态滚动条：上下按钮 + 滚动条收进一块竖向浮动工具栏。
+ * 几何全部取自 M3 VerticalFloatingToolbar（FloatingToolbarTokens）：
+ * 宽 VerticalContainerWidth=64dp、外边距 VerticalContainerExternalSpace=24dp、
+ * 内边距 ContainerLeadingSpace=ContainerTrailingSpace=8dp、
+ * 子项间距 ContainerBetweenSpace=4dp、形状 CornerFull。
+ * 没有阴影：composable 默认走 ContainerExpandedElevation/CollapsedElevation，
+ * 两者都是 ElevationTokens.Level0（FloatingToolbarTokens.ContainerElevation
+ * 的 Level3 并没有被 FloatingToolbarDefaults 使用）。
+ * 高度 = 8 + 40 + 4 + 168 + 4 + 40 + 8 = 272px。 */
+:is(body.body--android, body.body--ios, body.body--harmony) .protyle-scroll {
+  /* 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
+  @apply opt:style:m3:(
+    box-border right-[24px] top-[calc(50%-136px)] bottom-auto h-[272px] w-[64px] gap-[4px] rounded-full
+    bg-surface-container-high p-[8px]
+    [transition:transform_200ms_cubic-bezier(0.2,0,0,1),opacity_200ms_cubic-bezier(0.2,0,0,1)]
+  );
+
+  @at-root {
+    /* 用思源自己的 mobile-chrome--hidden（底部工具栏同一个状态类），不需要插件。
+     * :not(:has(.theme-slider--dragging)) 让拖动期间不隐藏——触屏拖动时 :active
+     * 不可靠，必须靠插件挂的类名。 */
+    body.body--toolbar-hide .protyle-scroll:not(:has(.theme-slider--dragging)),
+    body.mobile-chrome--hidden .protyle-scroll:not(:has(.theme-slider--dragging)) {
+      /* 直接写 transform：UnoCSS 的 translate-x 会展开成依赖 --un-translate-*
+       * 的复合 transform，变量没定义时整条失效。 */
+      @apply opt:style:m3:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
+    }
+  }
+
+  /* 按钮在 64px 内容区里居中：64 - 8*2 = 48px 可用，40px 按钮居中需偏 4px。
+   * 用 left-1/2 + 自身一半的写法，改容器宽度也不用重算。 */
+  &__up,
+  &__down {
+    @apply opt:style:m3:(absolute flex h-[40px] w-[40px] items-center justify-center rounded-full bg-transparent p-[0px] right-auto left-[calc(50%-20px)]);
+
+    svg {
+      @apply opt:style:m3:(h-[24px] w-[24px]);
+    }
+
+    &:active {
+      @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
+    }
+  }
+
+  &__up {
+    @apply top-[8px];
+  }
+
+  &__down {
+    @apply bottom-[8px];
+  }
+
+  /* bar 自带 rotate(90deg) 且绕自身中心旋转：局部宽→视觉高、局部高→视觉宽，
+   * 所以局部写 168×44，旋转后才得到视觉 44×168。
+   * 尺寸必须和滑块一致——插件按「滑块与父级等高」算轨道位置；
+   * 滑块也要保持正常流内布局，插件用 offsetTop/offsetLeft 算几何，
+   * 加 absolute + translate 会让这些值不再是布局坐标。
+   * top/left 让局部中心落在胶囊内容盒中心 (32, 136)。 */
+  &__bar {
+    top: 114px;
+    left: -52px;
+
+    width: 168px;
+    height: 44px;
+
+    .b3-slider {
+      @apply w-[168px];
+
+      /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。 */
+      @include theme-slider(44px, 16px, 4px, 44px, 6px);
     }
   }
 }

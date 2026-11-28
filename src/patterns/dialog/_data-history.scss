@@ -90,16 +90,33 @@
     }
 
     > .history__panel {
-      @include list.m3-list-card;
-      @include list.m3-list-card-end;
+      /* 两栏各自是白卡片，2dp 竖缝露出的才是 dialog 底色；整块铺白底缝就看不见了。 */
+      @include list.m3-list('row');
       @apply opt:style:m3:(min-h-[0px] p-[0px]);
 
+      /* 拖动条只留 5px 热区、不再画线：负外边距让热区骑在缝上，不额外占位。
+       * 右栏在 DOM 里排在热区之后、又是静态定位，会盖掉热区右侧 3px，
+       * 只留 2px 能命中；抬一层把整个 5px 还给拖拽。 */
+      > .history__resize {
+        @apply opt:style:m3:(relative z-1 w-[5px] ml-[-2px] mr-[-5px] shadow-none);
+      }
+
+      /* 两栏是同一张卡片被 2dp 竖缝切成的两段：贴缝的三面都按段内 4dp，
+       * 只有朝面板外框的那个下角放大到 20dp（面板是整张卡片的尾段）。 */
       > .history__side {
+        @include list.m3-list-card;
+        @include list.m3-list-corner((bl), 'lg-inc');
+        @include list.m3-list-corner((tl, tr, br), 'xs');
         @apply opt:style:m3:(important-px-[8px] important-py-[12px]);
       }
 
       > .fn__flex-1 {
-        @apply opt:style:m3:(px-[16px] py-[12px]);
+        @include list.m3-list-card;
+        @include list.m3-list-corner((br), 'lg-inc');
+        @include list.m3-list-corner((tl, tr, bl), 'xs');
+        /* 宿主给 .fn__flex-column 铺了 min-height:auto，内距会把右栏撑出面板底边，
+         * 底角被裁掉；压回 0 才能和左栏同高。 */
+        @apply opt:style:m3:(px-[16px] py-[12px] min-h-[0px]);
       }
     }
   }

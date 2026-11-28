@@ -9,4 +9,8 @@
 
   /* 弹窗滚动分隔线：组件只消费这个本地别名，不直接读 --rc-*。 */
   --dialog-divider-color: var(--rc-color-outline-variant);
+
+  /* 滑块末端停止点：对齐 Compose Material Catalog 的 SliderSample 取 primary。
+   * 手柄拖到末端直接盖住它，不需要另一套选中色。 */
+  --slider-stop-indicator-color: var(--rc-color-primary);
 }

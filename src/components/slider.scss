@@ -4,11 +4,9 @@
  * 滑块：M3 slider 的桌面紧凑档。M3 的 44dp 触控高度按 32px 收（0.73），
  * 轨道 16dp→12px、手柄 4×44dp→4×32px。
  *
- * 进度统一写成 --slider-ratio（0–1）：插件在时按原生 value 实时写入内联值；
- * 没有插件时用思源维护在当前值容器 aria-label 上的数字经 typed attr() 计算。
- *
- * 轨道 mask 会在 thumb 两侧挖出留白，但 Chromium 的轨道 mask 会把原生 thumb
- * 一起裁掉，所以有进度的滑块把 thumb 画在 input 背景上；其它滑块保留原生 thumb。
+ * 轨道视觉由插件的两段真实元素（.theme-slider-track）和视觉 thumb 承担：
+ * 背景图只能画直角矩形，做不出 M3 的非对称圆角（外端 full、贴缝端 4dp）。
+ * 主题只给几何变量和样式，插件按 --slider-ratio 计算位置。
  */
 @mixin theme-slider(
   $input-height,
@@ -24,33 +22,29 @@
     box-border h-[#{$input-height}] rounded-none bg-transparent p-[0px] text-primary
   );
 
-  /* 原生 range 的 thumb 在 (100% - thumb 长) 内移动，进度按同一坐标系算。 */
+  /* 插件按这几个值算两段轨道和视觉 thumb 的几何。 */
   --slider-thumb-length: #{$thumb-length};
   --slider-thumb-thickness: #{$thumb-thickness};
-  --slider-thumb-visual-width: #{$thumb-length};
-  --slider-thumb-visual-radius: #{math.div($thumb-length, 2)};
-  --slider-thumb-half: #{math.div($thumb-length, 2)};
-  --slider-min: attr(min type(<number>), 0);
-  --slider-max: attr(max type(<number>), 100);
-  --slider-value: var(--slider-parent-value, 0);
-  --slider-ratio: calc((var(--slider-value) - var(--slider-min)) / (var(--slider-max) - var(--slider-min)));
-  --slider-fraction: calc(var(--slider-ratio) * 100%);
-  --slider-progress: calc(var(--slider-ratio) * (100% - var(--slider-thumb-length)) + var(--slider-thumb-half));
+  --slider-track-height: #{$track-height};
   --slider-gap: #{$gap};
-  --slider-active-end: max(0px, calc(var(--slider-progress) - var(--slider-thumb-half) - var(--slider-gap)));
-  --slider-inactive-start: min(100%, calc(var(--slider-progress) + var(--slider-thumb-half) + var(--slider-gap)));
 
+  /* 轨道整体让位：两段真实元素负责视觉。背景图是直角矩形，会垫在元素
+   * 下面把贴缝端的圆角填平。 */
   &::-webkit-slider-runnable-track {
-    @apply opt:style:m3:(h-[#{$track-height}] rounded-full bg-#{$track-color});
+    @apply bg-transparent;
+
+    background: none;
   }
 
+  /* 原生 thumb 只保留拖动命中区，视觉交给插件的 .theme-slider-thumb-visual。
+   * 不隐藏会与 span 叠成两个胶囊。 */
   &::-webkit-slider-thumb {
-    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none [-webkit-appearance:none] mt-[-#{$thumb-offset}]);
+    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]);
     /* 只写 -webkit- 前缀：appearance-none 会同时输出标准属性，多出一条宿主没有的声明。 */
   }
 
   &::-moz-range-track {
-    @apply opt:style:m3:(h-[#{$track-height}] rounded-full bg-#{$track-color});
+    @apply bg-transparent;
   }
 
   &::-moz-range-progress {
@@ -58,10 +52,11 @@
   }
 
   &::-moz-range-thumb {
-    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none);
+    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0);
   }
 
-  /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。 */
+  /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。
+   * 原生 thumb 已隐藏，缩放落在视觉 span 上（见下方 ~ .theme-slider-thumb-visual）。 */
   &:hover,
   &:focus {
     &::-webkit-slider-thumb {
@@ -73,77 +68,65 @@
     }
   }
 
-  /* M3：按下和键盘聚焦时 thumb 宽度从 4px 缩到 2px（视觉缩放，不改拖动命中区）。 */
-  &:active,
-  &:focus-visible {
-    --slider-thumb-visual-width: 2px;
-    --slider-thumb-visual-radius: 1px;
-
-    &::-webkit-slider-thumb {
-      @apply [transform:scaleX(0.5)];
-    }
-
-    &::-moz-range-thumb {
-      @apply [transform:scaleX(0.5)];
-    }
-  }
-
   &:disabled {
     @apply opacity-[0.38];
   }
 }
 
-/* 只有拿到进度的滑块才画 active track 和 thumb 两侧留白。 */
-@mixin theme-slider-progress {
-  /* 视觉 thumb 画在 input 背景上，避开轨道 mask 对 thumb 的裁剪。 */
-  @supports selector(::-webkit-slider-runnable-track) {
-    /* 上下两个圆帽 + 中间矩形拼出带圆角的 thumb；thumb 在旋转后的滚动条里会变成横向。 */
-    background-image:
-      radial-gradient(
-        circle at 50% 50%,
-        currentColor 0 var(--slider-thumb-visual-radius),
-        transparent var(--slider-thumb-visual-radius)
-      ),
-      radial-gradient(
-        circle at 50% 50%,
-        currentColor 0 var(--slider-thumb-visual-radius),
-        transparent var(--slider-thumb-visual-radius)
-      ),
-      linear-gradient(currentColor, currentColor);
-    background-size:
-      var(--slider-thumb-visual-width) var(--slider-thumb-visual-width),
-      var(--slider-thumb-visual-width) var(--slider-thumb-visual-width),
-      var(--slider-thumb-visual-width) calc(var(--slider-thumb-thickness) - var(--slider-thumb-visual-width));
-    background-position:
-      var(--slider-fraction) 0,
-      var(--slider-fraction) 100%,
-      var(--slider-fraction) 50%;
-    @apply bg-no-repeat;
+/* 两段轨道画成真实元素，才能给出 M3 的非对称圆角：外端 full、贴缝端 4dp。
+ * 两段之间的空档就是手柄留白。 */
+.b3-slider {
+  & ~ .theme-slider-track {
+    @apply pointer-events-none absolute;
 
-    &::-webkit-slider-thumb {
-      @apply opacity-0;
+    /* 厚度落在跨轴上。滚动条父级 rotate(90deg) 后跨轴是逻辑宽度，
+     * 插件会内联写 width/height，这里的 height 只兜底未旋转的情形。 */
+    height: var(--slider-track-h, 12px);
+
+    /* 外端用真实半高而不是 9999px。CSS 规定同一条边上两个圆角之和超过边长时，
+     * 所有圆角要乘以同一个系数；9999px 会把系数压到 ~0.0006，贴缝端的 2dp
+     * 一起被压成 0，看起来仍是直角。用半高时 6 + 6 = 12 正好等于高度，
+     * 系数为 1，2dp 才保得住。 */
+    border-radius: calc(var(--slider-track-h, 12px) / 2);
+
+    /* 贴缝端收 2dp（active-track.inner-corner-corner-size: 0 2px 2px 0）。
+     * 用物理角，避免书写方向映射歧义。 */
+    &--active {
+      @apply bg-primary;
+
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+    }
+
+    /* 贴缝端同样收 2dp：手柄两侧的留白是对称的，只圆一边会显得缺口偏斜。 */
+    &--inactive {
+      @apply bg-secondary-container;
+
+      border-top-left-radius: 2px;
+      border-bottom-left-radius: 2px;
+
+      /* M3 stop-indicator：4dp 圆点，右边缘距轨道末端 4px。
+       * 移动端按 M3 原始尺寸另算，见下方 body--* 的覆盖。
+       * 画在 inactive 段上而不是独立一层：手柄拖到末端时这一段收窄到 0，
+       * 圆点跟着被裁掉，正好是「手柄盖住圆点」的效果。 */
+      background-image: radial-gradient(
+        circle closest-side,
+        var(--slider-stop-indicator-color) 0 100%,
+        transparent 100%
+      );
+      background-size: 4px 4px;
+      background-position: right 4px center;
+      background-repeat: no-repeat;
     }
   }
+}
 
-  &::-webkit-slider-runnable-track {
-    background-image: linear-gradient(
-      to right,
-      currentColor 0 var(--slider-active-end, 0),
-      transparent var(--slider-active-end, 0)
-    );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      black 0 var(--slider-active-end, 0),
-      transparent var(--slider-active-end, 0) var(--slider-inactive-start, 100%),
-      black var(--slider-inactive-start, 100%) 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      black 0 var(--slider-active-end, 0),
-      transparent var(--slider-active-end, 0) var(--slider-inactive-start, 100%),
-      black var(--slider-inactive-start, 100%) 100%
-    );
-  }
+/* M3：按下和键盘聚焦时手柄宽度从 4dp 缩到 2dp（pressed-handle-width）。
+ * 只缩视觉层，拖动命中区不变。装饰层与 input 同一局部坐标系，滚动条旋转后
+ * scaleX 自然对应视觉上的纵向收窄。 */
+.b3-slider:active ~ .theme-slider-thumb-visual,
+.b3-slider:focus-visible ~ .theme-slider-thumb-visual {
+  @apply [transform:scaleX(0.5)];
 }
 
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {
@@ -152,6 +135,13 @@
 
 :is(body.body--android, body.body--ios, body.body--harmony) .b3-slider:not(.protyle-scroll__bar .b3-slider) {
   @include theme-slider(44px, 16px, 4px, 44px, 6px);
+}
+
+/* 移动端是 M3 原始尺寸，停止点按 drawTrack 的公式定位：圆心距末端 =
+ * 轨道半高 + trailing-space 6dp = 8 + 6 = 14px，折算成 4px 圆点的
+ * 右边缘内缩 14 - 2 = 12px。桌面紧凑档不套这个公式，保持 4px。 */
+:is(body.body--android, body.body--ios, body.body--harmony) .b3-slider ~ .theme-slider-track--inactive {
+  background-position: right calc(var(--slider-track-h, 16px) / 2 + 4px) center;
 }
 
 /* 动态滚动条：父级 rotate(90deg)，始终复用普通滑块的完整几何。本地 4×32 的 thumb 旋转后是横向 32×4。 */
@@ -222,25 +212,4 @@
       }
     }
   }
-}
-
-/* 思源在设置项/工具栏的容器上维护当前值，供没有插件时的进度计算使用。 */
-:is(.config-range__desktop[aria-label], .b3-tooltips[aria-label]):has(.b3-slider) {
-  --slider-parent-value: attr(aria-label type(<number>), 0);
-}
-
-.b3-slider[aria-label] {
-  --slider-parent-value: attr(aria-label type(<number>), 0);
-}
-
-:is(.config-range__desktop[aria-label], .b3-tooltips[aria-label]):has(.b3-slider) .b3-slider,
-.b3-slider[aria-label],
-.b3-slider.theme-slider--enhanced {
-  @include theme-slider-progress;
-}
-
-/* 插件装饰层也跟随 M3 的按下/聚焦宽度；transform 只影响视觉，不改变命中区。 */
-.b3-slider.theme-slider--enhanced:active ~ .theme-slider-thumb-visual,
-.b3-slider.theme-slider--enhanced:focus-visible ~ .theme-slider-thumb-visual {
-  @apply [transform:scaleX(0.5)];
 }

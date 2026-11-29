@@ -14,7 +14,8 @@
   $thumb-length,
   $thumb-thickness,
   $gap,
-  $track-color: 'secondary-container'
+  $track-color: 'secondary-container',
+  $vertical: false
 ) {
   $thumb-offset: math.div($thumb-thickness - $track-height, 2);
 
@@ -39,7 +40,11 @@
   /* 原生 thumb 只保留拖动命中区，视觉交给插件的 .theme-slider-thumb-visual。
    * 不隐藏会与 span 叠成两个胶囊。 */
   &::-webkit-slider-thumb {
-    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]);
+    @if $vertical {
+      @apply opt:style:m3:(h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}]);
+    } @else {
+      @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]);
+    }
     /* 只写 -webkit- 前缀：appearance-none 会同时输出标准属性，多出一条宿主没有的声明。 */
   }
 
@@ -52,7 +57,11 @@
   }
 
   &::-moz-range-thumb {
-    @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0);
+    @if $vertical {
+      @apply opt:style:m3:(h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0);
+    } @else {
+      @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0);
+    }
   }
 
   /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。
@@ -74,13 +83,13 @@
 }
 
 /* 两段轨道画成真实元素，才能给出 M3 的非对称圆角：外端 full、贴缝端 4dp。
- * 两段之间的空档就是手柄留白。 */
+ * 两段之间的空档就是手柄留白。
+ * 尺寸由插件内联写死（横向 left/width、纵向 top/height），这里的
+ * height/width 只兜底插件还没跑到的那一帧。 */
 .b3-slider {
   & ~ .theme-slider-track {
     @apply pointer-events-none absolute;
 
-    /* 厚度落在跨轴上。滚动条父级 rotate(90deg) 后跨轴是逻辑宽度，
-     * 插件会内联写 width/height，这里的 height 只兜底未旋转的情形。 */
     height: var(--slider-track-h, 12px);
 
     /* 外端用真实半高而不是 9999px。CSS 规定同一条边上两个圆角之和超过边长时，
@@ -90,7 +99,7 @@
     border-radius: calc(var(--slider-track-h, 12px) / 2);
 
     /* 贴缝端收 2dp（active-track.inner-corner-corner-size: 0 2px 2px 0）。
-     * 用物理角，避免书写方向映射歧义。 */
+     * 用物理角，避免书写方向映射歧义。纵向时贴缝端在下方。 */
     &--active {
       @apply bg-primary;
 
@@ -121,9 +130,28 @@
   }
 }
 
+/* 动态滚动条是纵向的（两端同一套）：值往下增长，active 段从顶部起、inactive 段
+ * 到底部止，所以两段的贴缝端方向相反——
+ * active 外端在上、贴缝端在下；inactive 贴缝端在上、外端在下。
+ * 横向那套是 active 贴缝端在右、inactive 在左，同样相反。 */
+.protyle-scroll__bar .b3-slider ~ .theme-slider-track {
+  &--active {
+    border-radius: 2px;
+    border-top-left-radius: calc(var(--slider-track-h, 16px) / 2);
+    border-top-right-radius: calc(var(--slider-track-h, 16px) / 2);
+  }
+
+  &--inactive {
+    border-radius: 2px;
+    border-bottom-left-radius: calc(var(--slider-track-h, 16px) / 2);
+    border-bottom-right-radius: calc(var(--slider-track-h, 16px) / 2);
+  }
+}
+
 /* M3：按下和键盘聚焦时手柄宽度从 4dp 缩到 2dp（pressed-handle-width）。
- * 只缩视觉层，拖动命中区不变。装饰层与 input 同一局部坐标系，滚动条旋转后
- * scaleX 自然对应视觉上的纵向收窄。
+ * 只缩视觉层，拖动命中区不变。
+ * 横向滑块的手柄是 4 宽 44 高，宽度走 x 轴 → scaleX；
+ * 纵向滑块的手柄是 44 宽 4 高，宽度走 y 轴 → scaleY。
  * 必须带过渡：:active 在整个拖动期间都成立，没有过渡就会一拖就瞬间变细。 */
 .b3-slider ~ .theme-slider-thumb-visual {
   @apply [transition:transform_120ms_cubic-bezier(0.2,0,0,1)];
@@ -135,6 +163,14 @@
 .b3-slider:active ~ .theme-slider-thumb-visual,
 .b3-slider:focus-visible ~ .theme-slider-thumb-visual {
   @apply [transform:scaleX(0.5)];
+}
+
+/* 动态滚动条没有旋转，手柄是 44 宽 4 高，收窄走 y 轴。
+ * 普通滑块仍是 4 宽 44 高，走 x 轴，见上方 scaleX 那条。 */
+.protyle-scroll__bar .b3-slider.theme-slider--dragging ~ .theme-slider-thumb-visual,
+.protyle-scroll__bar .b3-slider:active ~ .theme-slider-thumb-visual,
+.protyle-scroll__bar .b3-slider:focus-visible ~ .theme-slider-thumb-visual {
+  @apply [transform:scaleY(0.5)];
 }
 
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {
@@ -151,150 +187,155 @@
  * 所以圆心距末端 = 8px，4px 圆点的右边缘内缩 8 - 2 = 6px。
  * 注意 StopIndicatorTrailingSpace(6dp) 并没有参与 drawTrack 的定位。
  * 桌面紧凑档不套这个公式，保持 4px。 */
-:is(body.body--android, body.body--ios, body.body--harmony) .b3-slider ~ .theme-slider-track--inactive {
+:is(body.body--android, body.body--ios, body.body--harmony)
+  .b3-slider:not(.protyle-scroll__bar .b3-slider)
+  ~ .theme-slider-track--inactive {
   background-position: right calc(var(--slider-track-h, 16px) / 2 - 2px) center;
 }
 
-/* 动态滚动条：父级 rotate(90deg)，始终复用普通滑块的完整几何。本地 4×32 的 thumb 旋转后是横向 32×4。 */
-@media (hover: hover) and (pointer: fine) {
-  /* 整列（上下按钮 + 滚动条）一起左移；bar 仍相对这列居中。 */
-  .protyle-scroll {
-    @apply opt:style:m3:(right-[20px]);
+/* 动态滚动条是纵向的，圆点在轨道末端也就是下边缘：同样内缩
+ * 轨道半高 - 圆点半径，桌面 6 - 2 = 4px、移动端 8 - 2 = 6px。 */
+.protyle-scroll__bar .b3-slider ~ .theme-slider-track--inactive {
+  background-position: center bottom calc(var(--slider-track-h, 16px) / 2 - 2px);
+}
 
-    /* 上下跳转按钮按 M3 button XS：32 容器、18 图标；与滚动条留 12px（top/bottom 让出 32 + 12）。 */
+/* 动态滚动条的按钮：两端只差容器尺寸和图标尺寸，几何全在这里，
+ * 各自的档位在下面单独覆盖。 */
+@mixin scroll-button($size, $icon) {
+  /* 尺寸必须写进 @apply：UnoCSS 会丢弃同规则里 @apply 之后的裸声明。 */
+  @apply opt:style:m3:(static inset-auto h-[#{$size}] w-[#{$size}] shrink-0 flex items-center justify-center rounded-full bg-transparent p-[0px] text-on-surface-variant);
+
+  svg {
+    @apply opt:style:m3:(h-[#{$icon}] w-[#{$icon}]);
+  }
+
+  &:hover {
+    @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+  }
+
+  &:focus-visible {
+    @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
+  }
+
+  &:active {
+    @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
+  }
+}
+
+/* 动态滚动条：和移动端同一套纵向几何，不再靠 rotate(90deg) 把横向 range 转竖。
+ * 宿主把整列写成 absolute + 各子项 calc 定位；这里退回 flex 列，位置和间距
+ * 都由布局给出，不用再为每个子项算偏移。 */
+@media (hover: hover) and (pointer: fine) {
+  .protyle-scroll {
+    /* 高度撑满宿主给的那条竖直带（top:30px / bottom:9px），
+     * 内容在带内垂直居中，等价于原来各子项的 50% 定位。 */
+    @apply opt:style:m3:(
+      right-[20px] flex flex-col items-center justify-center gap-[12px]
+    );
+
+    /* 上下跳转按钮按 M3 button XS：32 容器、18 图标。 */
     &__up,
     &__down {
-      @apply opt:style:m3:(flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px] right-auto left-[calc(50%-16px)]);
-
-      svg {
-        @apply opt:style:m3:(h-[18px] w-[18px]);
-      }
-
-      &:hover {
-        @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
-      }
-
-      &:focus-visible {
-        @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
-      }
-
-      &:active {
-        @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
-      }
+      @include scroll-button(32px, 18px);
     }
 
-    &__up {
-      @apply top-[calc(50%-var(--b3-dynamicscroll-width)/2-44px)];
-    }
-
-    &__down {
-      @apply bottom-[calc(50%-var(--b3-dynamicscroll-width)/2-44px)];
-    }
-
-    /* 上一屏/下一屏按钮与跳转按钮同档：32 容器、18 图标；位置和 8px 间距保持思源原生。 */
+    /* 上一屏/下一屏按钮与跳转按钮同档。位置保持宿主原样（挂在滚动条左侧
+     * 外面），这里只管尺寸和交互态。 */
     &__page .block__icon {
-      @apply opt:style:m3:(box-border flex h-[32px] w-[32px] items-center justify-center rounded-full bg-transparent p-[0px]);
-
-      svg {
-        @apply opt:style:m3:(h-[18px] w-[18px]);
-      }
+      @include scroll-button(32px, 18px);
 
       /* ripple 存在时让位，避免 8% + 8% 叠成两层。 */
       &:hover:not(.theme-ripple-host) {
         @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
       }
-
-      &:focus-visible {
-        @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
-      }
-
-      &:active {
-        @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
-      }
     }
 
-    /* 思源按 16px 高的滚动条把 top 写成 50% - 8px；32px 几何要重新垂直居中。 */
+    /* 纵向 range：布局盒就是视觉尺寸，不用再覆盖宿主的 rotate 和 calc 偏移。
+     * 长度取宿主原本的 --b3-dynamicscroll-width（200px），也就是旋转前那条
+     * 横向 range 的长度，视觉长度不变。 */
     &__bar {
-      @apply top-[calc(50%-16px)] right-[calc(8px-var(--b3-dynamicscroll-width)/2)];
+      @apply opt:style:m3:(static inset-auto h-[var(--b3-dynamicscroll-width)] w-[44px] [transform:none]);
 
       .b3-slider {
-        @apply w-[var(--b3-dynamicscroll-width)];
-        @include theme-slider(32px, 12px, 4px, 32px, 4px);
+        @apply w-[44px] [writing-mode:vertical-lr];
+        @include theme-slider(var(--b3-dynamicscroll-width), 12px, 4px, 32px, 4px, 'secondary-container', true);
       }
     }
   }
 }
 
-/* 移动端动态滚动条：上下按钮 + 滚动条收进一块竖向浮动工具栏。
- * 几何全部取自 M3 VerticalFloatingToolbar（FloatingToolbarTokens）：
- * 宽 VerticalContainerWidth=64dp、外边距 VerticalContainerExternalSpace=24dp、
- * 内边距 ContainerLeadingSpace=ContainerTrailingSpace=8dp、
- * 子项间距 ContainerBetweenSpace=4dp、形状 CornerFull。
- * 没有阴影：composable 默认走 ContainerExpandedElevation/CollapsedElevation，
- * 两者都是 ElevationTokens.Level0（FloatingToolbarTokens.ContainerElevation
- * 的 Level3 并没有被 FloatingToolbarDefaults 使用）。
- * 高度 = 8 + 40 + 4 + 168 + 4 + 40 + 8 = 272px。 */
+/* 移动端动态滚动条：上下按钮 + 滚动条收进一块竖向胶囊。
+ * 几何按 legado-with-MD3 的 BrightnessBar（ReadBookMenuBarBottom.kt:377）：
+ * width 64dp、padding(vertical = 12dp, horizontal = 4dp)、
+ * verticalArrangement = spacedBy(10dp)、滑块 height 168dp、形状 CornerFull。
+ * 没有阴影：M3 FloatingToolbarDefaults 的 expanded/collapsed elevation 都是
+ * ElevationTokens.Level0。
+ * 高度 = 12 + 40 + 10 + 168 + 10 + 40 + 12 = 292px。
+ * 翻页按钮不进胶囊，排在胶囊下方的留白里：整组 292 + 8 + 72 = 372，
+ * 所以胶囊顶部取 50% - 186px，让「胶囊 + 按钮」一起垂直居中。 */
 :is(body.body--android, body.body--ios, body.body--harmony) .protyle-scroll {
-  /* 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
+  /* 容器只负责把三个子项竖排：间距由 gap 给，高度由内容撑开（不写死）。
+   * 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
   @apply opt:style:m3:(
-    box-border right-[24px] top-[calc(50%-136px)] bottom-auto h-[272px] w-[64px] gap-[4px] rounded-full
-    bg-surface-container-high p-[8px]
+    box-border absolute right-[24px] top-[calc(50%-186px)] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[10px] rounded-full
+    bg-surface-container-high px-[4px] py-[12px]
     [transition:transform_200ms_cubic-bezier(0.2,0,0,1),opacity_200ms_cubic-bezier(0.2,0,0,1)]
   );
 
   @at-root {
-    /* 用思源自己的 mobile-chrome--hidden（底部工具栏同一个状态类），不需要插件。
+    /* 收起状态跟思源移动端的 mobile-chrome--hidden 走：它由 mobile/main.js 在
+     * topbarVisible 变化时切换，和底部工具栏是同一档状态类，不需要插件。
      * :not(:has(.theme-slider--dragging)) 让拖动期间不隐藏——触屏拖动时 :active
-     * 不可靠，必须靠插件挂的类名。 */
-    body.body--toolbar-hide .protyle-scroll:not(:has(.theme-slider--dragging)),
-    body.mobile-chrome--hidden .protyle-scroll:not(:has(.theme-slider--dragging)) {
+     * 不可靠，必须靠插件挂的类名。
+     * @at-root 会脱离外层的 body--* 前缀，这里必须自己带上：脱离后的规则是全局的，
+     * 会命中桌面端任何带同名状态类的 body。 */
+    :is(body.body--android, body.body--ios, body.body--harmony).mobile-chrome--hidden
+      .protyle-scroll:not(:has(.theme-slider--dragging)) {
       /* 直接写 transform：UnoCSS 的 translate-x 会展开成依赖 --un-translate-*
        * 的复合 transform，变量没定义时整条失效。 */
       @apply opt:style:m3:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
     }
   }
 
-  /* 按钮在 64px 内容区里居中：64 - 8*2 = 48px 可用，40px 按钮居中需偏 4px。
-   * 用 left-1/2 + 自身一半的写法，改容器宽度也不用重算。 */
+  /* IconButtonTokens：容器 40dp、图标 24dp。宿主原本给的是
+   * color: var(--b3-border-color)（边框色当图标色，太淡），几何 mixin 里
+   * 按 StandardToolbarTokens.IconColor = OnSurfaceVariant 覆盖了。 */
   &__up,
   &__down {
-    @apply opt:style:m3:(absolute flex h-[40px] w-[40px] items-center justify-center rounded-full bg-transparent p-[0px] right-auto left-[calc(50%-20px)]);
+    @include scroll-button(40px, 24px);
+  }
 
-    svg {
-      @apply opt:style:m3:(h-[24px] w-[24px]);
+  /* 宿主自带的翻页按钮（editor.pageScrollButtons）不塞进胶囊，
+   * 排在胶囊正下方的留白里。宿主原样式是 left:-8px + translateX(-100%)
+   * 挂在滚动条左侧外面，这里三样都要覆盖，否则会继续往左偏一整列。
+   * left/right 拉满胶囊宽度，靠 items-center 居中，不写死偏移。 */
+  &__page {
+    /* top 用 100% + 8px 而不是写死像素：胶囊高度改了这个值不用跟着改。 */
+    @apply opt:style:m3:(absolute left-[0px] right-[0px] top-[calc(100%+8px)] bottom-auto flex flex-col items-center gap-[8px] [transform:none]);
+
+    /* 尺寸对齐桌面端同一档（32 容器 / 18 图标）。宿主原生是 28×28，
+     * 摆在胶囊下方会显得比胶囊里的 40px 按钮小一圈。 */
+    .block__icon {
+      @include scroll-button(32px, 18px);
     }
-
-    &:active {
-      @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
-    }
   }
 
-  &__up {
-    @apply top-[8px];
-  }
-
-  &__down {
-    @apply bottom-[8px];
-  }
-
-  /* bar 自带 rotate(90deg) 且绕自身中心旋转：局部宽→视觉高、局部高→视觉宽，
-   * 所以局部写 168×44，旋转后才得到视觉 44×168。
-   * 尺寸必须和滑块一致——插件按「滑块与父级等高」算轨道位置；
-   * 滑块也要保持正常流内布局，插件用 offsetTop/offsetLeft 算几何，
-   * 加 absolute + translate 会让这些值不再是布局坐标。
-   * top/left 让局部中心落在胶囊内容盒中心 (32, 136)。 */
+  /* bar 不再旋转：改用原生纵向 range（writing-mode），布局盒就是视觉尺寸
+   * 44×168，和上下按钮一起在 flex 流里，间距由 gap 给、高度由内容撑开。
+   * 必须覆盖宿主的 rotate(90deg) 与 right/top 的 calc 定位，否则会转回去。 */
   &__bar {
-    top: 114px;
-    left: -52px;
-
-    width: 168px;
-    height: 44px;
+    @apply opt:style:m3:(static inset-auto h-[168px] w-[44px] [transform:none]);
 
     .b3-slider {
-      @apply w-[168px];
+      /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。
+       * 传 168 作为输入长度：纵向 range 靠它撑出沿轴长度。
+       * $vertical 让原生 thumb 和圆角切到上下方向。 */
+      @include theme-slider(168px, 16px, 4px, 44px, 6px, 'secondary-container', true);
 
-      /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。 */
-      @include theme-slider(44px, 16px, 4px, 44px, 6px);
+      /* 纵向 range：writing-mode 决定轴向。不用 direction:rtl——它会把
+       * clientWidth/clientHeight 和 offsetLeft/offsetTop 的语义一起翻转，
+       * 思源按 clientY 映射、插件按 offsetTop 定位都会跟着错。 */
+      @apply w-[44px] [writing-mode:vertical-lr];
     }
   }
 }

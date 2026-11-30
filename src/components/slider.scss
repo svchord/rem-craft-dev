@@ -209,8 +209,12 @@
     @apply opt:style:m3:(h-[#{$icon}] w-[#{$icon}]);
   }
 
-  &:hover {
-    @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+  /* hover 只在真正有指针悬停的设备上生效：触屏 tap 会留下 sticky hover
+   * （:hover 一直为 true 直到点别处），按钮会卡在 8% 状态层上不还原。 */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+    }
   }
 
   &:focus-visible {
@@ -222,32 +226,55 @@
   }
 }
 
+/* 桌面端两个胶囊：按钮 32，滑块布局盒 44（要容纳 32 粗的手柄），
+ * 所以胶囊内宽取 44、左右各留 4，总宽 52——比移动端的 64 窄一档。
+ * 居中方式和移动端一致：按主胶囊自身高度 translate 一半，再补半个尾巴。 */
+$dsk-btn: 32px;
+$dsk-gap: 8px; // 主胶囊内各项间距
+$dsk-pad-y: 8px; // 主胶囊上下内边距
+$dsk-page-gap: 8px; // 两个胶囊之间
+$dsk-tail: $dsk-page-gap + $dsk-pad-y * 2 + $dsk-btn * 2;
+$dsk-lift: math.div($dsk-tail, 2);
+
 /* 动态滚动条：和移动端同一套纵向几何，不再靠 rotate(90deg) 把横向 range 转竖。
  * 宿主把整列写成 absolute + 各子项 calc 定位；这里退回 flex 列，位置和间距
  * 都由布局给出，不用再为每个子项算偏移。 */
 @media (hover: hover) and (pointer: fine) {
   .protyle-scroll {
-    /* 高度撑满宿主给的那条竖直带（top:30px / bottom:9px），
-     * 内容在带内垂直居中，等价于原来各子项的 50% 定位。 */
     @apply opt:style:m3:(
-      right-[20px] flex flex-col items-center justify-center gap-[12px]
+      box-border right-[20px] top-[50%] bottom-auto w-[52px] flex flex-col items-center gap-[#{$dsk-gap}]
+      rounded-full bg-surface-container-high px-[4px] py-[#{$dsk-pad-y}]
+      [translate:0_calc(-50%-#{$dsk-lift})]
     );
 
-    /* 上下跳转按钮按 M3 button XS：32 容器、18 图标。 */
+    /* IconButtonXSmallTokens：32 容器、20 图标。图标画小了描边也会同比变细
+     *（宿主 sprite 是 stroke-width:1.7 / viewBox 24），视觉上会显得发淡。 */
     &__up,
     &__down {
-      @include scroll-button(32px, 18px);
+      @include scroll-button(32px, 20px);
     }
 
-    /* 上一屏/下一屏按钮与跳转按钮同档。位置保持宿主原样（挂在滚动条左侧
-     * 外面），这里只管尺寸和交互态。 */
-    &__page .block__icon {
-      @include scroll-button(32px, 18px);
+    /* 翻页按钮单独一个胶囊，挂在主胶囊下方——和移动端同一套排法。 */
+    &__page {
+      @apply opt:style:m3:(
+        absolute left-[0px] right-[0px] top-[calc(100%+#{$dsk-page-gap})] bottom-auto
+        flex flex-col items-center gap-[0px] rounded-full
+        bg-surface-container-high px-[4px] py-[#{$dsk-pad-y}] [transform:none]
+      );
 
-      /* ripple 存在时让位，避免 8% + 8% 叠成两层。 */
-      &:hover:not(.theme-ripple-host) {
-        @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+      .block__icon {
+        @include scroll-button(32px, 20px);
+
+        /* ripple 存在时让位，避免 8% + 8% 叠成两层。 */
+        &:hover:not(.theme-ripple-host) {
+          @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
+        }
       }
+    }
+
+    /* 滚动条被宿主隐藏时，两个跳转按钮之间只剩 gap，会空出一大块。 */
+    &:has(> .protyle-scroll__bar.fn__none) {
+      @apply opt:style:m3:(gap-[0px]);
     }
 
     /* 纵向 range：布局盒就是视觉尺寸，不用再覆盖宿主的 rotate 和 calc 偏移。
@@ -270,15 +297,25 @@
  * verticalArrangement = spacedBy(10dp)、滑块 height 168dp、形状 CornerFull。
  * 没有阴影：M3 FloatingToolbarDefaults 的 expanded/collapsed elevation 都是
  * ElevationTokens.Level0。
- * 高度 = 12 + 40 + 10 + 168 + 10 + 40 + 12 = 292px。
- * 翻页按钮不进胶囊，排在胶囊下方的留白里：整组 292 + 8 + 72 = 372，
- * 所以胶囊顶部取 50% - 186px，让「胶囊 + 按钮」一起垂直居中。 */
+ * 翻页按钮单独一个小胶囊，内边距与主胶囊一致，挂在主胶囊下方。 */
+
+/* 两个胶囊的尺寸集中在这里。容器只有主胶囊那么大，翻页胶囊绝对定位挂在
+ * 下方、不撑高容器；整组居中靠「自身居中 + 上移半个尾巴」实现。 */
+$scroll-btn: 40px; // IconButton Small 档热区
+$scroll-bar: 168px; // 滑块长度
+$scroll-gap: 10px; // 主胶囊内各项间距
+$scroll-pad-y: 12px; // 主胶囊上下内边距
+$scroll-page-gap: 8px; // 两个胶囊之间
+$scroll-tail: $scroll-page-gap + $scroll-pad-y * 2 + $scroll-btn * 2; // 主胶囊下方溢出的部分
+$scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶囊居中
 :is(body.body--android, body.body--ios, body.body--harmony) .protyle-scroll {
-  /* 容器只负责把三个子项竖排：间距由 gap 给，高度由内容撑开（不写死）。
+  /* translate 的 -50% 按容器自身高度算，所以主胶囊本身是居中的；翻页胶囊
+   * 挂在下方会让整组偏下半个尾巴，再补一个 -$scroll-lift 就回到整组居中。
    * 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
   @apply opt:style:m3:(
-    box-border absolute right-[24px] top-[calc(50%-186px)] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[10px] rounded-full
-    bg-surface-container-high px-[4px] py-[12px]
+    box-border absolute right-[24px] top-[50%] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[#{$scroll-gap}]
+    rounded-full bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}]
+    [translate:0_calc(-50%-#{$scroll-lift})]
     [transition:transform_200ms_cubic-bezier(0.2,0,0,1),opacity_200ms_cubic-bezier(0.2,0,0,1)]
   );
 
@@ -294,6 +331,13 @@
       /* 直接写 transform：UnoCSS 的 translate-x 会展开成依赖 --un-translate-*
        * 的复合 transform，变量没定义时整条失效。 */
       @apply opt:style:m3:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
+
+      /* opacity 会连带整棵子树，翻页胶囊自己不用再写；但 pointer-events
+       * 不是继承属性——容器 none 只挡住容器自己的盒子，__page 是绝对定位
+       * 挂在容器盒子之外的，不显式关掉它照样能点。 */
+      .protyle-scroll__page {
+        @apply opt:style:m3:(pointer-events-none);
+      }
     }
   }
 
@@ -302,29 +346,40 @@
    * 按 StandardToolbarTokens.IconColor = OnSurfaceVariant 覆盖了。 */
   &__up,
   &__down {
-    @include scroll-button(40px, 24px);
+    @include scroll-button($scroll-btn, 24px);
   }
 
-  /* 宿主自带的翻页按钮（editor.pageScrollButtons）不塞进胶囊，
-   * 排在胶囊正下方的留白里。宿主原样式是 left:-8px + translateX(-100%)
-   * 挂在滚动条左侧外面，这里三样都要覆盖，否则会继续往左偏一整列。
-   * left/right 拉满胶囊宽度，靠 items-center 居中，不写死偏移。 */
+  /* 翻页按钮单独一个胶囊，挂在主胶囊正下方。塞进主胶囊会把它夹在四个按钮
+   * 中间，滚动条和按钮主次不分；拆开后主胶囊仍是「上下跳转 + 滚动条」那套。
+   * 宿主原样式是 left:-8px + translateX(-100%) 挂在滚动条左侧外面，
+   * 这三样都要覆盖，否则会继续往左偏一整列。 */
   &__page {
-    /* top 用 100% + 8px 而不是写死像素：胶囊高度改了这个值不用跟着改。 */
-    @apply opt:style:m3:(absolute left-[0px] right-[0px] top-[calc(100%+8px)] bottom-auto flex flex-col items-center gap-[8px] [transform:none]);
+    /* 挂在主胶囊下方 $scroll-page-gap 处：top 用 100% 而不是写死像素，
+     * 主胶囊高度改了这个值不用跟着改。容器不因它增高（绝对定位）。
+     * 内边距跟主胶囊一致，否则两个胶囊的边缘留白对不上。
+     * 按钮之间不留间距——两个热区自带留白，和主胶囊里按钮的排法一致。 */
+    @apply opt:style:m3:(
+      absolute left-[0px] right-[0px] top-[calc(100%+#{$scroll-page-gap})] bottom-auto
+      flex flex-col items-center gap-[0px] rounded-full
+      bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}] [transform:none]
+    );
 
-    /* 尺寸对齐桌面端同一档（32 容器 / 18 图标）。宿主原生是 28×28，
-     * 摆在胶囊下方会显得比胶囊里的 40px 按钮小一圈。 */
     .block__icon {
-      @include scroll-button(32px, 18px);
+      @include scroll-button($scroll-btn, 24px);
     }
+  }
+
+  /* 滚动条被宿主隐藏时（fn__none：文档太短或 block.scroll 为 false），
+   * 两个跳转按钮之间只剩 gap，会空出一大块。这里把间距收掉，让它们贴合。 */
+  &:has(> .protyle-scroll__bar.fn__none) {
+    @apply opt:style:m3:(gap-[0px]);
   }
 
   /* bar 不再旋转：改用原生纵向 range（writing-mode），布局盒就是视觉尺寸
    * 44×168，和上下按钮一起在 flex 流里，间距由 gap 给、高度由内容撑开。
    * 必须覆盖宿主的 rotate(90deg) 与 right/top 的 calc 定位，否则会转回去。 */
   &__bar {
-    @apply opt:style:m3:(static inset-auto h-[168px] w-[44px] [transform:none]);
+    @apply opt:style:m3:(static inset-auto h-[#{$scroll-bar}] w-[44px] [transform:none]);
 
     .b3-slider {
       /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。

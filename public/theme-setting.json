@@ -7,9 +7,9 @@
       "showWhen": {
         "style": "m3"
       },
-      "selector": ".b3-menu__item:not(.b3-menu__item--readonly):not(.b3-menu__item--disabled):not([disabled]), .config__side .b3-list-item, .b3-button:not(:disabled), .block__icon:not(.fn__none), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly), .b3-chip:not(.b3-chip--list):not(.b3-chip--dragclone):not(.b3-chip--dragging)",
+      "selector": ".b3-menu__item:not(.b3-menu__item--readonly):not(.b3-menu__item--disabled):not([disabled]), .config__side .b3-list-item, .b3-button:not(:disabled), .block__icon:not(.fn__none), #toolbar .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close), .layout-tab-bar:not(#layouts .layout-tab-bar) .item:not(.item--readonly), .b3-chip:not(.b3-chip--list):not(.b3-chip--dragclone):not(.b3-chip--dragging), .protyle-scroll__up:not(.fn__none), .protyle-scroll__down:not(.fn__none)",
       "className": "theme-ripple",
-      "duration": 450
+      "duration": 225
     },
     "slider": {
       "tab": "general",

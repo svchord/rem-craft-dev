@@ -19,6 +19,11 @@
         "style": "m3"
       }
     },
+    "scroll-capsule": {
+      "showWhen": {
+        "style": "m3"
+      }
+    },
     "dialog-id": {
       "showWhen": {
         "style": "m3"

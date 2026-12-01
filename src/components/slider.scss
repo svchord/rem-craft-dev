@@ -8,79 +8,89 @@
  * 背景图只能画直角矩形，做不出 M3 的非对称圆角（外端 full、贴缝端 4dp）。
  * 主题只给几何变量和样式，插件按 --slider-ratio 计算位置。
  */
-@mixin theme-slider(
-  $input-height,
-  $track-height,
-  $thumb-length,
-  $thumb-thickness,
-  $gap,
-  $track-color: 'secondary-container',
-  $vertical: false
-) {
-  $thumb-offset: math.div($thumb-thickness - $track-height, 2);
-
-  @apply opt:style:m3:(
-    box-border h-[#{$input-height}] rounded-none bg-transparent p-[0px] text-primary
-  );
-
-  /* 几何参数写在 input 上：插件会把这些值镜像到父级，两段轨道和视觉 thumb
-   * 是 input 的兄弟元素，从父级继承。主题想改就覆盖这几个变量，不用碰插件。
-   * 0 是合法值（不要手柄留白），不要用 || 兜底。 */
-  --slider-thumb-length: #{$thumb-length};
-  --slider-thumb-thickness: #{$thumb-thickness};
-  --slider-track-height: #{$track-height};
-  --slider-gap: #{$gap};
-
-  /* 轨道整体让位：两段真实元素负责视觉。背景图是直角矩形，会垫在元素
-   * 下面把贴缝端的圆角填平。 */
-  &::-webkit-slider-runnable-track {
-    @apply bg-transparent;
-
-    background: none;
+/* 滑块样式全部走 opt:style:m3: 变体：切到别的风格时整段失效，
+ * 原生滑块自然回到宿主样式。不要在这里写裸声明或自定义属性——
+ * UnoCSS 变体只改写紧跟的那一个 @apply，漏出去的声明在切换风格后仍会生效。
+ *
+ * 唯一例外是 --slider-* 几何变量：UnoCSS 会丢弃 [--x:y] 形式的 arbitrary
+ * property，只能手写条件。它们只被插件注入的轨道元素消费，而插件在别的
+ * 风格下会移除那些元素，所以残留不影响原生滑块。 */
+@mixin theme-slider-vars($thumb-length, $thumb-thickness, $track-height, $gap) {
+  @at-root :root:not([data-rc-style]) & {
+    --slider-thumb-length: #{$thumb-length};
+    --slider-thumb-thickness: #{$thumb-thickness};
+    --slider-track-height: #{$track-height};
+    --slider-gap: #{$gap};
   }
 
-  /* 原生 thumb 只保留拖动命中区，视觉交给插件的 .theme-slider-thumb-visual。
-   * 不隐藏会与 span 叠成两个胶囊。 */
+  @at-root :root[data-rc-style='m3'] & {
+    --slider-thumb-length: #{$thumb-length};
+    --slider-thumb-thickness: #{$thumb-thickness};
+    --slider-track-height: #{$track-height};
+    --slider-gap: #{$gap};
+  }
+}
+
+/* 原生轨道让位、原生 thumb 隐藏：视觉全部由插件注入的两段元素承担。
+ * 全部走 opt:style:m3:，切到别的风格后原生滑块自然恢复。
+ * 横向和纵向只差 thumb 的宽高，用 @mixin 的参数区分。 */
+@mixin theme-slider-native($thumb-length, $thumb-thickness, $track-height, $vertical: false) {
+  $thumb-offset: math.div($thumb-thickness - $track-height, 2);
+
+  &::-webkit-slider-runnable-track {
+    @apply opt:style:m3:(bg-transparent [background:none]);
+  }
+
   &::-webkit-slider-thumb {
     @if $vertical {
-      @apply opt:style:m3:(h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}]);
+      @apply opt:style:m3:(
+        h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none
+        transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}]
+      );
     } @else {
-      @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]);
+      @apply opt:style:m3:(
+        h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none
+        transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]
+      );
     }
-    /* 只写 -webkit- 前缀：appearance-none 会同时输出标准属性，多出一条宿主没有的声明。 */
   }
 
   &::-moz-range-track {
-    @apply bg-transparent;
+    @apply opt:style:m3:(bg-transparent);
   }
 
   &::-moz-range-progress {
-    @apply [background:transparent];
+    @apply opt:style:m3:([background:transparent]);
   }
 
   &::-moz-range-thumb {
     @if $vertical {
-      @apply opt:style:m3:(h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0);
+      @apply opt:style:m3:(
+        h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none
+        transform-none opacity-0
+      );
     } @else {
-      @apply opt:style:m3:(h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0);
+      @apply opt:style:m3:(
+        h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none
+        transform-none opacity-0
+      );
     }
   }
 
-  /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。
-   * 原生 thumb 已隐藏，缩放落在视觉 span 上（见下方 ~ .theme-slider-thumb-visual）。 */
+  /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。 */
   &:hover,
   &:focus {
     &::-webkit-slider-thumb {
-      @apply transform-none;
+      @apply opt:style:m3:(transform-none);
     }
 
     &::-moz-range-thumb {
-      @apply transform-none;
+      @apply opt:style:m3:(transform-none);
     }
   }
 
   &:disabled {
-    @apply opacity-[0.38];
+    @apply opt:style:m3:(opacity-[0.38]);
   }
 }
 
@@ -233,12 +243,24 @@
   @apply [transform:scaleY(0.5)];
 }
 
+/* 守卫只在调用点写一次，一次包住 mixin 的全部声明和嵌套块。
+ * 不要在 mixin 内部再写 opt:style:m3:，否则叠成 html html，规则永不命中。 */
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include theme-slider(32px, 12px, 4px, 32px, 4px);
+  @include theme-slider-vars(4px, 32px, 12px, 4px);
+  @include theme-slider-native(4px, 32px, 12px);
+  @apply opt:style:m3:(
+    box-border h-[32px] rounded-none bg-transparent p-[0px] text-primary
+    [-webkit-appearance:none]
+  );
 }
 
 :is(body.body--android, body.body--ios, body.body--harmony) .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include theme-slider(44px, 16px, 4px, 44px, 6px);
+  @include theme-slider-vars(4px, 44px, 16px, 6px);
+  @include theme-slider-native(4px, 44px, 16px);
+  @apply opt:style:m3:(
+    box-border h-[44px] rounded-none bg-transparent p-[0px] text-primary
+    [-webkit-appearance:none]
+  );
 }
 
 /* 移动端是 M3 原始尺寸，停止点按 Slider.kt drawTrack 的公式定位：
@@ -340,9 +362,15 @@ $dsk-lift: math.div($dsk-tail, 2);
     &__bar {
       @apply opt:style:m3:(static inset-auto my-[#{$dsk-gap}] h-[var(--b3-dynamicscroll-width)] w-[44px] [transform:none]);
 
+      /* 纵向 range：布局盒就是视觉尺寸，不用再覆盖宿主的 rotate 和 calc 偏移。
+       * 长度取宿主原本的 --b3-dynamicscroll-width（200px）。 */
       .b3-slider {
-        @apply w-[44px] [writing-mode:vertical-lr];
-        @include theme-slider(var(--b3-dynamicscroll-width), 12px, 4px, 32px, 4px, 'secondary-container', true);
+        @include theme-slider-vars(4px, 32px, 12px, 4px);
+        @include theme-slider-native(4px, 32px, 12px, true);
+        @apply opt:style:m3:(
+          box-border h-[var(--b3-dynamicscroll-width)] w-[44px] rounded-none bg-transparent p-[0px]
+          text-primary [writing-mode:vertical-lr] [-webkit-appearance:none]
+        );
       }
     }
   }
@@ -438,16 +466,18 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
   &__bar {
     @apply opt:style:m3:(static inset-auto my-[#{$scroll-gap}] h-[#{$scroll-bar}] w-[44px] [transform:none]);
 
+    /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。
+     * 168 是纵向 range 的沿轴长度。
+     * 纵向 range：writing-mode 决定轴向。不用 direction:rtl——它会把
+     * clientWidth/clientHeight 和 offsetLeft/offsetTop 的语义一起翻转，
+     * 思源按 clientY 映射、插件按 offsetTop 定位都会跟着错。 */
     .b3-slider {
-      /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。
-       * 传 168 作为输入长度：纵向 range 靠它撑出沿轴长度。
-       * $vertical 让原生 thumb 和圆角切到上下方向。 */
-      @include theme-slider(168px, 16px, 4px, 44px, 6px, 'secondary-container', true);
-
-      /* 纵向 range：writing-mode 决定轴向。不用 direction:rtl——它会把
-       * clientWidth/clientHeight 和 offsetLeft/offsetTop 的语义一起翻转，
-       * 思源按 clientY 映射、插件按 offsetTop 定位都会跟着错。 */
-      @apply w-[44px] [writing-mode:vertical-lr];
+      @include theme-slider-vars(4px, 44px, 16px, 6px);
+      @include theme-slider-native(4px, 44px, 16px, true);
+      @apply opt:style:m3:(
+        box-border h-[168px] w-[44px] rounded-none bg-transparent p-[0px]
+        text-primary [writing-mode:vertical-lr] [-webkit-appearance:none]
+      );
     }
   }
 }

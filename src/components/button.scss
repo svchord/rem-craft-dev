@@ -1,15 +1,16 @@
 @mixin m3-button-state($role) {
-  /* ripple 存在时状态层由它的 ::before/::after 负责，CSS 底色必须让位，否则叠成两层。 */
+  /* ripple 存在时状态层由它的 ::before/::after 负责，CSS 底色必须让位，否则叠成两层。
+   * 状态层是 M3 语义，必须带守卫：否则切到 fluent 后按钮悬停仍叠 M3 状态层。 */
   &:hover:not(:disabled):not(.theme-ripple-host) {
-    @apply bg-state-hover-#{$role};
+    @apply opt:style:m3:(bg-state-hover-#{$role});
   }
 
   &:focus-visible:not(:disabled) {
-    @apply bg-state-focus-#{$role};
+    @apply opt:style:m3:(bg-state-focus-#{$role});
   }
 
   &:active:not(:disabled):not(.theme-ripple-host) {
-    @apply bg-state-pressed-#{$role};
+    @apply opt:style:m3:(bg-state-pressed-#{$role});
   }
 }
 

@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../mixins/platform' as platform;
 
 /*
  * 滑块：M3 slider 的桌面紧凑档。M3 的 44dp 触控高度按 32px 收（0.73），
@@ -8,47 +9,57 @@
  * 背景图只能画直角矩形，做不出 M3 的非对称圆角（外端 full、贴缝端 4dp）。
  * 主题只给几何变量和样式，插件按 --slider-ratio 计算位置。
  */
-/* 滑块样式全部走 opt:style:m3: 变体：切到别的风格时整段失效，
- * 原生滑块自然回到宿主样式。不要在这里写裸声明或自定义属性——
- * UnoCSS 变体只改写紧跟的那一个 @apply，漏出去的声明在切换风格后仍会生效。
+/* 滑块的 M3 样式：几何变量、原生控件隐藏、布局盒。
  *
- * 唯一例外是 --slider-* 几何变量：UnoCSS 会丢弃 [--x:y] 形式的 arbitrary
- * property，只能手写条件。它们只被插件注入的轨道元素消费，而插件在别的
- * 风格下会移除那些元素，所以残留不影响原生滑块。 */
-@mixin theme-slider-vars($thumb-length, $thumb-thickness, $track-height, $gap) {
-  @at-root :root:not([data-rc-style]) & {
-    --slider-thumb-length: #{$thumb-length};
-    --slider-thumb-thickness: #{$thumb-thickness};
-    --slider-track-height: #{$track-height};
-    --slider-gap: #{$gap};
-  }
-
-  @at-root :root[data-rc-style='m3'] & {
-    --slider-thumb-length: #{$thumb-length};
-    --slider-thumb-thickness: #{$thumb-thickness};
-    --slider-track-height: #{$track-height};
-    --slider-gap: #{$gap};
-  }
-}
-
-/* 原生轨道让位、原生 thumb 隐藏：视觉全部由插件注入的两段元素承担。
- * 全部走 opt:style:m3:，切到别的风格后原生滑块自然恢复。
- * 横向和纵向只差 thumb 的宽高，用 @mixin 的参数区分。 */
-@mixin theme-slider-native($thumb-length, $thumb-thickness, $track-height, $vertical: false) {
+ * 除自定义属性外全部走 opt:style:m3: 变体，切到别的风格时整段失效。
+ * 自定义属性是唯一的例外：UnoCSS 会丢弃 [--x:y] 形式的 arbitrary property，
+ * 只能手写条件；它们只被插件注入的轨道元素消费，而插件在别的风格下会移除
+ * 那些元素，所以残留不影响原生滑块。 */
+@mixin theme-slider(
+  $input-height,
+  $track-height,
+  $thumb-length,
+  $thumb-thickness,
+  $gap,
+  $vertical: false,
+  $platform: null
+) {
   $thumb-offset: math.div($thumb-thickness - $track-height, 2);
+  $platform-prefix: if($platform, ':is(body.body--android, body.body--ios, body.body--harmony) ', '');
+  $variant: if($platform, 'opt:style:m3:platform:#{$platform}:', 'opt:style:m3:');
 
+  @at-root :root:not([data-rc-style]) #{$platform-prefix}& {
+    --slider-thumb-length: #{$thumb-length};
+    --slider-thumb-thickness: #{$thumb-thickness};
+    --slider-track-height: #{$track-height};
+    --slider-gap: #{$gap};
+  }
+
+  @at-root :root[data-rc-style='m3'] #{$platform-prefix}& {
+    --slider-thumb-length: #{$thumb-length};
+    --slider-thumb-thickness: #{$thumb-thickness};
+    --slider-track-height: #{$track-height};
+    --slider-gap: #{$gap};
+  }
+
+  @apply #{$variant}(
+    box-border h-[#{$input-height}] rounded-none bg-transparent p-[0px] text-primary
+    [-webkit-appearance:none]
+  );
+
+  /* 原生轨道让位、原生 thumb 隐藏：视觉全部由插件注入的两段元素承担。 */
   &::-webkit-slider-runnable-track {
-    @apply opt:style:m3:(bg-transparent [background:none]);
+    @apply #{$variant}(bg-transparent [background:none]);
   }
 
   &::-webkit-slider-thumb {
     @if $vertical {
-      @apply opt:style:m3:(
+      @apply #{$variant}(
         h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none
         transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}]
       );
     } @else {
-      @apply opt:style:m3:(
+      @apply #{$variant}(
         h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none
         transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]
       );
@@ -56,21 +67,21 @@
   }
 
   &::-moz-range-track {
-    @apply opt:style:m3:(bg-transparent);
+    @apply #{$variant}(bg-transparent);
   }
 
   &::-moz-range-progress {
-    @apply opt:style:m3:([background:transparent]);
+    @apply #{$variant}([background:transparent]);
   }
 
   &::-moz-range-thumb {
     @if $vertical {
-      @apply opt:style:m3:(
+      @apply #{$variant}(
         h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none
         transform-none opacity-0
       );
     } @else {
-      @apply opt:style:m3:(
+      @apply #{$variant}(
         h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none
         transform-none opacity-0
       );
@@ -81,16 +92,16 @@
   &:hover,
   &:focus {
     &::-webkit-slider-thumb {
-      @apply opt:style:m3:(transform-none);
+      @apply #{$variant}(transform-none);
     }
 
     &::-moz-range-thumb {
-      @apply opt:style:m3:(transform-none);
+      @apply #{$variant}(transform-none);
     }
   }
 
   &:disabled {
-    @apply opt:style:m3:(opacity-[0.38]);
+    @apply #{$variant}(opacity-[0.38]);
   }
 }
 
@@ -246,21 +257,12 @@
 /* 守卫只在调用点写一次，一次包住 mixin 的全部声明和嵌套块。
  * 不要在 mixin 内部再写 opt:style:m3:，否则叠成 html html，规则永不命中。 */
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include theme-slider-vars(4px, 32px, 12px, 4px);
-  @include theme-slider-native(4px, 32px, 12px);
-  @apply opt:style:m3:(
-    box-border h-[32px] rounded-none bg-transparent p-[0px] text-primary
-    [-webkit-appearance:none]
-  );
+  @include theme-slider(32px, 12px, 4px, 32px, 4px);
 }
 
-:is(body.body--android, body.body--ios, body.body--harmony) .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include theme-slider-vars(4px, 44px, 16px, 6px);
-  @include theme-slider-native(4px, 44px, 16px);
-  @apply opt:style:m3:(
-    box-border h-[44px] rounded-none bg-transparent p-[0px] text-primary
-    [-webkit-appearance:none]
-  );
+.b3-slider:not(.protyle-scroll__bar .b3-slider) {
+  /* 移动端是 M3 原始触控尺寸。平台和风格条件都交给变体链。 */
+  @include theme-slider(44px, 16px, 4px, 44px, 6px, false, 'mobile');
 }
 
 /* 移动端是 M3 原始尺寸，停止点按 Slider.kt drawTrack 的公式定位：
@@ -269,10 +271,11 @@
  * 所以圆心距末端 = 8px，4px 圆点的右边缘内缩 8 - 2 = 6px。
  * 注意 StopIndicatorTrailingSpace(6dp) 并没有参与 drawTrack 的定位。
  * 桌面紧凑档不套这个公式，保持 4px。 */
-:is(body.body--android, body.body--ios, body.body--harmony)
-  .b3-slider:not(.protyle-scroll__bar .b3-slider)
-  ~ .theme-slider-track--inactive {
-  background-position: right calc(var(--slider-track-height, 16px) / 2 - 2px) center;
+.b3-slider:not(.protyle-scroll__bar .b3-slider) ~ .theme-slider-track--inactive {
+  /* background-position 是裸声明，变体链管不到，只能用平台 mixin 包一层。 */
+  @include platform.mobile-only {
+    background-position: right calc(var(--slider-track-height, 16px) / 2 - 2px) center;
+  }
 }
 
 /* 动态滚动条是纵向的，圆点在轨道末端也就是下边缘：同样内缩
@@ -283,28 +286,22 @@
 
 /* 动态滚动条的按钮：两端只差容器尺寸和图标尺寸，几何全在这里，
  * 各自的档位在下面单独覆盖。 */
-@mixin scroll-button($size, $icon) {
+/* $platform：传 'mobile' 时整段带平台条件。桌面和移动的胶囊尺寸不同，
+ * 但两者选择器结构一样，不带条件时后写的会覆盖先写的。 */
+@mixin scroll-button($size, $icon, $platform: null) {
+  $variant: if($platform, 'opt:style:m3:platform:#{$platform}:', 'opt:style:m3:');
+
   /* 尺寸必须写进 @apply：UnoCSS 会丢弃同规则里 @apply 之后的裸声明。 */
-  @apply opt:style:m3:(static inset-auto h-[#{$size}] w-[#{$size}] shrink-0 flex items-center justify-center rounded-full bg-transparent p-[0px] text-on-surface-variant);
+  @apply #{$variant}(static inset-auto h-[#{$size}] w-[#{$size}] shrink-0 flex items-center justify-center rounded-full bg-transparent p-[0px] text-on-surface-variant);
 
   svg {
-    @apply opt:style:m3:(h-[#{$icon}] w-[#{$icon}]);
+    @apply #{$variant}(h-[#{$icon}] w-[#{$icon}]);
   }
 
-  /* hover 只在真正有指针悬停的设备上生效：触屏 tap 会留下 sticky hover
-   * （:hover 一直为 true 直到点别处），按钮会卡在 8% 状态层上不还原。 */
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
-    }
-  }
-
+  /* hover 和按压态由 ripple 的 ::before / ::after 负责，这里不写，
+   * 否则和它叠成两层。键盘聚焦 ripple 不处理，必须保留。 */
   &:focus-visible {
-    @apply opt:style:m3:(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
-  }
-
-  &:active {
-    @apply opt:style:m3:(bg-on-surface/10 text-on-surface);
+    @apply #{$variant}(bg-on-surface/10 text-on-surface outline outline-[3px] outline-offset-[2px] outline-secondary);
   }
 }
 
@@ -345,12 +342,8 @@ $dsk-lift: math.div($dsk-tail, 2);
       );
 
       .block__icon {
+        /* ripple 让位和 sticky hover 的规避都收在 scroll-button 里。 */
         @include scroll-button(32px, 20px);
-
-        /* ripple 存在时让位，避免 8% + 8% 叠成两层。 */
-        &:hover:not(.theme-ripple-host) {
-          @apply opt:style:m3:(bg-on-surface/8 text-on-surface);
-        }
       }
     }
 
@@ -365,12 +358,8 @@ $dsk-lift: math.div($dsk-tail, 2);
       /* 纵向 range：布局盒就是视觉尺寸，不用再覆盖宿主的 rotate 和 calc 偏移。
        * 长度取宿主原本的 --b3-dynamicscroll-width（200px）。 */
       .b3-slider {
-        @include theme-slider-vars(4px, 32px, 12px, 4px);
-        @include theme-slider-native(4px, 32px, 12px, true);
-        @apply opt:style:m3:(
-          box-border h-[var(--b3-dynamicscroll-width)] w-[44px] rounded-none bg-transparent p-[0px]
-          text-primary [writing-mode:vertical-lr] [-webkit-appearance:none]
-        );
+        @include theme-slider(var(--b3-dynamicscroll-width), 12px, 4px, 32px, 4px, true);
+        @apply opt:style:m3:(w-[44px] [writing-mode:vertical-lr]);
       }
     }
   }
@@ -401,11 +390,11 @@ $scroll-pad-y: 12px; // 主胶囊上下内边距
 $scroll-page-gap: 8px; // 两个胶囊之间
 $scroll-tail: $scroll-page-gap + $scroll-pad-y * 2 + $scroll-btn * 2; // 主胶囊下方溢出的部分
 $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶囊居中
-:is(body.body--android, body.body--ios, body.body--harmony) .protyle-scroll {
+.protyle-scroll {
   /* translate 的 -50% 按容器自身高度算，所以主胶囊本身是居中的；翻页胶囊
    * 挂在下方会让整组偏下半个尾巴，再补一个 -$scroll-lift 就回到整组居中。
    * 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
-  @apply opt:style:m3:(
+  @apply opt:style:m3:platform:mobile:(
     box-border absolute right-[24px] top-[50%] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[0px]
     rounded-full bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}]
     [translate:0_calc(-50%-#{$scroll-lift})]
@@ -416,16 +405,16 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
    * 宿主分不清「用户滑页面」和「点了翻页/到底」，会误收正在操作的胶囊。
    * 只有移动端有这个收起行为，桌面端不参与。 */
   @at-root {
-    :is(body.body--android, body.body--ios, body.body--harmony) .protyle-scroll.theme-scroll--hidden {
+    .protyle-scroll.theme-scroll--hidden {
       /* 直接写 transform：UnoCSS 的 translate-x 会展开成依赖 --un-translate-*
        * 的复合 transform，变量没定义时整条失效。 */
-      @apply opt:style:m3:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
+      @apply opt:style:m3:platform:mobile:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
 
       /* opacity 会连带整棵子树，翻页胶囊自己不用再写；但 pointer-events
        * 不是继承属性——容器 none 只挡住容器自己的盒子，__page 是绝对定位
        * 挂在容器盒子之外的，不显式关掉它照样能点。 */
       .protyle-scroll__page {
-        @apply opt:style:m3:(pointer-events-none);
+        @apply opt:style:m3:platform:mobile:(pointer-events-none);
       }
     }
   }
@@ -435,7 +424,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
    * 按 StandardToolbarTokens.IconColor = OnSurfaceVariant 覆盖了。 */
   &__up,
   &__down {
-    @include scroll-button($scroll-btn, 24px);
+    @include scroll-button($scroll-btn, 24px, 'mobile');
   }
 
   /* 翻页按钮单独一个胶囊，挂在主胶囊正下方。塞进主胶囊会把它夹在四个按钮
@@ -447,14 +436,14 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
      * 主胶囊高度改了这个值不用跟着改。容器不因它增高（绝对定位）。
      * 内边距跟主胶囊一致，否则两个胶囊的边缘留白对不上。
      * 按钮之间不留间距——两个热区自带留白，和主胶囊里按钮的排法一致。 */
-    @apply opt:style:m3:(
+    @apply opt:style:m3:platform:mobile:(
       absolute left-[0px] right-[0px] top-[calc(100%+#{$scroll-page-gap})] bottom-auto
       flex flex-col items-center gap-[0px] rounded-full
       bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}] [transform:none]
     );
 
     .block__icon {
-      @include scroll-button($scroll-btn, 24px);
+      @include scroll-button($scroll-btn, 24px, 'mobile');
     }
   }
 
@@ -464,7 +453,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
    * 间距挂在 bar 自己的外边距上：bar 被 fn__none 隐藏时外边距一起消失，
    * 上下按钮自然贴合，不用 :has() 判断。 */
   &__bar {
-    @apply opt:style:m3:(static inset-auto my-[#{$scroll-gap}] h-[#{$scroll-bar}] w-[44px] [transform:none]);
+    @apply opt:style:m3:platform:mobile:(static inset-auto my-[#{$scroll-gap}] h-[#{$scroll-bar}] w-[44px] [transform:none]);
 
     /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。
      * 168 是纵向 range 的沿轴长度。
@@ -472,12 +461,8 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
      * clientWidth/clientHeight 和 offsetLeft/offsetTop 的语义一起翻转，
      * 思源按 clientY 映射、插件按 offsetTop 定位都会跟着错。 */
     .b3-slider {
-      @include theme-slider-vars(4px, 44px, 16px, 6px);
-      @include theme-slider-native(4px, 44px, 16px, true);
-      @apply opt:style:m3:(
-        box-border h-[168px] w-[44px] rounded-none bg-transparent p-[0px]
-        text-primary [writing-mode:vertical-lr] [-webkit-appearance:none]
-      );
+      @include theme-slider(168px, 16px, 4px, 44px, 6px, true, 'mobile');
+      @apply opt:style:m3:(w-[44px] [writing-mode:vertical-lr]);
     }
   }
 }

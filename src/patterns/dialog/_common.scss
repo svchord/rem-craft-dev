@@ -6,7 +6,7 @@
  */
 @mixin panel-size {
   @apply opt:style:m3:(important-w-[min(1100px,90vw)] important-h-[min(1000px,85vh)] max-w-[calc(100%_-_48px)] max-h-[calc(100%_-_48px)]);
-  @apply opt:style:m3:p:mobile:(important-w-full important-h-auto);
+  @apply opt:style:m3:platform:mobile:(important-w-full important-h-auto);
 }
 
 /*
@@ -16,7 +16,7 @@
  */
 @mixin form-size {
   @apply opt:style:m3:(important-w-[560px] important-max-w-[80vw] important-max-h-[85vh]);
-  @apply opt:style:m3:p:mobile:(important-w-full important-max-w-full);
+  @apply opt:style:m3:platform:mobile:(important-w-full important-max-w-full);
 }
 
 /* 表单弹窗的滚动骨架：标题/动作行固定，正文独立滚动。 */

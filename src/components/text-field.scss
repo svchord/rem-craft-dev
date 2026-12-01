@@ -6,7 +6,7 @@
   @apply opt:style:m3:(block);
 
   /* 移动端对标 ExpressiveTextFieldSample 的总高：16 + 24 + 16 = 56dp，圆角取 roundedShape（corner-medium）。 */
-  @apply opt:style:m3:p:mobile:(h-[56px] rounded-md px-lg py-[16px] text-body-large);
+  @apply opt:style:m3:platform:mobile:(h-[56px] rounded-md px-lg py-[16px] text-body-large);
 }
 
 /* 颜色取色器由浏览器绘制内部色块，任何内边距都会挤压它，只保留容器几何。 */
@@ -34,5 +34,5 @@ input.b3-text-field[type='color'] {
 /* HTML <textarea> 对应 Compose Material Catalog 的 TextArea 示例（100dp）；桌面取紧凑档 64px。 */
 textarea.b3-text-field:not(.search__input) {
   @include field.field-outlined(64px);
-  @apply opt:style:m3:p:mobile:(h-[100px] rounded-md px-lg py-[16px] text-body-large);
+  @apply opt:style:m3:platform:mobile:(h-[100px] rounded-md px-lg py-[16px] text-body-large);
 }

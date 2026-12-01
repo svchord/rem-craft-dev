@@ -1,3 +1,5 @@
+@use '../mixins/platform' as platform;
+
 @mixin m3-button-state($role) {
   /* ripple 存在时状态层由它的 ::before/::after 负责，CSS 底色必须让位，否则叠成两层。
    * 状态层是 M3 语义，必须带守卫：否则切到 fluent 后按钮悬停仍叠 M3 状态层。 */
@@ -132,7 +134,7 @@
   }
 
   /* 移动端：M3 触控尺寸 40dp，字号不随几何缩放。 */
-  :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) & {
+  @include platform.mobile-only {
     @apply h-[40px] min-h-[40px] gap-sm px-xl py-[8px];
 
     svg {

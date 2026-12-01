@@ -20,8 +20,10 @@ export function createDimensionVariants(optionDefaults: Record<string, string>) 
 
   const dimensions: Dimension[] = [
     {
+      /* 用 platform 全称而不是 p：p: 会和 UnoCSS 的 padding 简写撞车，
+       * 拼错时会被当成 padding 工具类静默生成，不报错也看不出问题。 */
       pattern:
-        /^p:((?:desktop|mobile|windows|linux|mac|android|ios|harmony)(?::(?:desktop|mobile|windows|linux|mac|android|ios|harmony))*):(?<rest>.+)$/,
+        /^platform:((?:desktop|mobile|windows|linux|mac|android|ios|harmony)(?::(?:desktop|mobile|windows|linux|mac|android|ios|harmony))*):(?<rest>.+)$/,
       build(match) {
         const platforms = match[1] as string;
         const groups: Record<string, string[]> = {
@@ -29,7 +31,8 @@ export function createDimensionVariants(optionDefaults: Record<string, string>) 
           mobile: ['android', 'ios', 'harmony'],
         };
         const list = [...new Set(platforms.split(':').flatMap((platform) => groups[platform] ?? [platform]))];
-        return (selector) => ':is(' + list.map((platform) => '.body--' + platform).join(', ') + ') ' + selector;
+        /* 必须带 body 元素前缀：手写端一律写 body.body--*，两边产物要一致。 */
+        return (selector) => ':is(' + list.map((platform) => 'body.body--' + platform).join(', ') + ') ' + selector;
       },
     },
     {

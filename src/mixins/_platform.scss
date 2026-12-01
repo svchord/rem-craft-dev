@@ -1,0 +1,14 @@
+/*
+ * 平台条件的唯一 SCSS 入口。
+ *
+ * UnoCSS 的 p: 变体只能作用于 @apply 里的 utility，包不住整块规则和裸声明。
+ * 这里同时给出风格和平台两个条件，块内的裸声明和普通 @apply 都受保护，
+ * 不要再在块内写 opt:style:m3:（会叠成两层 :root）。
+ * 必须在组件规则内用（依赖 &）。
+ */
+@mixin mobile-only {
+  :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) &,
+  :root[data-rc-style='m3'] :is(body.body--android, body.body--ios, body.body--harmony) & {
+    @content;
+  }
+}

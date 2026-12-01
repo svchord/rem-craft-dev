@@ -31,7 +31,7 @@
  */
 .b3-dialog {
   /* 移动端为底部抽屉：容器贴底，只保留顶部圆角。 */
-  @apply opt:style:m3:p:mobile:(items-end);
+  @apply opt:style:m3:platform:mobile:(items-end);
 
   &__scrim {
     @apply opt:style:m3:(bg-scrim/32);
@@ -39,7 +39,7 @@
 
   &__container {
     @apply opt:style:m3:(min-h-[140px] min-w-[280px] rounded-xl border-0 bg-surface-container-high shadow-level3 overflow-hidden);
-    @apply opt:style:m3:p:mobile:(important-w-full important-max-w-full rounded-t-xl rounded-b-none);
+    @apply opt:style:m3:platform:mobile:(important-w-full important-max-w-full rounded-t-xl rounded-b-none);
   }
 
   /*
@@ -105,7 +105,7 @@
   &[data-theme-dialog-notice='true'] {
     .b3-dialog__container {
       @apply opt:style:m3:(important-w-[fit-content] min-w-[280px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
-      @apply opt:style:m3:p:mobile:(important-w-full);
+      @apply opt:style:m3:platform:mobile:(important-w-full);
     }
 
     &[data-theme-dialog-actions='present'] .b3-dialog__content {
@@ -115,7 +115,7 @@
 
   &__action {
     @apply opt:style:m3:(gap-sm border-t-0 px-xl pt-lg pb-xl);
-    @apply opt:style:m3:p:mobile:(pb-[max(24px,env(safe-area-inset-bottom))]);
+    @apply opt:style:m3:platform:mobile:(pb-[max(24px,env(safe-area-inset-bottom))]);
   }
 
   /* 宿主在按钮之间插 8dp 占位；动作行已用 gap 统一间距。 */

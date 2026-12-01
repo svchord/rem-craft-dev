@@ -1,4 +1,5 @@
 @use 'sass:math';
+@use '../mixins/platform' as platform;
 @use '../mixins/scale' as scale;
 
 /*
@@ -60,6 +61,8 @@
   @include rc-switch(0.75, 40px, 24px);
 }
 
-:is(body.body--android, body.body--ios, body.body--harmony) .b3-switch {
-  @include rc-switch(1, 52px, 32px);
+.b3-switch {
+  @include platform.mobile-only {
+    @include rc-switch(1, 52px, 32px);
+  }
 }

@@ -6,7 +6,7 @@
   @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
 
   /* 移动端与 text field 同一档：56dp 触控高度 + corner-medium 12dp 圆角。 */
-  @apply opt:style:m3:p:mobile:(h-[56px] rounded-md pl-lg pr-[39px] text-body-large);
+  @apply opt:style:m3:platform:mobile:(h-[56px] rounded-md pl-lg pr-[39px] text-body-large);
 
   /*
    * 智能体权限选择器：宿主在 compact 布局下把 .agent-chat__permission-label 设为 display:none，

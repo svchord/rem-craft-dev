@@ -1,3 +1,5 @@
+@use '../mixins/platform' as platform;
+
 /*
  * Chip：M3 chip（@material/web tokens 34.0.21）。
  * 四种 chip（assist / filter / input / suggestion）的容器高度 token 全是 32dp、corner-small、
@@ -342,7 +344,7 @@
    * 移动端回到 M3 chip 原始 32dp：高度、内距、圆角各比桌面档大一级。
    * 这里不能用 opt: 变体——它自带 :root 前缀，会和外面手写的 :root 叠成两层。
    */
-  :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) & {
+  @include platform.mobile-only {
     --chip-gap: 8px;
     --chip-icon-inset: -8px;
 

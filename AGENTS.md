@@ -17,9 +17,23 @@
 - 用最简单的方式实现：能用 `gap` 就不用相邻选择器，能用一个属性就不用两个，能靠容器布局就不用额外包裹。不要为同一效果叠多层补偿写法。
 - 选择器必须用 SCSS 嵌套组织：同一父级下的子元素、状态和变体要嵌在父选择器里，使用 `&` 拼接；禁止在每条规则前重复书写完整父选择器。
 
+## 风格与平台条件
+
+条件只有两种写法，不要混用：
+
+- **utility 级**：`@apply opt:style:m3:platform:mobile:(...)`。链式变体会逐个剥离，最终拼成 `:root[...] :is(body.body--*) .sel`。
+- **规则块级**（裸声明、整块只在某个平台生效）：`@include platform.m3-only` / `platform.m3-mobile-only`，块内一律写**不带变体**的 `@apply`。
+
+**mixin 内部不要带 `opt:` 变体。** 调用点已经加了风格或平台条件时，mixin 里再写一层会叠成 `:root[..] :root[..]`，也就是 `html html`，规则永不命中且构建不报错。需要复用的 mixin 只放纯样式，条件由调用点给（见 `theme-slider`、`rc-switch`）。
+
+**平台前缀用 `platform:` 全称，不要用 `p:`。** `p:` 和 UnoCSS 的 padding 简写同名，拼错时会被当成 padding 工具类静默生成，不报错也看不出问题。
+
+**桌面和移动的规则不要写同样的选择器靠书写顺序决定谁生效。** UnoCSS 会重排规则，拆文件或调顺序都会破坏。带平台条件让特异性决定，或把两组值收进同一个 mixin 参数。
+
 ## 样式验证
 
 - 改基础组件前先读对应的 M3 comp token；改完必须用 `siyuan-devtools` 读取实际渲染的计算样式（尺寸、圆角、颜色、间距），逐项对照 M3 token。没测量过不得声称符合 M3。
+- 验证构建产物要读 `dist/theme.css`：`pnpm build` 只写 `dist/`，主题目录的 `theme.css` 由 `pnpm dev` 的 watch 写。两者不一致时以 `dist/` 为准，或先手动同步再测。
 - M3 comp token 是移动端触控尺寸。按 `docs/architecture.md` §9.2 的映射：switch 52×32→40×24（0.75）、select 56→32（0.57，桌面紧凑）、button 40→28（0.7，M3 density -3）、progress 4→4（1）。字体按 M3 typescale 走：select 用 body-medium 14/20，button 用 label-large 14/20。
 - 除非用户明确要求，不要为了汇报反复截图；测量优先用 `siyuan-devtools read element` / `read tokens`，需要最终视觉确认时再截一次。
 

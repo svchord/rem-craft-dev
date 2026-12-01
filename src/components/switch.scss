@@ -18,13 +18,13 @@
   $center-off: scale.rc-scale(8px, $ratio) - $border + math.div($off, 2);
   $center-on: $track-w - $border - scale.rc-scale(4px, $ratio) - math.div($on, 2);
 
-  @apply opt:style:m3:(
+  @apply (
       relative box-border w-[#{$track-w}] h-[#{$track-h}] rounded-full
       border-2 border-outline bg-surface-container-highest transition-colors duration-200
     );
 
   &::after {
-    @apply opt:style:m3:(absolute left-[#{$center-off}] top-1/2 w-[#{$off}] h-[#{$off}] rounded-full bg-outline);
+    @apply (absolute left-[#{$center-off}] top-1/2 w-[#{$off}] h-[#{$off}] rounded-full bg-outline);
     transition:
       left 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
       width 250ms cubic-bezier(0.2, 0, 0, 1),
@@ -33,36 +33,37 @@
   }
 
   &::before {
-    @apply opt:style:m3:(absolute left-[#{$center-off}] top-1/2 w-[#{$state}] h-[#{$state}] rounded-full bg-on-surface/8);
+    @apply (absolute left-[#{$center-off}] top-1/2 w-[#{$state}] h-[#{$state}] rounded-full bg-on-surface/8);
     transition:
       left 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
       background-color 67ms linear;
   }
 
   &:checked {
-    @apply opt:style:m3:(border-transparent bg-primary);
+    @apply (border-transparent bg-primary);
   }
 
   &:checked::after {
-    @apply opt:style:m3:(left-[#{$center-on}] w-[#{$on}] h-[#{$on}] bg-on-primary);
+    @apply (left-[#{$center-on}] w-[#{$on}] h-[#{$on}] bg-on-primary);
   }
 
   &:checked::before {
-    @apply opt:style:m3:(left-[#{$center-on}]);
+    @apply (left-[#{$center-on}]);
   }
 
   &:active:not(:disabled)::after,
   &:checked:active:not(:disabled)::after {
-    @apply opt:style:m3:(w-[#{$pressed}] h-[#{$pressed}] duration-100 ease-linear);
+    @apply (w-[#{$pressed}] h-[#{$pressed}] duration-100 ease-linear);
   }
 }
 
 .b3-switch {
-  @include rc-switch(0.75, 40px, 24px);
-}
+  /* rc-switch 内部不带任何条件，守卫由调用点给。 */
+  @include platform.m3-only {
+    @include rc-switch(0.75, 40px, 24px);
+  }
 
-.b3-switch {
-  @include platform.mobile-only {
+  @include platform.m3-mobile-only {
     @include rc-switch(1, 52px, 32px);
   }
 }

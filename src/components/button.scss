@@ -134,7 +134,7 @@
   }
 
   /* 移动端：M3 触控尺寸 40dp，字号不随几何缩放。 */
-  @include platform.mobile-only {
+  @include platform.m3-mobile-only {
     @apply h-[40px] min-h-[40px] gap-sm px-xl py-[8px];
 
     svg {

@@ -273,7 +273,7 @@
  * 桌面紧凑档不套这个公式，保持 4px。 */
 .b3-slider:not(.protyle-scroll__bar .b3-slider) ~ .theme-slider-track--inactive {
   /* background-position 是裸声明，变体链管不到，只能用平台 mixin 包一层。 */
-  @include platform.mobile-only {
+  @include platform.m3-mobile-only {
     background-position: right calc(var(--slider-track-height, 16px) / 2 - 2px) center;
   }
 }

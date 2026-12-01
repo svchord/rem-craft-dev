@@ -344,7 +344,7 @@
    * 移动端回到 M3 chip 原始 32dp：高度、内距、圆角各比桌面档大一级。
    * 这里不能用 opt: 变体——它自带 :root 前缀，会和外面手写的 :root 叠成两层。
    */
-  @include platform.mobile-only {
+  @include platform.m3-mobile-only {
     --chip-gap: 8px;
     --chip-icon-inset: -8px;
 

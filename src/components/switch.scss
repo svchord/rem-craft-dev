@@ -1,5 +1,4 @@
 @use 'sass:math';
-@use '../mixins/platform' as platform;
 @use '../mixins/scale' as scale;
 
 /*
@@ -8,8 +7,11 @@
  * M3 的边距从轨道外缘量，而 left 从 padding box 量，所以圆心要扣掉 2px 边框：
  * 圆心 = 外缘边距 − 边框 + 半径。边框固定 2px 不参与缩放。
  * 桌面 0.75 收到 40×24（圆心 10 / 26）；移动端 M3 原尺寸（圆心 14 / 34）。
+ *
+ * 条件全部走 opt: 变体链，$platform 为 'mobile' 时额外带平台前缀。
+ * 不要在调用点再包一层 :root 条件——那会叠成 html html，规则永不命中。
  */
-@mixin rc-switch($ratio, $track-w, $track-h) {
+@mixin rc-switch($ratio, $track-w, $track-h, $platform: null) {
   $border: 2px;
   $off: scale.rc-scale(16px, $ratio);
   $on: scale.rc-scale(24px, $ratio);
@@ -17,14 +19,46 @@
   $state: scale.rc-scale(40px, $ratio);
   $center-off: scale.rc-scale(8px, $ratio) - $border + math.div($off, 2);
   $center-on: $track-w - $border - scale.rc-scale(4px, $ratio) - math.div($on, 2);
+  $variant: if($platform, 'opt:style:m3:platform:#{$platform}:', 'opt:style:m3:');
 
-  @apply (
-      relative box-border w-[#{$track-w}] h-[#{$track-h}] rounded-full
-      border-2 border-outline bg-surface-container-highest transition-colors duration-200
-    );
+  @apply #{$variant}(
+    relative box-border w-[#{$track-w}] h-[#{$track-h}] rounded-full
+    border-2 border-outline bg-surface-container-highest transition-colors duration-200
+  );
 
   &::after {
-    @apply (absolute left-[#{$center-off}] top-1/2 w-[#{$off}] h-[#{$off}] rounded-full bg-outline);
+    @apply #{$variant}(absolute left-[#{$center-off}] top-1/2 w-[#{$off}] h-[#{$off}] rounded-full bg-outline);
+  }
+
+  &::before {
+    @apply #{$variant}(absolute left-[#{$center-off}] top-1/2 w-[#{$state}] h-[#{$state}] rounded-full bg-on-surface/8);
+  }
+
+  &:checked {
+    @apply #{$variant}(border-transparent bg-primary);
+  }
+
+  &:checked::after {
+    @apply #{$variant}(left-[#{$center-on}] w-[#{$on}] h-[#{$on}] bg-on-primary);
+  }
+
+  &:checked::before {
+    @apply #{$variant}(left-[#{$center-on}]);
+  }
+
+  &:active:not(:disabled)::after,
+  &:checked:active:not(:disabled)::after {
+    @apply #{$variant}(w-[#{$pressed}] h-[#{$pressed}] duration-100 ease-linear);
+  }
+}
+
+.b3-switch {
+  @include rc-switch(0.75, 40px, 24px);
+  @include rc-switch(1, 52px, 32px, 'mobile');
+
+  /* 过渡曲线不随尺寸变，两种平台共用一份，所以不放进 mixin。
+   * 裸声明走不了 @apply 的变体，只能手写风格条件。 */
+  &::after {
     transition:
       left 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
       width 250ms cubic-bezier(0.2, 0, 0, 1),
@@ -33,37 +67,8 @@
   }
 
   &::before {
-    @apply (absolute left-[#{$center-off}] top-1/2 w-[#{$state}] h-[#{$state}] rounded-full bg-on-surface/8);
     transition:
       left 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
       background-color 67ms linear;
-  }
-
-  &:checked {
-    @apply (border-transparent bg-primary);
-  }
-
-  &:checked::after {
-    @apply (left-[#{$center-on}] w-[#{$on}] h-[#{$on}] bg-on-primary);
-  }
-
-  &:checked::before {
-    @apply (left-[#{$center-on}]);
-  }
-
-  &:active:not(:disabled)::after,
-  &:checked:active:not(:disabled)::after {
-    @apply (w-[#{$pressed}] h-[#{$pressed}] duration-100 ease-linear);
-  }
-}
-
-.b3-switch {
-  /* rc-switch 内部不带任何条件，守卫由调用点给。 */
-  @include platform.m3-only {
-    @include rc-switch(0.75, 40px, 24px);
-  }
-
-  @include platform.m3-mobile-only {
-    @include rc-switch(1, 52px, 32px);
   }
 }

@@ -24,7 +24,9 @@
 - **utility 级**：`@apply opt:style:m3:platform:mobile:(...)`。链式变体会逐个剥离，最终拼成 `:root[...] :is(body.body--*) .sel`。
 - **规则块级**（裸声明、整块只在某个平台生效）：`@include platform.m3-only` / `platform.m3-mobile-only`，块内一律写**不带变体**的 `@apply`。
 
-**mixin 内部不要带 `opt:` 变体。** 调用点已经加了风格或平台条件时，mixin 里再写一层会叠成 `:root[..] :root[..]`，也就是 `html html`，规则永不命中且构建不报错。需要复用的 mixin 只放纯样式，条件由调用点给（见 `theme-slider`、`rc-switch`）。
+**同一个样式的条件只能出现一次：mixin 内部，或调用点，二选一。** 两处都带会叠成 `:root[..] :root[..]`，也就是 `html html`，规则永不命中且构建不报错。
+
+优先把变体放进 mixin，用参数决定平台（见 `theme-slider`、`rc-switch` 的 `$platform`），调用点只传参不写条件。只有当块内存在随平台变化的裸声明、`@apply` 变体覆盖不到时，才改成调用点用 `platform.*` 包住，此时 mixin 内一律写不带变体的 `@apply`。
 
 **平台前缀用 `platform:` 全称，不要用 `p:`。** `p:` 和 UnoCSS 的 padding 简写同名，拼错时会被当成 padding 工具类静默生成，不报错也看不出问题。
 

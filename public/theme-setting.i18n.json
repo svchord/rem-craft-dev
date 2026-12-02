@@ -1,7 +1,31 @@
 {
-  "group.appearance": {
+  "tab.appearance": {
     "default": "Appearance",
     "zh-CN": "外观"
+  },
+  "group.style": {
+    "default": "Style",
+    "zh-CN": "风格"
+  },
+  "style.title": {
+    "default": "Design language",
+    "zh-CN": "设计语言"
+  },
+  "style.description": {
+    "default": "Design language. Material 3 is the default; Fluent is a placeholder for now.",
+    "zh-CN": "切换主题的设计语言。Material 3 为默认值，Fluent 暂为占位。"
+  },
+  "group.color": {
+    "default": "Color",
+    "zh-CN": "颜色"
+  },
+  "seed.title": {
+    "default": "Seed color",
+    "zh-CN": "种子色"
+  },
+  "seed.description": {
+    "default": "Generates the whole Material 3 palette from this color. The default writes no override and uses the theme's built-in GM3 palette.",
+    "zh-CN": "用这个颜色生成整套 Material 3 调色板。默认值不写入覆盖，使用主题内置的 GM3 色板。"
   },
   "appBackground.title": {
     "default": "App background",
@@ -39,6 +63,10 @@
     "default": "Surface",
     "zh-CN": "页面底色"
   },
+  "group.layout": {
+    "default": "Layout & navigation",
+    "zh-CN": "布局与导航"
+  },
   "sideMerge.title": {
     "default": "Merge side windows",
     "zh-CN": "侧边窗口与内容页合并"
@@ -47,14 +75,6 @@
     "default": "Merge the side windows and the content page into one rounded rectangle.",
     "zh-CN": "把侧边窗口和中间内容页合成一个圆角矩形。"
   },
-  "style.title": {
-    "default": "Style",
-    "zh-CN": "风格"
-  },
-  "style.description": {
-    "default": "Design language. Material 3 is the default; Fluent is a placeholder for now.",
-    "zh-CN": "切换主题的设计语言。Material 3 为默认值，Fluent 暂为占位。"
-  },
   "tabbar.title": {
     "default": "Top bar tabs",
     "zh-CN": "顶栏页签"
@@ -62,22 +82,6 @@
   "tabbar.description": {
     "default": "Chrome draws its own tab bar; Classic keeps SiYuan's tab skeleton with theme colors, a clean selected tab, and M3 hover states.",
     "zh-CN": "Chrome 使用主题自绘的页签栏；经典保留思源页签骨架，只调整配色、选中态与 hover。"
-  },
-  "seed.title": {
-    "default": "Seed color",
-    "zh-CN": "种子色"
-  },
-  "seed.description": {
-    "default": "Generates the whole Material 3 palette from this color. The default writes no override and uses the theme's built-in GM3 palette.",
-    "zh-CN": "用这个颜色生成整套 Material 3 调色板。默认值不写入覆盖，使用主题内置的 GM3 色板。"
-  },
-  "tab.general": {
-    "default": "General",
-    "zh-CN": "通用"
-  },
-  "group.function": {
-    "default": "Function",
-    "zh-CN": "功能"
   },
   "scrollHide.title": {
     "default": "Auto-hide scroll controls",

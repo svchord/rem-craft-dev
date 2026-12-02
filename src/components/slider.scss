@@ -326,6 +326,32 @@ $dsk-lift: math.div($dsk-tail, 2);
       [translate:0_calc(-50%-#{$dsk-lift})]
     );
 
+    /* 整组默认隐藏，指针进入后淡入。节奏沿用 Asri：进场无延迟，
+     * 离场等 1s 再 200ms 淡完。
+     * 延迟必须只落在「离场」方向，所以写进 shorthand 而不是单独一条
+     * transition-delay——shorthand 会把它重置回 0。
+     * 延迟本身是必需的：指针从主胶囊移到下方翻页胶囊要跨 8px 空隙，
+     * 那一段里 :hover 是断的，没有延迟就会闪一下再回来。
+     * 只淡不缩放：缩放会把胶囊从「静态控件」变成「动画主体」，
+     * 而它每次悬停都动一下，比单纯的显隐更抢眼。
+     * 键盘焦点只看 :focus-visible，不用 :focus-within——点一下滑块，
+     * input 会一直持有焦点，:focus-within 就永远成立，胶囊再也不隐藏。
+     * 开关在设置里（data-rc-scroll-hide=off 时整组常驻）。 */
+    @apply opt:style:m3:scroll-hide:on:(
+      opacity-0 [transition:opacity_200ms_cubic-bezier(0.2,0,0,1)_1s]
+    );
+
+    &:hover,
+    &:has(:focus-visible) {
+      @apply opt:style:m3:scroll-hide:on:(
+        opacity-100 [transition:opacity_200ms_cubic-bezier(0.2,0,0,1)_0s]
+      );
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      @apply opt:style:m3:scroll-hide:on:(transition-none);
+    }
+
     /* IconButtonXSmallTokens：32 容器、20 图标。图标画小了描边也会同比变细
      *（宿主 sprite 是 stroke-width:1.7 / viewBox 24），视觉上会显得发淡。 */
     &__up,

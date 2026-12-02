@@ -148,6 +148,20 @@
               }
             },
             {
+              "id": "scrollHide",
+              "type": "switch",
+              "title": "$scrollHide.title",
+              "description": "$scrollHide.description",
+              "default": true,
+              "showWhen": {
+                "style": "m3"
+              },
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-scroll-hide"
+              }
+            },
+            {
               "id": "seed",
               "type": "color",
               "title": "$seed.title",

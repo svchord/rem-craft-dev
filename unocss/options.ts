@@ -11,6 +11,7 @@ export const OPTION_DEFAULTS = {
   tabbar: 'chrome',
   'side-background': 'surface-container',
   'side-merge': 'on',
+  'scroll-hide': 'on',
 } as const;
 
 export type OptionName = keyof typeof OPTION_DEFAULTS;

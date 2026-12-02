@@ -78,5 +78,13 @@
   "group.function": {
     "default": "Function",
     "zh-CN": "功能"
+  },
+  "scrollHide.title": {
+    "default": "Auto-hide scroll controls",
+    "zh-CN": "动态滚动条自动隐藏"
+  },
+  "scrollHide.description": {
+    "default": "Hide the dynamic scroll bar and its buttons until the pointer enters them. Turn off to keep them always visible.",
+    "zh-CN": "动态滚动条和按钮默认隐藏，鼠标移入才显示。关掉则常驻。"
   }
 }

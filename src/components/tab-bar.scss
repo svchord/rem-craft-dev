@@ -313,7 +313,10 @@
     /* 两侧内距都清掉：思源给这条写死 min-width: 56px（正好两个 28 的按钮），
      * base.css 的 padding 0 4px 会先吃掉 4，两种风格下 item 都放不下两个按钮。 */
     @apply opt:style:m3:tabbar:chrome:(ml-[-14px] pl-[0px] pr-[0px]);
-    @apply opt:style:m3:tabbar:origin:(pr-[0px]);
+    /* 经典风格要把 base.css 的 margin-left: -8px 收回来：那 -8 原本是靠 item 的
+     * margin 4 + 条子 padding 4 抵消的，这两个内距被上面清掉后，「+」就贴在
+     * 最后一个页签上了。归零后间距回到 8，和页签之间的 gap 一致。 */
+    @apply opt:style:m3:tabbar:origin:(ml-[0px] pr-[0px]);
 
     .item--readonly {
       /* 横向外边距同样要清：base.css 的 margin: 6px 4px 再吃 8px，加上内距后

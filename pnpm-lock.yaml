@@ -36,8 +36,8 @@ importers:
         specifier: ^1.108.2
         version: 1.108.2
       siyuan-devtools:
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.3.0
+        version: 0.3.0
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -48,8 +48,8 @@ importers:
         specifier: ^8.3.5
         version: 8.3.6(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)
       vite-plugin-siyuan:
-        specifier: ^0.1.0
-        version: 0.1.0(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2))
+        specifier: ^0.4.1
+        version: 0.4.1(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2))
       vitest:
         specifier: ^5.0.5
         version: 5.1.0(@types/node@26.6.6)(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2))
@@ -1408,8 +1408,8 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.65.0:
-    resolution: {integrity: sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA==}
+  playwright-core@1.65.1:
+    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1459,8 +1459,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  siyuan-devtools@0.1.0:
-    resolution: {integrity: sha512-Wmje9XZ7mFWdjR2brx7sfyTt2XAvF1xJAe1vNCHlx48/ry7H2kFXImeVx1u57fpNHfXIA4nDg5UJ6Qe1XNAVdQ==}
+  siyuan-devtools@0.3.0:
+    resolution: {integrity: sha512-YCyAKLXTEog6xu+MiBjNQk1jP43sS6k+/OXeMJS1dxQXh1u5sxsxonM223RYdoMQ/edkE9yfTrQjRljVvbn1TA==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -1546,8 +1546,8 @@ packages:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
     engines: {node: '>=18.12.0'}
 
-  vite-plugin-siyuan@0.1.0:
-    resolution: {integrity: sha512-6WTLKvmXveBL50MTr58yQNelNWM6e51ORGggmk50mibF6dkzD9VeHp49gpjZ1FOCTUTNYhvCGRMgVtgm+DJjZQ==}
+  vite-plugin-siyuan@0.4.1:
+    resolution: {integrity: sha512-2Pwn+jnpBqfhd3vnM+TG/WIaEqJS+w6cnUwOFKlYKjYB+mG6/KEVHpLJ+YT0JWJued90NFR4EPiTFoqDAL5ImQ==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       vite: '>=6'
@@ -2740,7 +2740,7 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.65.0: {}
+  playwright-core@1.65.1: {}
 
   postcss@8.5.32:
     dependencies:
@@ -2793,10 +2793,10 @@ snapshots:
 
   semver@7.8.6: {}
 
-  siyuan-devtools@0.1.0:
+  siyuan-devtools@0.3.0:
     dependencies:
       commander: 15.1.0
-      playwright-core: 1.65.0
+      playwright-core: 1.65.1
       zod: 4.6.7
 
   source-map-js@1.2.2: {}
@@ -2910,7 +2910,7 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite-plugin-siyuan@0.1.0(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)):
+  vite-plugin-siyuan@0.4.1(vite@8.3.6(@types/node@26.6.6)(jiti@2.7.0)(sass@1.108.2)):
     dependencies:
       consola: 3.4.2
       fflate: 0.8.3

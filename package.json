@@ -32,11 +32,11 @@
     "oxfmt": "^0.75.0",
     "oxlint": "^1.90.0",
     "sass": "^1.108.2",
-    "siyuan-devtools": "^0.1.0",
+    "siyuan-devtools": "^0.3.0",
     "typescript": "^7.0.2",
     "unocss": "^66.12.0",
     "vite": "^8.3.5",
-    "vite-plugin-siyuan": "^0.1.0",
+    "vite-plugin-siyuan": "^0.4.1",
     "vitest": "^5.0.5"
   }
 }

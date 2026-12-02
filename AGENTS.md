@@ -2,11 +2,13 @@
 
 ## 依赖
 
-`siyuan-devtools`（`../siyuan-devtools`）和 `vite-plugin-siyuan`（`../vite-plugin-siyuan`）通过 `link:` 指向本地仓库。开发中碰到问题直接去这两个本地项目改源码，不要在本仓库里绕开。改完执行 `pnpm build`，否则链接到的还是旧的 `dist`。
+`siyuan-devtools` 和 `vite-plugin-siyuan` 用 npm 上的版本，版本号跟 npm latest 对齐。升级前先 `git fetch` 确认本地仓库（`../siyuan-devtools`、`../vite-plugin-siyuan`）没有未推送的提交——没有就直接用 npm 版本，不要为了本地开发常驻 `link:`。
+
+只有确实要改这两个插件的源码时才临时切到本地仓库（`link:../siyuan-devtools`、`link:../vite-plugin-siyuan`），并且直接去本地项目改，不要在本仓库里绕开。改完在对应仓库执行 `pnpm build`，否则用的还是旧 `dist`。用完切回 npm 版本。
 
 ## 提交
 
-- `package.json` 和 `pnpm-lock.yaml` 里的 `link:` 改动禁止提交，留在工作区。
+- 临时切换的 `link:` 依赖不要提交：用完切回 npm 版本再提交，否则 CI 上没有本地仓库会装不上。
 - 用户没有明确说“提交”时，改完只汇报结果，不要 `git commit`；等用户确认后再提交。
 
 ## 代码

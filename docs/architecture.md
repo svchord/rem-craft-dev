@@ -830,8 +830,9 @@ const high = new SchemeTonalSpot(hct, isDark, 1.0);
 - 28 的盒子和 16 的 hover 圆不能合并：Chrome 里 28 只是点击热区，hover 圆和图标都是 16。底色铺到 28 上会明显大一圈。
 - 16 的 svg 不要再加 padding：Chrome 的图标在 16 里直接铺满（`close_tab_chrome_refresh_old.icon` 画布 16、路径 4→12，渲染出 8px 的 ×）。加了内距内容只剩 12，而思源的 `#iconClose` 是 24 画布 12 单位，× 会缩到 6px。
 - 容器查询要排除 `--pin` 和 `--readonly`：它们的宽度靠内容撑（`w-auto`），`container-type: inline-size` 会把它们按 0 算。
-- 右侧「+ / ∨」按钮条要 `padding-right: 0` 且 `gap: 0`：思源给这条写死 `min-width: 56px`（正好两个 28 的按钮），base.css 的 `padding: 0 4px` 会让 item 只剩 52，两个按钮溢出 8px 被裁；页签的 `gap: 2px` 也会把「∨」顶出去。
+- 右侧「+ / ∨」按钮条两种风格都要清横向内距和外边距：思源给这条写死 `min-width: 56px`（正好两个 28 的按钮），base.css 的 `padding: 0 4px` 吃 4、item 的 `margin: 6px 4px` 再吃 8，item 只剩 48，两个按钮溢出 8px 被裁。另外页签的 `gap: 2px` 会把「∨」顶出去，要一并置 0。清完之后 item 正好 56，宽窗口下靠 item 里的 `.fn__flex-1` 撑开、两个按钮分散到两端，窄窗口下紧邻排列，都不裁切。
 - 正在收起的页签（`data-theme-tab-closing`）要排除在藏 × 之外，否则宽度掉到 84 以下时标题会突然多出一截空间再继续收。
+- `border-b-0` 必须写在无条件的规则上，不能只挂在某个变体里：base.css 给 `.layout-tab-bar` 画了 `1px solid var(--b3-theme-background-light)` 的底线，思源只用 `.layout__wnd--left/center/right > [data-type=wnd] > .fn__flex > .layout-tab-bar` 把它刷成透明，DOM 层级一变（浮动窗口、多窗口）就会漏出可见横线。
 
 ---
 

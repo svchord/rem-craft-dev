@@ -89,7 +89,12 @@
  * 选中页签不描边：1px 压不住 10px 圆角，1x 下会糊成一圈灰边、底部凹弧还会变成带黑框的三角。
  */
 #layouts .layout-tab-bar {
+  /* border-b-0 不能只写在 chrome 变体里：base.css 给 .layout-tab-bar 画了
+   * 1px solid var(--b3-theme-background-light) 的底线，思源只用
+   * .layout__wnd--left/center/right > [data-type=wnd] > .fn__flex > .layout-tab-bar
+   * 把它刷成透明，层级一变（浮动窗口、多窗口）就漏出可见的横线。 */
   @apply opt:style:m3:tabbar:chrome:(relative box-border gap-[6px] bg-transparent py-[0px] border-b-0 h-full);
+  @apply opt:style:m3:tabbar:origin:(border-b-0);
 
   /* 两侧留 20px：第一个/最后一个页签 10px 的外扩凹弧落在 padding 里，不会被滚动容器裁掉。
    * 右侧「+ / 更多」按钮条不是页签，不吃这份内边距。 */
@@ -305,18 +310,19 @@
    * 即可见页签右沿到加号 6px。父容器的 padding-right 20 是给凹弧留的，
    * 页签间距已交给 flex gap、不再有 3px 外边距，因此是 -14 = -(20 - 6)。 */
   &--readonly {
-    /* 右侧不留内距：思源给这条写死 min-width:56px（= 2 × 28 的按钮），
-     * base.css 的 padding-right 4 会让 item 只剩 52，两个 28 的按钮就被裁掉 8px。
-     * 去掉内距后 item 正好 56，「+」和「∨」都完整。 */
+    /* 两侧内距都清掉：思源给这条写死 min-width: 56px（正好两个 28 的按钮），
+     * base.css 的 padding 0 4px 会先吃掉 4，两种风格下 item 都放不下两个按钮。 */
     @apply opt:style:m3:tabbar:chrome:(ml-[-14px] pl-[0px] pr-[0px]);
+    @apply opt:style:m3:tabbar:origin:(pr-[0px]);
 
     .item--readonly {
-      /* 父容器 42：页签子项靠下 35 → 顶部 7；页签上 1 / 下 4，文字行盒中心
-       * = 7 + 1 + 30 / 2 = 23。右侧按钮条是 block，item 从 0 开始、h40、圆 28，
-       * pt = 2 × 23 − 40 = 6px；圆顶部 9、中心 23。
-       * w-auto 覆盖 .item 的等宽 232：按钮条不是页签，宽了会把「+」挤出可视区。
-       * gap-0：两个 28 的按钮紧邻才是 56，页签的 gap-2 会把「∨」顶出去。 */
+      /* 横向外边距同样要清：base.css 的 margin: 6px 4px 再吃 8px，加上内距后
+       * item 只剩 48，两个 28 的按钮被裁掉 8px（「∨」右半边看不见）。
+       * 纵向保持不动，竖直位置由它决定。
+       * gap-0：页签的 gap-2 会把「∨」顶出去；两个 28 紧邻才是 56。
+       * w-auto：按钮条不是页签，撑满会把「+」挤出可视区。 */
       @apply opt:style:m3:tabbar:chrome:(m-[0px] h-[40px] w-auto rounded-none bg-transparent px-[0px] pt-[6px] pb-[0px] max-w-none gap-[0px]);
+      @apply opt:style:m3:tabbar:origin:(mx-[0px] w-auto max-w-none gap-[0px]);
     }
 
     .block__icon {

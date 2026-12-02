@@ -95,7 +95,8 @@
             "install-progress",
             "slider",
             "scroll-capsule",
-            "dialog-id"
+            "dialog-id",
+            "tab-anim"
           ]
         },
         "place": {
@@ -155,6 +156,37 @@
             "properties": {
               "id": {
                 "const": "install-progress"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "selector": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "place"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "tab-anim"
               }
             },
             "required": [

@@ -798,6 +798,41 @@ const high = new SchemeTonalSpot(hct, isDark, 1.0);
 - 有插件时，插件在滑块父级上放一个 `border-radius` 的装饰 thumb，解决 `background-image` 无法做真正圆角的问题；没有插件时回退到 CSS 背景图 thumb。
 - 普通滑块和 `.protyle-scroll__bar` 动态滚动条共用同一套变量与 mixin；滚动条始终复用普通滑块的完整几何（本地 4×32 的 thumb 旋转后是横向 32×4，轨道同为 12px）。
 
+### 10.6 页签开合动画
+
+页签几何（等宽 232、间距 6、高度 35）完全由主题 CSS 决定，插件不参与布局。但思源关闭页签时只写一条内联 `max-width: 0`，200ms 后才 `remove()`：等宽几何下页签真实宽度由 flex 分出来、远小于 232，`max-width` 收到 0 的前半程根本没有位移，只用 CSS 过渡会变成「先卡住再猛收」。
+
+- `theme-setting.json` 的 `features.tab-anim` 在 `tabbar: chrome` 时挂载；`when` 命中 `style: m3` + `tabbar: chrome`。
+- 插件在 `.layout-tab-bar`（非 `--readonly` 条）上挂 `MutationObserver`：属性变化里出现 `style.maxWidth === '0px'` 的 `.item` 视为关闭，子节点新增的 `.item` 视为打开。
+- 关闭时把 `max-width` 换成显式 `width`，从当前实测宽度收到 0，同时把 `margin-right` 收到 `-gap`——条子的 flex gap 也在同一段过渡里收掉，元素被移除那一帧才不会整体平移。打开时反向：新页签先按到 0，再放回实测宽度，邻居靠 `flex-shrink` 跟着连续伸缩。
+- 时长与曲线由插件读页签的计算样式得到，主题仍是唯一真源：`.item` 上写 `transition-property: none` 让 CSS 不自己动，同时保留 `transition-duration` / `transition-timing-function` 供插件读取。
+- 关闭动画时长会被压到 ≤200ms：宿主的 `remove()` 定时器固定 200ms 且先于插件的动画开始。
+- 没有插件时页签关闭是瞬时收起。宁可瞬断，也不要「卡一下再收」。
+
+### 10.7 页签内部布局
+
+内部几何逐项对齐 Chrome 的 `Tab::Layout`（`chrome/browser/ui/views/tabs/tab.cc`），全部换算到「可见页签」坐标（Chrome 的 tab 视图比可见页签左右各宽 12，是底部凹弧的外扩区）：
+
+| 项                 | Chrome 依据                                                                                   | 值                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 左内距             | `GetContentsInsets().left()` 20 − 外扩 12                                                     | 8                                                                |
+| 图标               | `gfx::kFaviconSize`                                                                           | 16×16                                                            |
+| 图标→标题          | `kTabPreTitlePadding`                                                                         | 8                                                                |
+| 标题→关闭按钮盒    | `title_right = close_x − 2×kTabAfterTitlePadding`，而 `close_x = visible_left − 4`            | 2（可见 × 与标题之间是 8）                                       |
+| 关闭按钮盒         | `GetButtonSize()` = `kTabCloseButtonSize` 16 + `kButtonPadding` 12                            | 28×28（纯点击热区，透明）                                        |
+| 可见 × 与 hover 圆 | `kTabCloseButtonSize` = 16（源码注释：「the visible size is the button's hover shape size」） | 16×16 圆形，右沿距页签 8，hover 底色铺在这层                     |
+| 关闭按钮盒右沿     | 盒比可见 × 每边宽 6                                                                           | 距页签 2                                                         |
+| 标题溢出           | `TabTitle` 用 `ALIGN_TO_HEAD`（左对齐）+ `FADE_TAIL`（尾部淡出）                              | `text-align:left` + base.css 的 12px 渐变遮罩                    |
+| 窄页签藏 ×         | `available_width < kMinimumContentsWidthForCloseButtons`(68)                                  | 页签宽 < 84 时非选中页签隐藏 ×（容器查询实现，选中页签始终显示） |
+
+- 标题必须 `flex:1` 撑满剩余宽度。盒子贴合内容时，base.css 挂在盒子上的尾部遮罩会把每个短标题的尾巴也淡掉；撑满后短标题右侧是空白，遮罩看不见。
+- 关闭按钮用 `margin-right: 2px` 贴右沿，再靠 `28 盒 + 6 内距` 把可见 × 收到右沿 8——两段加起来正好是 Chrome 的 `kTabHorizontalPadding`。
+- 28 的盒子和 16 的 hover 圆不能合并：Chrome 里 28 只是点击热区，hover 圆和图标都是 16。底色铺到 28 上会明显大一圈。
+- 16 的 svg 不要再加 padding：Chrome 的图标在 16 里直接铺满（`close_tab_chrome_refresh_old.icon` 画布 16、路径 4→12，渲染出 8px 的 ×）。加了内距内容只剩 12，而思源的 `#iconClose` 是 24 画布 12 单位，× 会缩到 6px。
+- 容器查询要排除 `--pin` 和 `--readonly`：它们的宽度靠内容撑（`w-auto`），`container-type: inline-size` 会把它们按 0 算。
+- 右侧「+ / ∨」按钮条要 `padding-right: 0` 且 `gap: 0`：思源给这条写死 `min-width: 56px`（正好两个 28 的按钮），base.css 的 `padding: 0 4px` 会让 item 只剩 52，两个按钮溢出 8px 被裁；页签的 `gap: 2px` 也会把「∨」顶出去。
+- 正在收起的页签（`data-theme-tab-closing`）要排除在藏 × 之外，否则宽度掉到 84 以下时标题会突然多出一截空间再继续收。
+
 ---
 
 ## 11. 移动端

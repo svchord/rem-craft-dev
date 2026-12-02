@@ -24,6 +24,10 @@
     {
       "id": "dialog-id",
       "when": { "style": "m3" }
+    },
+    {
+      "id": "tab-anim",
+      "when": { "style": "m3", "tabbar": "chrome" }
     }
   ],
   "tabs": [

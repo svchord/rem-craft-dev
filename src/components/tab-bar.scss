@@ -94,7 +94,11 @@
   /* 两侧留 20px：第一个/最后一个页签 10px 的外扩凹弧落在 padding 里，不会被滚动容器裁掉。
    * 右侧「+ / 更多」按钮条不是页签，不吃这份内边距。 */
   &:not(.layout-tab-bar--readonly) {
-    @apply opt:style:m3:tabbar:chrome:(px-[20px]);
+    /* 条子宽度 = 页签 232×n + 间距 + 左右 20（w-max），页签少时停在 232 各自留白；
+     * 页签多到超出时靠 flex-shrink 收窄，页签按 width 232 均分收缩。
+     * 不能写 flex-grow：右侧「+」条带一大段 margin-right（给窗口按钮让位），
+     * 条子一旦抢空间就会把它推出可视区。 */
+    @apply opt:style:m3:tabbar:chrome:(px-[20px] flex-[0_1_auto] w-max min-w-[0px] max-w-full);
   }
 
   .item {
@@ -105,10 +109,55 @@
      * 页签之间的 6px 间距（Chrome：2×12 外扩 − 18 重叠 = 6）交给条子的 flex gap，
      * item 自身不再写左右 margin。
      * Obsidian 默认 root tab 的内边距是上 1、下 4，内容/hover 区域高 30；文字居中在这 30 里。 */
-    @apply opt:style:m3:tabbar:chrome:(relative z-[1] box-border m-[0px] h-[35px] min-h-[35px] self-end gap-[8px] rounded-[10px_10px_0px_0px] bg-transparent px-[8px] pt-[1px] pb-[4px] text-on-surface-variant max-w-[232px] overflow-visible);
+    /* 等宽几何（Chrome TabStripLayoutHelper）：宽度取 kTabWidth 232，页签多时按同一
+     * 比例收缩，永远是等宽而不是各随标题长短。宽度要写 width 而不是 flex-basis：
+     * flex-basis 只是分配用的假想尺寸，撑不满时浏览器按内容宽算，页签就长短不一了。 */
+    /* 间距拆成两段：Chrome 图标→标题 kTabPreTitlePadding = 8，标题→关闭按钮
+     * 只有 2——Tab::Layout 里 title_right = visible_left − 2×kTabAfterTitlePadding，
+     * 而 visible_left 又比按钮盒子右移 6（按钮 28 的可视圆只有 16，两边各 6 的空内距）。
+     * 所以 gap 取 2、图标自己补 6。 */
+    @apply opt:style:m3:tabbar:chrome:(relative z-[1] box-border m-[0px] h-[35px] min-h-[35px] self-end gap-[2px] rounded-[10px_10px_0px_0px] bg-transparent px-[0px] pt-[1px] pb-[4px] text-on-surface-variant w-[232px] flex-[0_1_auto] min-w-[0px] max-w-[232px] overflow-hidden);
+    /* 容器查询：下面要用页签自己的宽度决定要不要藏 ×。
+     * 钉住的页签和右侧「+」按钮宽度都靠内容撑（w-auto），inline-size 容器会把它们
+     * 按 0 算，所以排除掉。 */
+    &:not(.item--pin):not(.item--readonly) {
+      @apply opt:style:m3:tabbar:chrome:([container-type:inline-size]);
+    }
+    /* 左右内边距交给首尾子元素：padding-inline 留在 .item 上会把最小宽度卡在
+     * 左右 padding 之和（border-box 下 width 不可能更小），页签收到底后还要
+     * 空等一段才被移除，看起来就是收完了却停住不动。 */
+    &:not(.item--readonly) > :first-child {
+      @apply opt:style:m3:tabbar:chrome:(ml-[8px]);
+    }
+    /* 只有「文字是最后一个子元素」时才需要补右边距；有关闭按钮时右沿由按钮自己给
+     * （它的盒子和可见的 × 差 6，见 .item__close）。 */
+    &:not(.item--readonly) > .item__text:last-child {
+      @apply opt:style:m3:tabbar:chrome:(mr-[8px]);
+    }
+
+    /*
+     * 这里不写 transition：等宽几何下 max-width 只是上限 232，真实宽度由 flex 分出来，
+     * 思源写的 max-width:0 在前一半时间根本没有位移，过渡反而会变成「先卡住再猛收」。
+     * 开合动画交给 tab-anim：它读这里的计算样式取时长和曲线，改成内联 width/margin-right
+     * 的过渡。没有插件时关闭就是瞬时收起——干脆的瞬断好过卡一下再收。
+     *
+     * 也不把 background-color 列进来：焦点切换时白色底要跟着凹弧一起瞬变，
+     * 让底色再淡出 150ms 只会拖出一条白尾巴，凹弧看着就像「延迟消失」。
+     *
+     * duration / timing-function 照写不误：transition-property:none 让它们不生效，
+     * 但 tab-anim 要从计算样式里读这两个值当时长和曲线的唯一真源。
+     */
+    @apply opt:style:m3:tabbar:chrome:([transition-property:none]);
+    @apply opt:style:m3:tabbar:chrome:([transition-duration:200ms]);
+    @apply opt:style:m3:tabbar:chrome:([transition-timing-function:cubic-bezier(0.333,0.667,0.667,1)]);
 
     &--full {
-      @apply opt:style:m3:tabbar:chrome:(max-w-none flex-1);
+      @apply opt:style:m3:tabbar:chrome:(w-auto max-w-none flex-1);
+    }
+
+    /* 钉住的页签不参与均分：宽度回到内容，只保底 34。 */
+    &--pin {
+      @apply opt:style:m3:tabbar:chrome:(w-auto flex-none min-w-[34px] max-w-none);
     }
 
     /* 形状画在伪元素上，内容必须抬到它上面。 */
@@ -119,7 +168,10 @@
     /* 选中页签铺页面底色，底边不留线，和下面的正文连成一片。 */
     &--focus {
       /* z-index 必须写在 opt: 里：.item 的 z-index 走 opt: 带了 :root 前缀，裸声明的特异性压不住它。 */
-      @apply opt:style:m3:tabbar:chrome:(z-[2] bg-surface text-on-surface shadow-none);
+      /* 选中页签要露出左右两侧的外扩凹弧（各 12px），必须放开裁剪；
+       * 未选中的页签保持 overflow-hidden，关闭时思源把 max-width 收到 0，
+       * 图标和文字才会跟着被裁掉，不会溢到邻居身上。 */
+      @apply opt:style:m3:tabbar:chrome:(z-[2] overflow-visible bg-surface text-on-surface shadow-none);
 
       /*
        * 外扩凹弧：12×12 的方块铺页面底色，radial-gradient 以页签底角为圆心挖掉一个半径 12 的圆，
@@ -143,10 +195,16 @@
     /* 未选中 hover：Obsidian 的 root tab 内容区为 35 − 上 1 − 下 4 = 30 高，整宽、圆角 10。 */
     &:not(.item--focus):not(.item--readonly)::before {
       @apply opt:style:m3:tabbar:chrome:(absolute inset-[1px_0px_4px] rounded-[10px] bg-transparent content-[''] pointer-events-none);
+      /* Chrome 的 GlowHoverController：Show 200ms EASE_OUT、Hide(kGradual) 200ms EASE_IN。
+       * 进出用不同曲线，所以进写在 :hover 上、出写在这里。 */
+      @apply opt:style:m3:tabbar:chrome:([transition-property:background-color]);
+      @apply opt:style:m3:tabbar:chrome:([transition-duration:200ms]);
+      @apply opt:style:m3:tabbar:chrome:([transition-timing-function:cubic-bezier(0.333,0,0.667,0.333)]);
     }
 
     &:not(.item--focus):not(.item--readonly):hover::before {
       @apply opt:style:m3:tabbar:chrome:(bg-on-surface/8);
+      @apply opt:style:m3:tabbar:chrome:([transition-timing-function:cubic-bezier(0.333,0.667,0.667,1)]);
     }
 
     &:hover:not(.item--focus):not(.item--readonly) {
@@ -156,20 +214,28 @@
     /* 按下比 hover 再深一档（8% → 12%），和 M3 状态层比例一致。 */
     &:not(.item--focus):not(.item--readonly):active::before {
       @apply opt:style:m3:tabbar:chrome:(bg-on-surface/12);
+      /* 按压反馈要立刻出现，不能跟着 200ms 淡入。 */
+      @apply opt:style:m3:tabbar:chrome:([transition-duration:0ms]);
     }
   }
 
   /* 文字/图标/关闭不能挂进 .item 里：那会多一层后代选择器，特异性跟着变。
    * Obsidian 默认 tab 标题是 13px / 1.3 行高（约 16.9px）、weight 400，这里按它对齐。 */
   .item__text {
-    @apply opt:style:m3:tabbar:chrome:(p-[0px] text-[13px] font-normal leading-[1.3]);
-    /* 同 .layout-tab-bar .item__text：前缀 + 标准分两条 @apply。 */
-    @apply opt:style:m3:tabbar:chrome:([-webkit-mask-image:none]);
-    @apply opt:style:m3:tabbar:chrome:([mask-image:none]);
+    /* Chrome 的 TabTitle 是 ALIGN_TO_HEAD + FADE_TAIL：文字左对齐、占满图标与关闭之间的
+     * 剩余宽度，超长时尾部淡出，不加省略号。
+     * 所以盒子必须撑满剩余宽度：base.css 的尾部遮罩挂在盒子上，盒子贴合内容时每个标题的
+     * 尾巴都会被淡掉；盒子撑满后，短标题右侧是空白，遮罩看不见。
+     * base.css 的 text-align:center 也要改掉——盒子撑满后居中会把短标题推到中间。
+     * min-w-0 让它在窄页签上还能继续缩，否则 flex 的 auto 最小尺寸会顶住。 */
+    @apply opt:style:m3:tabbar:chrome:(p-[0px] text-[13px] font-normal leading-[1.3] min-w-[0px] flex-1 overflow-hidden text-left whitespace-nowrap);
+    /* base.css 给 item__text 也挂了 var(--b3-transition)（all）。页签收起时
+     * 文字跟着容器一起被裁，不需要自己再过渡几何量。 */
+    @apply opt:style:m3:tabbar:chrome:([transition-property:none]);
   }
 
   .item__icon {
-    @apply opt:style:m3:tabbar:chrome:(p-[0px] leading-[16px]);
+    @apply opt:style:m3:tabbar:chrome:(p-[0px] mr-[6px] leading-[16px]);
 
     > img,
     > svg {
@@ -177,13 +243,29 @@
     }
   }
 
-  /* 关闭按钮：Chrome 的可视 hover 圆 16×16（kTabCloseButtonSize），图标矢量自带留白，
-   * 这里用 2px 内边距把 × 收到约 10px；外框 28 高，和 Chrome 的点击区一致。 */
+  /* 自定义文档图标（svg）走 .item__graphic。base.css 给它 8px 左内距，会和首子元素
+   * 的 ml-8 叠成 16；这里清掉，让它和 emoji 的 .item__icon 一样只占 8 + 16。 */
+  .item__graphic {
+    @apply opt:style:m3:tabbar:chrome:(h-[16px] w-[16px] flex-none p-[0px]);
+  }
+
   .item__close {
-    @apply opt:style:m3:tabbar:chrome:(h-[28px] items-center p-[0px]);
+    /* 贴右沿是必须的：页签等宽，标题一短 × 就会飘到中间去。
+     * 盒子 28×28 是点击热区（kTabCloseButtonSize 16 + 每边 6，tab_close_button.cc 的
+     * kButtonPadding）；hover 圆只铺 16，见下面的 svg。盒右沿距页签 2，居中后
+     * 可见的 × 右沿正好落在距页签 8（kTabHorizontalPadding）。 */
+    @apply opt:style:m3:tabbar:chrome:(h-[28px] w-[28px] items-center justify-center p-[0px] mr-[2px] flex-none rounded-full);
 
     svg {
-      @apply opt:style:m3:tabbar:chrome:(box-border h-[16px] w-[16px] rounded-full p-[2px] opacity-60);
+      /* Chrome 的 hover 形状就是 16（tab.cc：close_button_visible_size 才是 hover shape，
+       * 28 含的是 border insets），所以圆画在这层。
+       * 不写 padding：Chrome 的图标在 16 里直接铺满，× 画出来是 8px；
+       * 这里 2px 内距会把内容压到 12，#iconClose 是 24 画布 12 单位，× 就只剩 6px。 */
+      @apply opt:style:m3:tabbar:chrome:(box-border h-[16px] w-[16px] rounded-full p-[0px] opacity-60);
+      /* Chrome 的关闭按钮明确关掉了动画（tab_close_button.cc 把 SetAnimationDuration
+       * 和 SetHoverHighlightFadeDuration 都置零），理由是 hover 指示要立刻出现，
+       * 避免误点。base.css 的 var(--b3-transition)（all）在这里全部清掉。 */
+      @apply opt:style:m3:tabbar:chrome:([transition-property:none]);
     }
   }
 
@@ -192,8 +274,27 @@
     @apply opt:style:m3:tabbar:chrome:(opacity-100);
   }
 
+  /* hover 圆铺在 16 的 svg 上（Chrome 的 hover shape 就是 16），28 的盒子只吃点击。
+   * base.css 给 svg 铺的 background-light 也在这里一并盖掉。 */
   .item__close:hover svg {
     @apply opt:style:m3:tabbar:chrome:(bg-on-surface/10 opacity-100);
+  }
+
+  /* Chrome 的 Tab::UpdateIconVisibility：内容宽 < kMinimumContentsWidthForCloseButtons(68)
+   * 的非激活页签直接不显示关闭按钮（激活页签无论多窄都有）。换算到可见页签宽度就是
+   * 68 + 左右 8×2 = 84。不藏的话 74px 的页签上标题只剩 9.7px，三个字都放不下。 */
+  @container (max-width: 83.98px) {
+    /* 正在收起的页签不能跟着变：宽度收到 84 以下时若把 × 藏掉，标题会突然多出
+     * 一截空间再继续收，看着就是收尾处抖一下。收起由 tab-anim 独占。 */
+    .item:not(.item--focus):not([data-theme-tab-closing]) {
+      .item__close {
+        @apply opt:style:m3:tabbar:chrome:(hidden);
+      }
+
+      .item__text {
+        @apply opt:style:m3:tabbar:chrome:(mr-[8px]);
+      }
+    }
   }
 
   /* 新页签/页签菜单：Chrome 的 28px 圆形按钮。按钮条不是页签，
@@ -204,13 +305,18 @@
    * 即可见页签右沿到加号 6px。父容器的 padding-right 20 是给凹弧留的，
    * 页签间距已交给 flex gap、不再有 3px 外边距，因此是 -14 = -(20 - 6)。 */
   &--readonly {
-    @apply opt:style:m3:tabbar:chrome:(ml-[-14px] pl-[0px]);
+    /* 右侧不留内距：思源给这条写死 min-width:56px（= 2 × 28 的按钮），
+     * base.css 的 padding-right 4 会让 item 只剩 52，两个 28 的按钮就被裁掉 8px。
+     * 去掉内距后 item 正好 56，「+」和「∨」都完整。 */
+    @apply opt:style:m3:tabbar:chrome:(ml-[-14px] pl-[0px] pr-[0px]);
 
     .item--readonly {
       /* 父容器 42：页签子项靠下 35 → 顶部 7；页签上 1 / 下 4，文字行盒中心
        * = 7 + 1 + 30 / 2 = 23。右侧按钮条是 block，item 从 0 开始、h40、圆 28，
-       * pt = 2 × 23 − 40 = 6px；圆顶部 9、中心 23。 */
-      @apply opt:style:m3:tabbar:chrome:(m-[0px] h-[40px] rounded-none bg-transparent px-[0px] pt-[6px] pb-[0px] max-w-none);
+       * pt = 2 × 23 − 40 = 6px；圆顶部 9、中心 23。
+       * w-auto 覆盖 .item 的等宽 232：按钮条不是页签，宽了会把「+」挤出可视区。
+       * gap-0：两个 28 的按钮紧邻才是 56，页签的 gap-2 会把「∨」顶出去。 */
+      @apply opt:style:m3:tabbar:chrome:(m-[0px] h-[40px] w-auto rounded-none bg-transparent px-[0px] pt-[6px] pb-[0px] max-w-none gap-[0px]);
     }
 
     .block__icon {

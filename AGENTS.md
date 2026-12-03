@@ -34,6 +34,28 @@
 
 **桌面和移动的规则不要写同样的选择器靠书写顺序决定谁生效。** UnoCSS 会重排规则，拆文件或调顺序都会破坏。带平台条件让特异性决定，或把两组值收进同一个 mixin 参数。
 
+## UnoCSS 配置改动必须重启 watcher
+
+`pnpm dev` 是 `vite build --watch`，**启动后不会重新加载 `uno.config.ts` / `unocss/`**。
+
+改这些文件后如果只等 watch 自动重建，写进主题目录的 `theme.css` 会保留**未展开的 `@apply` 字面量**——构建成功、无警告、CSS 正常产出，但浏览器里没有任何规则命中。
+
+症状：页面完全没有样式。`grep -c '@apply'` **不可靠**——注释里也会出现 `@apply`，必须排除注释再判断：
+
+```bash
+node -e "const s=require('fs').readFileSync('dist/theme.css','utf8').replace(/\/\*[\s\S]*?\*\//g,'');console.log((s.match(/(^|[\n;{])\s*@apply\s+[^;]+;/g)||[]).length)"
+```
+
+输出不为 0 才是真的没展开。
+
+处理：杀掉 watcher → 清 `node_modules/.vite` → 重启。
+
+```bash
+rm -rf node_modules/.vite dist && pnpm dev
+```
+
+判断产物是否正常以 `dist/` 为准，不要看主题目录里那个可能过期的文件。
+
 ## 样式验证
 
 - 改基础组件前先读对应的 M3 comp token；改完必须用 `siyuan-devtools` 读取实际渲染的计算样式（尺寸、圆角、颜色、间距），逐项对照 M3 token。没测量过不得声称符合 M3。

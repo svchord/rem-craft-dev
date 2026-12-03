@@ -556,7 +556,7 @@ for (const [family, palette] of Object.entries(families)) {
 | 维度         | 属性                      | 改什么                             | 实现                                                        |
 | ------------ | ------------------------- | ---------------------------------- | ----------------------------------------------------------- |
 | 风格         | `data-rc-style`           | 角色取值                           | 变体 `opt:style:<value>`                                    |
-| 顶栏页签     | `data-rc-tabbar`          | 页签实现                           | 变体 `opt:tabbar:<value>`（`chrome` 默认 / `origin` 经典）  |
+| 顶栏页签     | `data-ts-tab-style`       | 页签实现（**插件拥有**）           | 插件内置 feature `tab-bar`；`chrome` 缺省 / `classic`       |
 | 全局底色     | `data-rc-app-background`  | 最底层窗口底色                     | `primary` 默认（`#d3e3fd`）/ `surface`（`#f0f4f9`）         |
 | 侧边窗口底色 | `data-rc-side-background` | 侧边窗口底色                       | `on` 默认（`#f0f4f9`）/ `off` 透明                          |
 | 侧边窗口合并 | `data-rc-side-merge`      | 侧边窗口与内容页共用一个圆角外轮廓 | 开关：默认开 / 关                                           |
@@ -798,11 +798,16 @@ const high = new SchemeTonalSpot(hct, isDark, 1.0);
 - 有插件时，插件在滑块父级上放一个 `border-radius` 的装饰 thumb，解决 `background-image` 无法做真正圆角的问题；没有插件时回退到 CSS 背景图 thumb。
 - 普通滑块和 `.protyle-scroll__bar` 动态滚动条共用同一套变量与 mixin；滚动条始终复用普通滑块的完整几何（本地 4×32 的 thumb 旋转后是横向 32×4，轨道同为 12px）。
 
-### 10.6 页签开合动画
+### 10.6 页签栏（几何 + 开合动画）
 
-页签几何（等宽 232、间距 6、高度 35）完全由主题 CSS 决定，插件不参与布局。但思源关闭页签时只写一条内联 `max-width: 0`，200ms 后才 `remove()`：等宽几何下页签真实宽度由 flex 分出来、远小于 232，`max-width` 收到 0 的前半程根本没有位移，只用 CSS 过渡会变成「先卡住再猛收」。
+Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归插件，不归主题：换任何主题装上插件就有同一套页签。
 
-- `theme-setting.json` 的 `features.tab-anim` 在 `tabbar: chrome` 时挂载；`when` 命中 `style: m3` + `tabbar: chrome`。
+- 插件内置 `tab-bar` feature，自带「页签栏样式」设置（`chrome` / `classic`），值写在 `<html data-ts-tab-style>`。它在 `baseConfig.features` 里，不依赖主题声明。
+- `chrome` 下插件注入 `tab-bar.css`（选择器 `:root:not([data-ts-tab-style="classic"])`）并挂开合动画；`classic` 下**整份 CSS 不匹配、动画直接跳过**，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。
+- 配色只用思源原生的 `--b3-theme-*`，插件不定义也不读取任何主题侧变量：换到任何主题都按该主题自己的配色渲染，不需要主题配合。
+
+思源关闭页签时只写一条内联 `max-width: 0`，200ms 后才 `remove()`：等宽几何下页签真实宽度由 flex 分出来、远小于 232，`max-width` 收到 0 的前半程根本没有位移，只用 CSS 过渡会变成「先卡住再猛收」。
+
 - 插件在 `.layout-tab-bar`（非 `--readonly` 条）上挂 `MutationObserver`：属性变化里出现 `style.maxWidth === '0px'` 的 `.item` 视为关闭，子节点新增的 `.item` 视为打开。
 - 关闭时把 `max-width` 换成显式 `width`，从当前实测宽度收到 0，同时把 `margin-right` 收到 `-gap`——条子的 flex gap 也在同一段过渡里收掉，元素被移除那一帧才不会整体平移。打开时反向：新页签先按到 0，再放回实测宽度，邻居靠 `flex-shrink` 跟着连续伸缩。
 - 时长与曲线由插件读页签的计算样式得到，主题仍是唯一真源：`.item` 上写 `transition-property: none` 让 CSS 不自己动，同时保留 `transition-duration` / `transition-timing-function` 供插件读取。

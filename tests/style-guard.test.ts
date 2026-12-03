@@ -21,6 +21,22 @@ function scssFiles(): string[] {
 const M3_ONLY_UTILITIES = /\bbg-state-(hover|focus|pressed|dragged|disabled)-/;
 
 describe('style guards', () => {
+  /* 插件拥有的维度（data-ts-*）必须走变体链，不能手写复合选择器。
+   * 手写版无法和 opt:style: 等维度组合，而且容易写成 :root[..] :root[..]（html html）
+   * 或漏掉 :not() 默认分支——两种都是规则静默不命中。 */
+  it('插件维度只经 opt: 变体引用，不手写属性选择器', () => {
+    const violations: string[] = [];
+    for (const file of scssFiles()) {
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, index) => {
+          if (/^\s*\/\//.test(line) || /^\s*\*/.test(line)) return;
+          if (/\[data-ts-[a-z-]+/.test(line)) violations.push(`${file}:${index + 1} ${line.trim()}`);
+        });
+    }
+    expect(violations).toEqual([]);
+  });
+
   it('M3 状态层工具类必须带 opt:style:m3:', () => {
     const violations: string[] = [];
     for (const file of scssFiles()) {

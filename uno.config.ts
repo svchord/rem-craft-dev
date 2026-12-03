@@ -2,8 +2,11 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, presetIcons, presetWind3, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { theme } from './unocss/theme';
-import { OPTION_DEFAULTS } from './unocss/options';
+import { OPTION_DEFAULTS, OPTION_PREFIXES, PLUGIN_OPTION_DEFAULTS } from './unocss/options';
 import { createDimensionVariants } from './unocss/variants';
+
+/** 主题维度与插件维度合成一张表：变体链不区分归属，只关心「有哪些维度、默认值是什么」。 */
+const ALL_OPTION_DEFAULTS: Record<string, string> = { ...OPTION_DEFAULTS, ...PLUGIN_OPTION_DEFAULTS };
 
 /* UnoCSS 构建期生成器：theme key 全部来自 --rc-* 契约。 */
 export default defineConfig({
@@ -19,7 +22,7 @@ export default defineConfig({
     presetIcons({ mode: 'mask', scale: 1, layer: 'default' }),
   ],
   transformers: [transformerDirectives(), transformerVariantGroup()],
-  variants: createDimensionVariants(assertDimensionsDeclared(OPTION_DEFAULTS)),
+  variants: createDimensionVariants(assertDimensionsDeclared(ALL_OPTION_DEFAULTS), OPTION_PREFIXES),
   content: {
     filesystem: ['src/**/*.scss', 'src/**/*.css'],
     pipeline: { include: [/.(scss|css)$/] },
@@ -28,7 +31,7 @@ export default defineConfig({
 });
 
 /**
- * 源码用到的每个 opt:<name>: 都必须在 OPTION_DEFAULTS 里登记。
+ * 源码用到的每个 opt:<name>: 都必须在 OPTION_DEFAULTS 或 PLUGIN_OPTION_DEFAULTS 里登记。
  * 未登记的维度会编译成 [data-rc-<name>="..."]，而 applier 对默认值不写属性，
  * 这类选择器永不命中——样式静默全灭，构建却仍然成功。
  */
@@ -93,4 +96,4 @@ function assertConfigAgrees(defaults: Record<string, string>): void {
   }
 }
 
-assertConfigAgrees(OPTION_DEFAULTS);
+assertConfigAgrees(ALL_OPTION_DEFAULTS);

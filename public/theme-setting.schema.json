@@ -95,8 +95,7 @@
             "install-progress",
             "slider",
             "scroll-capsule",
-            "dialog-id",
-            "tab-anim"
+            "dialog-id"
           ]
         },
         "place": {
@@ -186,7 +185,7 @@
           "if": {
             "properties": {
               "id": {
-                "const": "tab-anim"
+                "const": "tab-bar"
               }
             },
             "required": [

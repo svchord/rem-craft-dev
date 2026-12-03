@@ -10,10 +10,15 @@ export interface Dimension {
   build(match: RegExpMatchArray): ((selector: string) => string) | null;
 }
 
-export function createDimensionVariants(optionDefaults: Record<string, string>) {
-  /** 单条件片段（不含 :root），多条件时拼成复合选择器。 */
-  const optionCondition = (name: string, value: string): string =>
-    optionDefaults[name] === value ? ':not([data-rc-' + name + '])' : '[data-rc-' + name + '="' + value + '"]';
+export function createDimensionVariants(optionDefaults: Record<string, string>, prefixes: Record<string, string>) {
+  /**
+   * 单条件片段（不含 :root），多条件时拼成复合选择器。
+   * 维度可能属于主题（data-rc-*）或插件（data-ts-*），前缀由调用方逐项给出。
+   */
+  const optionCondition = (name: string, value: string): string => {
+    const attribute = (prefixes[name] ?? 'data-rc-') + name;
+    return optionDefaults[name] === value ? ':not([' + attribute + '])' : '[' + attribute + '="' + value + '"]';
+  };
 
   // opt: 只认已登记的维度名，否则会把 p:mobile: 当成第二对条件吞掉。
   const optionNames = Object.keys(optionDefaults).join('|');

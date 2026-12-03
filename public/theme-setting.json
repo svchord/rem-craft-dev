@@ -1,4 +1,5 @@
 {
+  "$schema": "../../plugins/theme-settings/schema/theme-setting.schema.json",
   "features": [
     {
       "id": "ripple",

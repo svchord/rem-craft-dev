@@ -113,7 +113,8 @@
    * 它靠思源的 fn__flex-1 撑满整行，这里只清内距、不动 flex：条子撑开、
    * 两个按钮分居两端是思源本来的排布。 */
   & + .layout-tab-bar--readonly {
-    @apply opt:style:m3:tab-style:classic:(ml-[0px] pr-[0px]);
+    /* 右侧留出间距：页签切换按钮本来贴着条子右边缘，和 chrome 模式对齐。 */
+    @apply opt:style:m3:tab-style:classic:(ml-[0px] pr-[8px]);
 
     .item--readonly {
       @apply opt:style:m3:tab-style:classic:(mx-[0px] w-auto max-w-none gap-[0px]);

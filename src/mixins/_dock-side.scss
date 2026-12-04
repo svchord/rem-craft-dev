@@ -1,0 +1,10 @@
+/*
+ * 侧栏「是否打开」的唯一判定。思源把浮层侧栏也挂在 .layout__dockl/--dockr 上，
+ * 只差一个 .layout--float，所以判断打开必须同时看「不是浮层」和「面板没被
+ * fn__none 收起」，两者缺一都会误判。
+ */
+@mixin dock-side-open($side) {
+  .layout__dock#{$side}:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) {
+    @content;
+  }
+}

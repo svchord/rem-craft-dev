@@ -1,3 +1,5 @@
+@use '../mixins/dock-side' as dock-side;
+
 /* 侧边窗口底色：surface-container（#f0f4f9），和编辑区白色形成层级。 */
 .layout__dockl,
 .layout__dockr {
@@ -34,7 +36,7 @@
 
 /*
  * 侧边窗口与内容页合并：默认开（side-merge=on）。
- * 外轮廓由 dock 与内容页拼成，接缝交给 4px 的 resize 条填色。
+ * 外轮廓由 dock 与内容页拼成，接缝交给 2px 的 resize 条填色。
  */
 body.body--toolbar-hide .layout__dockl:not(.layout--float),
 body.body--toolbar-hide .layout__dockr:not(.layout--float) {
@@ -46,12 +48,12 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   @apply opt:style:m3:side-merge:on:(h-[42px]);
 }
 
-/* 只有打开的一侧清内侧圆角；关闭时由内容页保留完整圆角。 */
-.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) {
+/* 侧栏打开时清内侧圆角并贴住内容页；关闭时由内容页保留完整圆角。 */
+@include dock-side.dock-side-open('l') {
   @apply opt:style:m3:side-merge:on:(rounded-md rounded-r-none important-mr-[0px]);
 }
 
-.layout__dockr:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) {
+@include dock-side.dock-side-open('r') {
   @apply opt:style:m3:side-merge:on:(rounded-md rounded-l-none important-ml-[0px]);
 }
 
@@ -59,32 +61,52 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   @apply opt:style:m3:side-merge:on:(rounded-md);
 }
 
-.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) + .layout__resize + .layout__center {
-  @apply opt:style:m3:side-merge:on:(rounded-l-none);
+@include dock-side.dock-side-open('l') {
+  + .layout__resize + .layout__center {
+    @apply opt:style:m3:side-merge:on:(rounded-l-none);
+  }
 }
 
 .layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
   @apply opt:style:m3:side-merge:on:(rounded-r-none);
 }
 
-.layout__center .layout-tab-container {
-  @apply opt:style:m3:side-merge:on:(rounded-t-md);
-}
-
-.layout__dockl .layout-tab-container {
-  @apply opt:style:m3:side-merge:on:(rounded-none);
-}
-
-.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none))
-  + .layout__resize
-  + .layout__center
+/*
+ * 内容页圆角由「贴着哪条窗口边」决定，不是由思源的 --left/--right 方位类决定：
+ * 后者在上下分屏时会给左列顶部补左上角、却漏掉右列底部的右下角。
+ * 四个角各归各位：左列的左上/左下，右列的右上/右下。
+ */
+.layout__center {
   .layout-tab-container {
-  @apply opt:style:m3:side-merge:on:(rounded-tl-none);
+    @apply opt:style:m3:side-merge:on:(rounded-none);
+  }
+
+  > :first-child > :first-child .layout-tab-container {
+    @apply opt:style:m3:side-merge:on:(rounded-tl-md);
+  }
+
+  > :first-child > :last-child .layout-tab-container {
+    @apply opt:style:m3:side-merge:on:(rounded-bl-md);
+  }
+
+  /* 只有左右分屏时右列才不贴窗口右边缘，右上/右下角才成立。 */
+  &:has(> .layout__resize--lr):not(
+      :has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))
+    ) {
+    > :last-child > :first-child .layout-tab-container {
+      @apply opt:style:m3:side-merge:on:(rounded-tr-md);
+    }
+
+    > :last-child > :last-child .layout-tab-container {
+      @apply opt:style:m3:side-merge:on:(rounded-br-md);
+    }
+  }
 }
 
-.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))
-  .layout-tab-container {
-  @apply opt:style:m3:side-merge:on:(rounded-tr-none);
+@include dock-side.dock-side-open('l') {
+  + .layout__resize + .layout__center > :first-child .layout-tab-container {
+    @apply opt:style:m3:side-merge:on:(rounded-l-none);
+  }
 }
 
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
@@ -93,14 +115,18 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
     w-[2px] ml-[0px] mr-[0px] text-surface-container
     bg-[linear-gradient(to_bottom,transparent_0_42px,currentColor_42px)]
   );
-}
-
-.layout__resize--lr::before {
-  @apply opt:style:m3:side-merge:on:(absolute inset-[0px_-3px] content-['']);
-}
-
-/* 合并状态下，surface 侧栏的接缝用 surface-container 保留分隔。 */
-.layout__resize--lr {
   @apply opt:style:m3:side-merge:on:side-background:surface:(text-surface-container);
   @apply opt:style:m3:side-merge:on:side-background:transparent:(text-transparent);
+
+  &::before {
+    @apply opt:style:m3:side-merge:on:(absolute inset-[0px_-3px] content-['']);
+  }
+
+  /* 思源用 ::after 另画一条 0.5px 的 --b3-border-color：静止时比上面这条深，
+     hover 时又和它错开 1px 并排成两条。分隔条自己已经画够了，整条去掉。
+     content 是裸声明，变体链包不住，只能显式拼上 side-merge 的守卫。 */
+  &:not([data-rc-side-merge])::after,
+  :root[data-rc-side-merge='on'] &::after {
+    content: none;
+  }
 }

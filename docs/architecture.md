@@ -803,15 +803,18 @@ const high = new SchemeTonalSpot(hct, isDark, 1.0);
 
 Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归插件，不归主题：换任何主题装上插件就有同一套页签。
 
-- 插件内置 `tab-bar` feature，自带「页签栏样式」设置（`chrome` / `classic`），值写在 `<html data-ts-tab-style>`。它在 `baseConfig.features` 里，不依赖主题声明。
-- 挂载条件是 `when: { tabStyle: 'chrome' }`：`classic` 下整个 feature 卸载，样式表、观察器和 `addTab` 补丁一起回收，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。开关只有 `when` 一处，CSS 里不再写 `:not([data-ts-tab-style='classic'])`。
+拆成两个 feature：`tab-bar` 只管几何与配色，`tab-anim` 只管开合动画。分开挂载才能做到「要 Chrome 几何、不要动画」。
+
+- 插件内置「页签栏样式」设置 `tabStyle`（`chrome` / `classic`，值写在 `<html data-ts-tab-style>`）与「页签开合动画」开关 `tabAnim`。两者都在 `baseConfig.features` 里，不依赖主题声明。
+- 挂载条件：`tab-bar` 是 `when: { tabStyle: 'chrome' }`；`tab-anim` 是 `when: { tabStyle: 'chrome', tabAnim: true }`。`classic` 下两个都卸载，样式表、观察器和 `addTab` 补丁一起回收，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。开关只有 `when` 一处，CSS 里不再写 `:not([data-ts-tab-style='classic'])`。
+- `tabAnim` 开关本身带 `showWhen: { tabStyle: 'chrome' }`：经典样式下不显示，避免出现「开着却没有任何效果」的开关。
 - 配色只用思源原生的 `--b3-theme-*`，插件不定义也不读取任何主题侧变量：换到任何主题都按该主题自己的配色渲染，不需要主题配合。
 
 思源关闭页签时只写一条内联 `max-width: 0`，200ms 后才 `remove()`：等宽几何下页签真实宽度由 flex 分出来、远小于 232，`max-width` 收到 0 的前半程根本没有位移，只用 CSS 过渡会变成「先卡住再猛收」。
 
 - 插件在 `.layout-tab-bar`（非 `--readonly` 条）上挂 `MutationObserver`：属性变化里出现 `style.maxWidth === '0px'` 的 `.item` 视为关闭，子节点新增的 `.item` 视为打开。
 - 关闭时把 `max-width` 换成显式 `width`，从当前实测宽度收到 0，同时把 `margin-right` 收到 `-gap`——条子的 flex gap 也在同一段过渡里收掉，元素被移除那一帧才不会整体平移。打开时反向：新页签先按到 0，再放回实测宽度，邻居靠 `flex-shrink` 跟着连续伸缩。
-- 时长与曲线由插件读页签的计算样式得到，主题仍是唯一真源：`.item` 上写 `transition-property: none` 让 CSS 不自己动，同时保留 `transition-duration` / `transition-timing-function` 供插件读取。
+- 时长与曲线由 `tab-anim.ts` 的常量持有（展开/收起各一组），不读主题侧变量：展开要陪思源创建编辑器的重活跑，收起要赶在 `remove()` 之前收完，两者约束不同。`.item` 上的 `transition-property: none` 归 `tab-bar`，关掉动画开关时仍然生效——宿主那套 `max-width` 过渡在等宽几何下是「先卡住再猛收」，宁可瞬断。
 - 关闭动画时长会被压到 ≤200ms：宿主的 `remove()` 定时器固定 200ms 且先于插件的动画开始。
 - 没有插件时页签关闭是瞬时收起。宁可瞬断，也不要「卡一下再收」。
 

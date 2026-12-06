@@ -102,6 +102,28 @@
  * 页签高度取 Chrome 垂直页签的 30px（kVerticalTabHeight）；上下居中交给条子的
  * align-items: center，页签间距用 flex gap 8px，不写 item 的上下/左右 margin。
  */
+/*
+ * 顶栏页签条的父容器：宿主每帧给它写内联 padding-left / padding-right，
+ * 把页签条推出 #drag 拖动区。写入是逐帧的，但这个元素自己没有过渡——
+ * 页签条左缘撞上 #drag 左缘那一帧，padding 从 0 直接跳到二十几 px，
+ * 看着就是"闪一下"。侧窗开合、固定/浮动切换都会触发。
+ *
+ * 只过渡 padding：宿主在这个元素上只写这两个属性（外加 visibility）。
+ * 不能写 all —— 那会让它改 visibility 时整条页签淡出，比原来的跳变更花。
+ *
+ * 时长要短：宿主自己就是逐帧写入的，给一个和侧窗等长的过渡等于在逐帧变化上
+ * 再叠一层滞后，侧窗宽度早已到位、内距还在慢慢追（实测晚 82ms）。16ms 只够
+ * 把相邻两帧连起来，既抹掉单帧跳变，又不拖尾。
+ *
+ * 只在固定态生效：浮动态切换由插件的 WAAPI 直接补间（宿主那时只算一次 padding），
+ * 两条一起上会叠加成 176ms 的拖尾。
+ *
+ * 用 :has(> .layout-tab-bar) 定位，不写死 .fn__flex —— 宿主的类名组合不稳定。
+ */
+#layouts .layout:not(.layout--float) .fn__flex:has(> .layout-tab-bar) {
+  transition: padding 16ms linear;
+}
+
 /* 经典页签栏：插件在 classic 下不覆盖任何样式，这一套完全由主题决定。
  * tab-style 是插件拥有的维度，在变体链上和 style 完全等价，可以自由组合；
  * 经典页签是 M3 风格的一部分，所以两个条件都要挂。 */

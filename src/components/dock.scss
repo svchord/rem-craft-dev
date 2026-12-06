@@ -26,7 +26,7 @@
 .layout--float.layout__dockl,
 .layout--float.layout__dockr {
   @include platform.m3-dock-anim-only {
-    @apply shadow-level2 rounded-md;
+    @apply shadow-level3 rounded-md;
   }
 }
 

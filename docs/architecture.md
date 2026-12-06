@@ -847,13 +847,14 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 
 - **几何归插件**：浮动态位置改由 `left` / `right` 表达（取值是实测图标条宽度，写进 `--ts-dock-rail-left/right`），并用 `transform: none !important` 压掉宿主写在内联 `transform` 上的位置。固定态也要压：`togglePin` 不会清掉那条内联值，留着会让固定态的 dock 整体右移一个图标条宽度。
 - **过渡归插件**：`togglePin` 前后各读一次计算样式，用 WAAPI 补间 `width / height / box-shadow / border-radius`。`top` 单独处理——固定态是 `static`、浮动态是 `fixed`，基准不同，纯 CSS 插值不了，只能补差值（切到固定态时临时 `position: relative` 并 `left: auto`）。
-- **外观归主题**：主题只写两端的静态值（`shadow-level0` ↔ `shadow-level2`、`rounded-md`），不声明 `transition`。插件读到什么值就补间什么值，所以换风格、换主题都跟着动。
+- **外观归主题**：主题只写两端的静态值（`shadow-level0` ↔ `shadow-level3`、`rounded-md`），不声明 `transition`。插件读到什么值就补间什么值，所以换风格、换主题都跟着动。
 - **显隐仍归宿主**：hover、右键菜单、`.block__popover`、`#commonMenu`、输入框焦点、全屏的判定全在 `showDock` / `hideDock` 里。插件只在宿主决定之后把硬跳变换成透明度过渡，不维护可见性状态。左右两侧同时平移一个图标条宽度（`translate` 属性，不能用 `transform`——它已被 `!important` 占住），底栏不加位移：宿主的 `transform` 没被压掉，自带 CSS 过渡，再叠一层会打架。
 - **时序归主题**：时长与曲线读元素上的 `--ts-dock-duration` / `--ts-dock-easing`，读不到才回落到插件内置的 200ms + `cubic-bezier(.2, 0, 0, 1)`。主题在 token 层（`src/tokens/_extend.scss`）把这两个变量别名到 `--rc-motion-duration-short4` / `--rc-motion-easing-emphasized`——组件层有守卫测试禁止直接读 `--rc-*`，别名只能在 token 层做。
 - 收起后必须补 `pointer-events: none`：宿主原本靠内联 `translateX` 把面板甩出屏幕，那条被压掉后，透明的面板仍会盖住编辑区吃掉点击。
 - 固定/浮动切换会顺带触发一次 `showDock`。面板本来就可见时不能再从 0 淡入，否则切换过程中会多出一次没来由的闪烁——补间前先比一次当前计算 opacity。
 - 宿主的 `.layout--float` 自带 `opacity` 过渡，会和显隐动画抢同一批属性（动画结束 cancel 时回落到内联值，CSS 过渡还在半路，观感是一帧回吐）。插件只在显隐动画期间把 `transition` 临时置为 `none`，结束后恢复——固定态的开合宽度动画靠的就是这条 transition，不能整条删掉。
 - 过渡锁必须用 WeakMap 记原值，不能存局部变量：动画随时会被下一次显隐 `cancel()`，而 `cancel` 不触发 `onfinish`，局部变量一丢，`transition` 就永久停在 `none`。
+- **中间区跟着动**：宿主只给停靠栏自己加了宽度过渡，中间区（`.layout__center`）是硬跳变。插件在 `togglePin` 前后各读一次中间区的位置，按差值补一段 `margin-left` / `margin-right` / `margin-bottom` 动画。补的是真实布局边距而不是 `transform`：中间区宽度由 flex 重新分配，位移假象会让编辑区内容和边框错位。三个方向按差值绝对值挑一个——一次只切一个栏。
 
 ---
 

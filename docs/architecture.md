@@ -907,7 +907,10 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 - **顶栏页签容器的 padding 也要补**：宿主每帧给页签条的父容器（`#layouts .fn__flex:has(> .layout-tab-bar)`）写内联 `padding-left/right`，把页签条推出 `#drag` 拖动区。开合侧窗时它逐帧重算、跟着走；但固定/浮动切换时它只算一次，中间区位置却由 WAAPI 驱动，两者对不上——页签条会先一步跳到位（实测 padding 只有 2 个值，从 0 硬跳 144）。
   - 插件在 `animatePin` 里按切换前后的计算值补一段 `paddingLeft` 动画，和停靠栏同一组时序。
   - 目标值必须读**内联值**：`original()` 返回后内联已改好，但计算值要等下一帧才更新，那时读两个值相同，补间会被判成"没变化"而跳过。
-  - 主题侧另有一条 `#layouts .layout:not(.layout--float) .fn__flex:has(> .layout-tab-bar) { transition: padding 16ms linear }`，只抹平开合侧窗时的单帧跳变（宿主逐帧写入但元素本身没有过渡）。限定固定态：浮动态由插件 WAAPI 直接补间，两条一起上会叠成 175ms 拖尾。
+  - 现在由 `animateTabPad()` 统一补间，固定/浮动切换和侧窗开合共用同一个入口——两处的 padding 变化本来就一样（转固定/开侧窗 = 144→0，转浮动/关侧窗 = 0→144），分开写观感才对不上。主题侧不再有 padding 过渡。
+  - 目标值按几何推算（`targetTabPad`）：`padding = max(0, dragLeft - hostLeft)`，`hostLeft = 布局左缘 + (侧窗宽 + 接缝宽)`。**不能读宿主的当前内联值当目标**——那是上一个状态留下的（关着的时候还停在 144px），会算成「没变化」而跳过补间。
+  - 起点必须在 `original()` 之前取：宿主的 `togglePin` 会同步改掉 padding，之后再读拿到的已是终值。
+  - 动画结束时把终值写回内联（0 按宿主约定写空串），否则 cancel 会回落到旧值，白补一次。
 - **固定方向要补层级**：浮动态的 dock 是 `position: fixed` + `z-index: 10`，盖在中间区上；切回固定态时宿主把 z-index 清成 `auto`、dock 回到文档流，成为中间区**前面**的兄弟节点——同层级下后出现的 `.layout__center` 画在上面，整段滑回过程都被内容页盖住（实测 56 帧里 18 帧）。插件在 `float → pin` 期间写临时 `z-index: 1`，`restore()` 里撤掉。`pin → float` 不需要：切到浮动态时宿主立刻给了 `z-index: 10`。
 
 ---

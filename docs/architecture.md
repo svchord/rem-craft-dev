@@ -805,16 +805,41 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 
 拆成两个 feature：`tab-bar` 只管几何与配色，`tab-anim` 只管开合动画。分开挂载才能做到「要 Chrome 几何、不要动画」。
 
-- 插件内置「页签栏样式」设置 `tabStyle`（`chrome` / `classic`，值写在 `<html data-ts-tab-style>`）与「页签开合动画」开关 `tabAnim`。两者都在 `baseConfig.features` 里，不依赖主题声明。
+- 插件内置「页签栏样式」设置 `tabStyle`（`chrome` / `classic`，值写在 `<html data-ts-tab-style>`）与「插件页签动画」开关 `tabAnim`。两者都在 `baseConfig.features` 里，不依赖主题声明。
 - 挂载条件：`tab-bar` 是 `when: { tabStyle: 'chrome' }`；`tab-anim` 是 `when: { tabStyle: 'chrome', tabAnim: true }`。`classic` 下两个都卸载，样式表、观察器和 `addTab` 补丁一起回收，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。开关只有 `when` 一处，CSS 里不再写 `:not([data-ts-tab-style='classic'])`。
 - `tabAnim` 开关本身带 `showWhen: { tabStyle: 'chrome' }`：经典样式下不显示，避免出现「开着却没有任何效果」的开关。
+- `tabAnim` 选的是**哪一套过渡**，不是「有没有过渡」：开 = 插件 WAAPI，关 = 纯 CSS（宿主过渡 + `@starting-style`）。所以 `transition-property: none` 必须写在 `tab-anim` 的注入表里（挂载时注入、卸载时回收），不能写进 `tab-bar` 的几何样式——写在几何里会让「关」变成瞬断。
+
+关掉开关时的纯 CSS 分支在 `tab-bar.scss`，用 `:root:not([data-ts-tab-anim])` 守卫（属性由 `tab-anim` feature 写，卸载即移除）：
+
+```scss
+:root:not([data-ts-tab-anim]) #layouts .layout-tab-bar .item:not(.item--readonly) {
+  transition: max-width 200ms cubic-bezier(0, 0, 0.2, 1);
+
+  @starting-style {
+    max-width: 0;
+  }
+}
+```
+
+宿主的过渡只对**关闭**有效：它写内联 `max-width: 0`，从 200 收到 0，有起点有终点。**打开**时新页签一插入就已经是最终宽度，没有可过渡的起点，所以是瞬断——`@starting-style` 正好补上这个缺失的首帧（Chromium 117+ 支持，思源当前是 158）。实测纯 CSS 下新插入的页签从 52.9 长到 199.8，10 个中间宽度。
+
 - 配色只用思源原生的 `--b3-theme-*`，插件不定义也不读取任何主题侧变量：换到任何主题都按该主题自己的配色渲染，不需要主题配合。
 
 思源关闭页签时只写一条内联 `max-width: 0`，200ms 后才 `remove()`：等宽几何下页签真实宽度由 flex 分出来、远小于 232，`max-width` 收到 0 的前半程根本没有位移，只用 CSS 过渡会变成「先卡住再猛收」。
 
 - 插件在 `.layout-tab-bar`（非 `--readonly` 条）上挂 `MutationObserver`：属性变化里出现 `style.maxWidth === '0px'` 的 `.item` 视为关闭，子节点新增的 `.item` 视为打开。
 - 关闭时把 `max-width` 换成显式 `width`，从当前实测宽度收到 0，同时把 `margin-right` 收到 `-gap`——条子的 flex gap 也在同一段过渡里收掉，元素被移除那一帧才不会整体平移。打开时反向：新页签先按到 0，再放回实测宽度，邻居靠 `flex-shrink` 跟着连续伸缩。
-- 时长与曲线由 `tab-anim.ts` 的常量持有（展开/收起各一组），不读主题侧变量：展开要陪思源创建编辑器的重活跑，收起要赶在 `remove()` 之前收完，两者约束不同。`.item` 上的 `transition-property: none` 归 `tab-bar`，关掉动画开关时仍然生效——宿主那套 `max-width` 过渡在等宽几何下是「先卡住再猛收」，宁可瞬断。
+- 时长与曲线由 `tab-anim.ts` 的常量持有（展开/收起各一组），不读主题侧变量：展开要陪思源创建编辑器的重活跑，收起要赶在 `remove()` 之前收完，两者约束不同。
+
+插件过渡相比宿主过渡多解决三件事，关掉开关就会退回这些行为：
+
+|          | 宿主 `max-width` 过渡                                          | 插件 WAAPI                                 |
+| -------- | -------------------------------------------------------------- | ------------------------------------------ |
+| 起点     | 从 `max-width`（恒 200）收到 0，页签被 flex 压窄时前半程无位移 | 从实测宽度收，立即有位移                   |
+| flex gap | 不在过渡范围，`remove()` 时后移所有页签 6px                    | `margin-right` 收到 `-gap`，同段过渡里收掉 |
+| 关闭按钮 | 宽度过 84px 时容器查询直接 `display: none`                     | `--ts-right-alpha` 按进度淡出              |
+
 - 关闭动画时长会被压到 ≤200ms：宿主的 `remove()` 定时器固定 200ms 且先于插件的动画开始。
 - 没有插件时页签关闭是瞬时收起。宁可瞬断，也不要「卡一下再收」。
 

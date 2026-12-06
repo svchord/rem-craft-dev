@@ -883,6 +883,7 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 - 宿主的 `.layout--float` 自带 `opacity` 过渡，会和显隐动画抢同一批属性（动画结束 cancel 时回落到内联值，CSS 过渡还在半路，观感是一帧回吐）。插件只在显隐动画期间把 `transition` 临时置为 `none`，结束后恢复——固定态的开合宽度动画靠的就是这条 transition，不能整条删掉。
 - 过渡锁必须用 WeakMap 记原值，不能存局部变量：动画随时会被下一次显隐 `cancel()`，而 `cancel` 不触发 `onfinish`，局部变量一丢，`transition` 就永久停在 `none`。
 - **中间区跟着动**：宿主只给停靠栏自己加了宽度过渡，中间区（`.layout__center`）是硬跳变。插件在 `togglePin` 前后各读一次中间区的位置，按差值补一段 `margin-left` / `margin-right` / `margin-bottom` 动画。补的是真实布局边距而不是 `transform`：中间区宽度由 flex 重新分配，位移假象会让编辑区内容和边框错位。三个方向按差值绝对值挑一个——一次只切一个栏。
+- **固定方向要补层级**：浮动态的 dock 是 `position: fixed` + `z-index: 10`，盖在中间区上；切回固定态时宿主把 z-index 清成 `auto`、dock 回到文档流，成为中间区**前面**的兄弟节点——同层级下后出现的 `.layout__center` 画在上面，整段滑回过程都被内容页盖住（实测 56 帧里 18 帧）。插件在 `float → pin` 期间写临时 `z-index: 1`，`restore()` 里撤掉。`pin → float` 不需要：切到浮动态时宿主立刻给了 `z-index: 10`。
 
 ---
 

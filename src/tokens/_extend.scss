@@ -19,4 +19,10 @@
    * 让主题成为唯一真源；组件层不读 --rc-*，所以只能在这一层做别名。 */
   --ts-dock-duration: var(--rc-motion-duration-short4);
   --ts-dock-easing: var(--rc-motion-easing-emphasized);
+
+  /* 顶栏页签容器的 padding 过渡：宿主逐帧写内联 padding 把页签条推出 #drag，
+   * 元素本身没有过渡，撞上边缘那一帧会硬跳二十几 px。这里只抹平单帧，
+   * 时长要远短于侧窗自己的动画，否则内距会拖在后面追（实测 80ms 会晚 82ms）。 */
+  --ts-tab-pad-duration: 16ms;
+  --ts-tab-pad-easing: linear;
 }

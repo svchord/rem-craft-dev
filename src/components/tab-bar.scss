@@ -120,8 +120,8 @@
  *
  * 用 :has(> .layout-tab-bar) 定位，不写死 .fn__flex —— 宿主的类名组合不稳定。
  */
-#layouts .layout:not(.layout--float) .fn__flex:has(> .layout-tab-bar) {
-  transition: padding 16ms linear;
+#layouts:not(:has(> .fn__flex > .layout--float)) .fn__flex:has(> .layout-tab-bar) {
+  transition: padding var(--ts-tab-pad-duration, 16ms) var(--ts-tab-pad-easing, linear);
 }
 
 /* 经典页签栏：插件在 classic 下不覆盖任何样式，这一套完全由主题决定。

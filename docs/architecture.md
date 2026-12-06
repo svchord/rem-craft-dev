@@ -843,6 +843,23 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 - 关闭动画时长会被压到 ≤200ms：宿主的 `remove()` 定时器固定 200ms 且先于插件的动画开始。
 - 没有插件时页签关闭是瞬时收起。宁可瞬断，也不要「卡一下再收」。
 
+### 10.6.2 停靠栏过渡的时序契约
+
+四段动画的时长与曲线全部由主题侧变量决定，插件只提供兜底值：
+
+| 变量                    | 默认                                   | 作用                                                    |
+| ----------------------- | -------------------------------------- | ------------------------------------------------------- |
+| `--ts-dock-duration`    | `--rc-motion-duration-short4`（200ms） | 固定/浮动切换、侧窗开合、中间区补间、页签容器 padding   |
+| `--ts-dock-easing`      | `--rc-motion-easing-emphasized`        | 同上                                                    |
+| `--ts-tab-pad-duration` | `16ms`                                 | 主题侧那条 padding CSS 过渡（只抹平开合侧窗的单帧跳变） |
+| `--ts-tab-pad-easing`   | `linear`                               | 同上                                                    |
+
+插件在 `timingOf()` 里读前两个变量，读不到就用内置的 `200ms` + `cubic-bezier(0.2, 0, 0, 1)`。
+
+**侧窗开合的宽度由插件接管**，不再交给宿主的 `.layout__dockl { transition: width 80ms }`——那条写死在 base.css 里，主题改不了。做法是包住 `toggleModel` 抢一份内联尺寸快照（点击图标走的是它，不是 `showDock`；宽度在它内部就改好了），再在 `showDock`/`hideDock` 的补丁里把 width/height 并进同一条 WAAPI 动画。
+
+两个守卫要同时放宽，否则固定态开合会被判定成「宿主什么都没做」直接返回：宿主那条路径只改内联 width/height，`opacity` 全程不变，所以 `opacityChanged` 和 `sizeChanged` 要分开判断。
+
 ### 10.7 页签内部布局
 
 内部几何逐项对齐 Chrome 的 `Tab::Layout`（`chrome/browser/ui/views/tabs/tab.cc`），全部换算到「可见页签」坐标（Chrome 的 tab 视图比可见页签左右各宽 12，是底部凹弧的外扩区）：

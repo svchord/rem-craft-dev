@@ -553,16 +553,17 @@ for (const [family, palette] of Object.entries(families)) {
 
 ### 7.1 维度与变体
 
-| 维度         | 属性                      | 改什么                             | 实现                                                        |
-| ------------ | ------------------------- | ---------------------------------- | ----------------------------------------------------------- |
-| 风格         | `data-rc-style`           | 角色取值                           | 变体 `opt:style:<value>`                                    |
-| 顶栏页签     | `data-ts-tab-style`       | 页签实现（**插件拥有**）           | 插件内置 feature `tab-bar`；`chrome` 缺省 / `classic`       |
-| 全局底色     | `data-rc-app-background`  | 最底层窗口底色                     | `primary` 默认（`#d3e3fd`）/ `surface`（`#f0f4f9`）         |
-| 侧边窗口底色 | `data-rc-side-background` | 侧边窗口底色                       | `on` 默认（`#f0f4f9`）/ `off` 透明                          |
-| 侧边窗口合并 | `data-rc-side-merge`      | 侧边窗口与内容页共用一个圆角外轮廓 | 开关：默认开 / 关                                           |
-| 明暗         | `data-theme-mode`         | 颜色                               | Token 自动切换，不是变体                                    |
-| 密度         | `data-ui-density`         | 组件尺寸                           | 由思源自己的 `--b3-ui-*` 驱动，主题不接管                   |
-| 平台         | `data-backend`            | 组件集合                           | 变体 `p:desktop` / `p:mobile` / `p:windows`（单条 utility） |
+| 维度         | 属性                      | 改什么                                  | 实现                                                        |
+| ------------ | ------------------------- | --------------------------------------- | ----------------------------------------------------------- |
+| 风格         | `data-rc-style`           | 角色取值                                | 变体 `opt:style:<value>`                                    |
+| 顶栏页签     | `data-ts-tab-style`       | 页签实现（**插件拥有**）                | 插件内置 feature `tab-bar`；`chrome` 缺省 / `classic`       |
+| 停靠栏过渡   | `data-ts-dock-anim`       | 固定/浮动切换是否带过渡（**插件拥有**） | 插件内置 feature `dock-anim`；默认 off，开启才写属性        |
+| 全局底色     | `data-rc-app-background`  | 最底层窗口底色                          | `primary` 默认（`#d3e3fd`）/ `surface`（`#f0f4f9`）         |
+| 侧边窗口底色 | `data-rc-side-background` | 侧边窗口底色                            | `on` 默认（`#f0f4f9`）/ `off` 透明                          |
+| 侧边窗口合并 | `data-rc-side-merge`      | 侧边窗口与内容页共用一个圆角外轮廓      | 开关：默认开 / 关                                           |
+| 明暗         | `data-theme-mode`         | 颜色                                    | Token 自动切换，不是变体                                    |
+| 密度         | `data-ui-density`         | 组件尺寸                                | 由思源自己的 `--b3-ui-*` 驱动，主题不接管                   |
+| 平台         | `data-backend`            | 组件集合                                | 变体 `p:desktop` / `p:mobile` / `p:windows`（单条 utility） |
 
 配色不是独立维度：各风格的品牌词汇不同，配色天然属于风格。
 
@@ -803,7 +804,7 @@ const high = new SchemeTonalSpot(hct, isDark, 1.0);
 Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归插件，不归主题：换任何主题装上插件就有同一套页签。
 
 - 插件内置 `tab-bar` feature，自带「页签栏样式」设置（`chrome` / `classic`），值写在 `<html data-ts-tab-style>`。它在 `baseConfig.features` 里，不依赖主题声明。
-- `chrome` 下插件注入 `tab-bar.css`（选择器 `:root:not([data-ts-tab-style="classic"])`）并挂开合动画；`classic` 下**整份 CSS 不匹配、动画直接跳过**，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。
+- 挂载条件是 `when: { tabStyle: 'chrome' }`：`classic` 下整个 feature 卸载，样式表、观察器和 `addTab` 补丁一起回收，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。开关只有 `when` 一处，CSS 里不再写 `:not([data-ts-tab-style='classic'])`。
 - 配色只用思源原生的 `--b3-theme-*`，插件不定义也不读取任何主题侧变量：换到任何主题都按该主题自己的配色渲染，不需要主题配合。
 
 思源关闭页签时只写一条内联 `max-width: 0`，200ms 后才 `remove()`：等宽几何下页签真实宽度由 flex 分出来、远小于 232，`max-width` 收到 0 的前半程根本没有位移，只用 CSS 过渡会变成「先卡住再猛收」。
@@ -839,6 +840,18 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 - 经典风格还要把 base.css 的 `margin-left: -8px` 归零：那个 -8 原本是靠 item 的 `margin 4` 加条子 `padding 4` 抵消的，这两处被清掉后「+」会贴在最后一个页签上（间距 0），归零后回到 8，和页签之间的 gap 一致。
 - 正在收起的页签（`data-theme-tab-closing`）要排除在藏 × 之外，否则宽度掉到 84 以下时标题会突然多出一截空间再继续收。
 - `border-b-0` 必须写在无条件的规则上，不能只挂在某个变体里：base.css 给 `.layout-tab-bar` 画了 `1px solid var(--b3-theme-background-light)` 的底线，思源只用 `.layout__wnd--left/center/right > [data-type=wnd] > .fn__flex > .layout-tab-bar` 把它刷成透明，DOM 层级一变（浮动窗口、多窗口）就会漏出可见横线。
+
+### 10.8 停靠栏固定/浮动过渡
+
+插件内置 `dock-anim` feature，自带「停靠栏固定/浮动过渡」开关（默认开）。开启时插件在 `<html>` 写 `data-ts-dock-anim="on"`，主题据此叠加 M3 外观；插件本身不读任何 `--rc-*`，所以换任何主题、任何风格都成立。
+
+- **几何归插件**：浮动态位置改由 `left` / `right` 表达（取值是实测图标条宽度，写进 `--ts-dock-rail-left/right`），并用 `transform: none !important` 压掉宿主写在内联 `transform` 上的位置。固定态也要压：`togglePin` 不会清掉那条内联值，留着会让固定态的 dock 整体右移一个图标条宽度。
+- **过渡归插件**：`togglePin` 前后各读一次计算样式，用 WAAPI 补间 `width / height / box-shadow / border-radius`。`top` 单独处理——固定态是 `static`、浮动态是 `fixed`，基准不同，纯 CSS 插值不了，只能补差值（切到固定态时临时 `position: relative` 并 `left: auto`）。
+- **外观归主题**：主题只写两端的静态值（`shadow-level0` ↔ `shadow-level2`、`rounded-md`），不声明 `transition`。插件读到什么值就补间什么值，所以换风格、换主题都跟着动。
+- **显隐仍归宿主**：hover、右键菜单、`.block__popover`、`#commonMenu`、输入框焦点、全屏的判定全在 `showDock` / `hideDock` 里。插件只在宿主决定之后把硬跳变换成 200ms 的透明度过渡，不维护可见性状态。
+- 收起后必须补 `pointer-events: none`：宿主原本靠内联 `translateX` 把面板甩出屏幕，那条被压掉后，透明的面板仍会盖住编辑区吃掉点击。
+- 固定/浮动切换会顺带触发一次 `showDock`。面板本来就可见时不能再从 0 淡入，否则切换过程中会多出一次没来由的闪烁——补间前先比一次当前计算 opacity。
+- 宿主的 `.layout--float` 自带 `opacity` 过渡，会和显隐动画抢同一批属性（动画结束 cancel 时回落到内联值，CSS 过渡还在半路，观感是一帧回吐）。插件只在显隐动画期间把 `transition` 临时置为 `none`，结束后恢复——固定态的开合宽度动画靠的就是这条 transition，不能整条删掉。
 
 ---
 

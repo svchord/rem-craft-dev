@@ -1,4 +1,15 @@
 /*
+ * 思源用内联 style 把按钮条的最小宽度写死成两个按钮之和（56px），它不知道
+ * 右侧还加了 8px 内距。页签一多，按钮条被压到 56px，扣掉内距只剩 48px，
+ * .item--readonly 的 overflow:hidden 就把下拉按钮裁掉 8px。
+ * 内联样式只能用 !important 盖。chrome 需要 56+8=64，classic 还有 4px 左内距，
+ * 取 72 同时覆盖两种模式。放在主题里是因为 classic 下插件的页签样式整份不加载。
+ */
+#layouts .layout-tab-bar--readonly {
+  @apply opt:style:m3:(important-min-w-[72px]);
+}
+
+/*
  * 页签有两类，选择器都叫 .layout-tab-bar，但语义不同：
  * - 顶栏文档页签（#layouts）：Obsidian 式页签，几何取自 Obsidian app.css 的 .workspace-tab-header。
  * - 其余所有 .layout-tab-bar（设置弹窗、历史弹窗、资源弹窗、数据库视图等）：M3 primary tabs。

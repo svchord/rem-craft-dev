@@ -883,6 +883,10 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 - 宿主的 `.layout--float` 自带 `opacity` 过渡，会和显隐动画抢同一批属性（动画结束 cancel 时回落到内联值，CSS 过渡还在半路，观感是一帧回吐）。插件只在显隐动画期间把 `transition` 临时置为 `none`，结束后恢复——固定态的开合宽度动画靠的就是这条 transition，不能整条删掉。
 - 过渡锁必须用 WeakMap 记原值，不能存局部变量：动画随时会被下一次显隐 `cancel()`，而 `cancel` 不触发 `onfinish`，局部变量一丢，`transition` 就永久停在 `none`。
 - **中间区跟着动**：宿主只给停靠栏自己加了宽度过渡，中间区（`.layout__center`）是硬跳变。插件在 `togglePin` 前后各读一次中间区的位置，按差值补一段 `margin-left` / `margin-right` / `margin-bottom` 动画。补的是真实布局边距而不是 `transform`：中间区宽度由 flex 重新分配，位移假象会让编辑区内容和边框错位。三个方向按差值绝对值挑一个——一次只切一个栏。
+- **顶栏页签容器的 padding 也要补**：宿主每帧给页签条的父容器（`#layouts .fn__flex:has(> .layout-tab-bar)`）写内联 `padding-left/right`，把页签条推出 `#drag` 拖动区。开合侧窗时它逐帧重算、跟着走；但固定/浮动切换时它只算一次，中间区位置却由 WAAPI 驱动，两者对不上——页签条会先一步跳到位（实测 padding 只有 2 个值，从 0 硬跳 144）。
+  - 插件在 `animatePin` 里按切换前后的计算值补一段 `paddingLeft` 动画，和停靠栏同一组时序。
+  - 目标值必须读**内联值**：`original()` 返回后内联已改好，但计算值要等下一帧才更新，那时读两个值相同，补间会被判成"没变化"而跳过。
+  - 主题侧另有一条 `#layouts .layout:not(.layout--float) .fn__flex:has(> .layout-tab-bar) { transition: padding 16ms linear }`，只抹平开合侧窗时的单帧跳变（宿主逐帧写入但元素本身没有过渡）。限定固定态：浮动态由插件 WAAPI 直接补间，两条一起上会叠成 175ms 拖尾。
 - **固定方向要补层级**：浮动态的 dock 是 `position: fixed` + `z-index: 10`，盖在中间区上；切回固定态时宿主把 z-index 清成 `auto`、dock 回到文档流，成为中间区**前面**的兄弟节点——同层级下后出现的 `.layout__center` 画在上面，整段滑回过程都被内容页盖住（实测 56 帧里 18 帧）。插件在 `float → pin` 期间写临时 `z-index: 1`，`restore()` 里撤掉。`pin → float` 不需要：切到浮动态时宿主立刻给了 `z-index: 10`。
 
 ---

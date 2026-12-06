@@ -89,10 +89,9 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
     @apply opt:style:m3:side-merge:on:(rounded-bl-md);
   }
 
-  /* 只有左右分屏时右列才不贴窗口右边缘，右上/右下角才成立。 */
-  &:has(> .layout__resize--lr):not(
-      :has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))
-    ) {
+  /* 右栏没开时内容页贴着窗口右边缘，右上/右下要圆；右栏开了由 dock 接管，保持直角。
+   * 单栏时 :last-child 就是唯一一栏，不能再要求"有内部分隔条"才补角。 */
+  &:not(:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))) {
     > :last-child > :first-child .layout-tab-container {
       @apply opt:style:m3:side-merge:on:(rounded-tr-md);
     }

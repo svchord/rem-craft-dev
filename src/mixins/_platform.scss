@@ -21,3 +21,16 @@
     @content;
   }
 }
+
+/* 只在插件 dock-anim 功能开启、且 m3 风格下生效。
+ *
+ * 维度登记在 unocss/options.ts 的 PLUGIN_OPTION_DEFAULTS（默认 off），属性由插件的
+ * 内置开关写；opt:dock-anim:on: 变体只能带 @apply，包不住整块规则和裸声明，
+ * 这类地方用这个 mixin，块内一律写不带变体的 @apply。
+ * 选择器形状必须和 variants.ts 的 optionCondition 一致：[data-ts-dock-anim="on"]。 */
+@mixin m3-dock-anim-only {
+  :root:not([data-rc-style])[data-ts-dock-anim='on'] &,
+  :root[data-rc-style='m3'][data-ts-dock-anim='on'] & {
+    @content;
+  }
+}

@@ -1,4 +1,5 @@
 @use '../mixins/dock-side' as dock-side;
+@use '../mixins/platform' as platform;
 
 /* 侧边窗口底色：surface-container（#f0f4f9），和编辑区白色形成层级。 */
 .layout__dockl,
@@ -6,6 +7,33 @@
   @apply opt:style:m3:(bg-surface-container);
   @apply opt:style:m3:side-background:transparent:(bg-transparent);
   @apply opt:style:m3:side-background:surface:(bg-surface);
+}
+
+/*
+ * 停靠栏固定/浮动的 M3 外观。
+ *
+ * 过渡本身由插件的 dock-anim 内置功能驱动（它在切换瞬间读实际计算值再补间），
+ * 所以主题只要把两端的静态值写成 M3 即可，不需要声明 transition。
+ * 插件没装或开关关闭时这里不命中，dock 保持宿主的默认外观。
+ */
+.layout__dockl:not(.layout--float),
+.layout__dockr:not(.layout--float) {
+  @include platform.m3-dock-anim-only {
+    @apply shadow-level0;
+  }
+}
+
+.layout--float.layout__dockl,
+.layout--float.layout__dockr {
+  @include platform.m3-dock-anim-only {
+    @apply shadow-level2 rounded-md;
+  }
+}
+
+.layout--float.layout__dockb {
+  @include platform.m3-dock-anim-only {
+    @apply rounded-md;
+  }
 }
 
 /* 停靠栏：M3 square icon button，32dp 容器 / 18dp 图标。 */

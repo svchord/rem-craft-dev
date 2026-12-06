@@ -30,6 +30,10 @@ export const OPTION_DEFAULTS = {
  */
 export const PLUGIN_OPTION_DEFAULTS = {
   'tab-style': 'chrome',
+  /* 默认 off：属性缺失表示插件没装或开关没开，主题就不该套用这套过渡。
+     和 tab-style 的 chrome 默认不同——那个是「插件装了就是 chrome」，
+     这个是「必须显式开启才有」。 */
+  'dock-anim': 'off',
 } as const;
 
 /** 全部维度及其属性前缀，供变体生成器逐项解析。 */

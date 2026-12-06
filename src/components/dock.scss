@@ -136,6 +136,16 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   }
 }
 
+/*
+ * 宿主在面板展开 300ms 后才把分隔条从 fn__none 里放出来（TIMEOUT_TRANSITION），
+ * 那 2px 会在这时才从中间区扣掉——宽度动画早已结束，内容整体右移一下，
+ * 分隔条本身也是凭空出现。面板一可见就让它留在布局里，和其他元素同帧起跑。
+ */
+.layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) + .layout__resize--lr,
+.layout__resize--lr:has(+ .layout__dockr:not(.layout--float):has(> .fn__flex-1:not(.fn__none))) {
+  @apply important-block;
+}
+
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
 .layout__resize--lr {
   @apply opt:style:m3:side-merge:on:(

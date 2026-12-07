@@ -250,6 +250,29 @@ describe('components / B2 B15 B16 B23 component style guards', () => {
     expect(violations).toEqual([]);
   });
 
+  /* :has() 里嵌套 :has() 是无效选择器：Chromium 不报错，直接把**整条规则**丢掉，
+   * 连逗号列表里的其他分支一起陪葬。dock.scss 那条「让分隔条留在布局里」的规则
+   * 就这么静默失效了很久——选择器写对了、构建通过、产物里有，但浏览器里从来没生效。
+   * 静态扫源码抓不到（要判断括号嵌套），所以直接编译一遍再检查产物里的规则数。 */
+  it('never nests :has() inside :has()', () => {
+    const violations = collectScss(componentsDir).filter((file) => {
+      const css = stripComments(compile(file, { loadPaths: [join(repoRoot, 'node_modules')] }).css);
+      // 逐个 :has( 扫它的括号内容，里面再出现 :has( 就是嵌套。
+      for (let i = 0; i < css.length; i++) {
+        if (!css.startsWith(':has(', i)) continue;
+        let depth = 0;
+        let j = i + 4;
+        for (; j < css.length; j++) {
+          if (css[j] === '(') depth++;
+          else if (css[j] === ')' && --depth === 0) break;
+        }
+        if (css.slice(i + 5, j).includes(':has(')) return true;
+      }
+      return false;
+    });
+    expect(violations).toEqual([]);
+  });
+
   it('never uses numeric spacing scale utilities', () => {
     const numericScale = /(^|[\s"'@])(?:-)?(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y)-\d+(?![\w-])/;
     const violations = files.filter((file) => numericScale.test(stripComments(readFileSync(file, 'utf8'))));

@@ -10,33 +10,6 @@
 }
 
 /*
- * 关侧窗时宿主立刻把面板塞进 fn__none，dock 宽度还要 80ms 才收到 0。
- * 这段收尾里 dock 是一条几像素宽的窄条，比内容页深一档的底色单独杵在那里，
- * 就是左下角那条竖线。
- *
- * 不能靠改底色或改 transition 解决：前者会让整段收窄过程消失，后者会顶掉
- * 宿主的 width 过渡（宽度不跳变正是靠它）。用 animation 淡出——它和 transition
- * 互不干扰，宽度动画原样跑完，只是窄条在最后 45% 里一起淡掉。 */
-@keyframes dock-fade-out {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.layout__dockl:not(.layout--float),
-.layout__dockr:not(.layout--float) {
-  &:not(:has(> .fn__flex-1:not(.fn__none))) {
-    @include platform.m3-side-merge-only {
-      animation: dock-fade-out 80ms linear forwards;
-    }
-  }
-}
-
-/*
  * 停靠栏固定/浮动的 M3 外观。
  *
  * 过渡本身由插件的 dock-anim 内置功能驱动（它在切换瞬间读实际计算值再补间），

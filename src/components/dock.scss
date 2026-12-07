@@ -95,14 +95,13 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   @apply opt:style:m3:side-merge:on:(rounded-md rounded-l-none);
 }
 
+/* 中心区圆角无条件生效。
+ *
+ * 融合开启时它的顶部落在标题行（透明），圆角看不出来，编辑区自己另有一套角；
+ * 融合关闭时它的顶部就是页签栏那一行——圆角正好落在页签栏上，编辑区保持直角。
+ * 两种布局下同一个属性落在不同元素上，观感才是各自想要的。 */
 .layout__center {
   @apply opt:style:m3:side-merge:on:(rounded-md);
-
-  /* 融合关闭时编辑区顶部两角不该是圆的：页签条是工具栏下面独立的一行，
-     圆角会切进它。base.css 给 .layout__center 自带 12px，必须显式压平。 */
-  @include platform.m3-side-merge-unmerged {
-    @apply rounded-t-none;
-  }
 }
 
 @include dock-side.dock-side-open('l') {

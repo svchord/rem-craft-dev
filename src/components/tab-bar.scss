@@ -26,9 +26,7 @@
  * outline 不参与布局，不占宽高，也不会被条子的 overflow 裁掉。
  * 画在内侧（offset -1px）贴着页签边缘走。 */
 #layouts .layout-tab-bar .item--focus {
-  @include platform.m3-toolbar-unmerged {
-    @apply outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px];
-  }
+  @apply opt:style:m3:body:not-merged:(outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]);
 
   /* 宿主的 .item 是 transition: var(--b3-transition)，而 --b3-transition 的值是
    * "all .2s ..."——transition-property 为 all，outline-width 和 outline-style

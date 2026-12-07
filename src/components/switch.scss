@@ -19,7 +19,7 @@
   $state: scale.rc-scale(40px, $ratio);
   $center-off: scale.rc-scale(8px, $ratio) - $border + math.div($off, 2);
   $center-on: $track-w - $border - scale.rc-scale(4px, $ratio) - math.div($on, 2);
-  $variant: if($platform, 'opt:style:m3:platform:#{$platform}:', 'opt:style:m3:');
+  $variant: if($platform, 'opt:style:m3:body:#{$platform}:', 'opt:style:m3:');
 
   @apply #{$variant}(
     relative box-border w-[#{$track-w}] h-[#{$track-h}] rounded-full

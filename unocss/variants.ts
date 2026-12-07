@@ -10,6 +10,30 @@ export interface Dimension {
   build(match: RegExpMatchArray): ((selector: string) => string) | null;
 }
 
+/**
+ * `body:` 变体取值的映射表。
+ *
+ * 宿主把状态写成 `body--<name>` 的 class，直接暴露给调用点有三个问题：
+ * 名字长（body:not-toolbar-hide: 双重否定）、和实现细节耦合、组语义（桌面/移动）
+ * 在类名里看不出来。这里统一成一张表，调用点只写左边那列。
+ *
+ * 值可以是多个 class——平台组会展开成三个，它们由宿主互斥地挂载。
+ * 未登记的取值不在这里兜底：build 返回 null，UnoCSS 会报未知 utility，
+ * 比静默生成一个永不命中的选择器好排查。
+ */
+export const BODY_STATES: Record<string, readonly string[]> = {
+  /** 平台组：桌面三平台。 */
+  desktop: ['windows', 'linux', 'mac'],
+  /** 平台组：移动三端。 */
+  mobile: ['android', 'ios', 'harmony'],
+  /** 顶栏融合开启（宿主把工具栏并进标题栏）。 */
+  merged: ['toolbar-hide'],
+  /** 全屏。 */
+  fullscreen: ['fullscreen'],
+  /** 触摸输入（移动端软键盘场景）。 */
+  touch: ['touch-input'],
+};
+
 export function createDimensionVariants(optionDefaults: Record<string, string>, prefixes: Record<string, string>) {
   /**
    * 单条件片段（不含 :root），多条件时拼成复合选择器。
@@ -25,19 +49,31 @@ export function createDimensionVariants(optionDefaults: Record<string, string>, 
 
   const dimensions: Dimension[] = [
     {
-      /* 用 platform 全称而不是 p：p: 会和 UnoCSS 的 padding 简写撞车，
-       * 拼错时会被当成 padding 工具类静默生成，不报错也看不出问题。 */
-      pattern:
-        /^platform:((?:desktop|mobile|windows|linux|mac|android|ios|harmony)(?::(?:desktop|mobile|windows|linux|mac|android|ios|harmony))*):(?<rest>.+)$/,
+      /* 宿主挂在 body 上的 class 条件，取值查 BODY_STATES。
+       *
+       * 产物一律是 body 的**后代**选择器（和 opt: 的复合选择器不同：body 是 html
+       * 的子元素，条件不可能和 :root 合到同一个元素上）。
+       *
+       * not- 前缀取反：body:not-merged:。用语义名（merged）而不是双重否定的
+       * 类名拼写（not-toolbar-hide），调用点读起来就是"未融合"这个意思。 */
+      pattern: /^body:(not-)?([a-z][a-z0-9-]*):(?<rest>.+)$/,
       build(match) {
-        const platforms = match[1] as string;
-        const groups: Record<string, string[]> = {
-          desktop: ['windows', 'linux', 'mac'],
-          mobile: ['android', 'ios', 'harmony'],
-        };
-        const list = [...new Set(platforms.split(':').flatMap((platform) => groups[platform] ?? [platform]))];
-        /* 必须带 body 元素前缀：手写端一律写 body.body--*，两边产物要一致。 */
-        return (selector) => ':is(' + list.map((platform) => 'body.body--' + platform).join(', ') + ') ' + selector;
+        const negated = match[1] === 'not-';
+        const value = match[2] as string;
+        const names = BODY_STATES[value];
+        /* 未登记的取值返回 null，让 UnoCSS 报未知 utility。若兜底成"原样当 class 名"，
+         * 拼错（body:mergd:）会静默生成一个永不命中的选择器，和本仓库其它守卫
+         * 的口径一致：宁可构建失败，也不要产物里躺着不生效的规则。 */
+        if (names === undefined) return null;
+        const classes = names.map((name) => 'body--' + name);
+        /* 取反要逐个 :not()，不能写成 :not(:is(...))：宿主不会同时挂多个平台
+         * class，逐个写更贴近实际结构，也避免 :is 在取反时的优先级歧义。 */
+        const condition = negated
+          ? classes.map((cls) => 'body:not(.' + cls + ')').join('')
+          : classes.length === 1
+            ? 'body.' + classes[0]
+            : ':is(' + classes.map((cls) => 'body.' + cls).join(', ') + ')';
+        return (selector) => condition + ' ' + selector;
       },
     },
     {

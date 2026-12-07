@@ -1,9 +1,12 @@
 /*
  * 风格与平台条件的唯一 SCSS 入口。
  *
- * UnoCSS 的 platform: 变体只能作用于 @apply 里的 utility，包不住整块规则
- * 和裸声明。这类地方用这两个 mixin，块内一律写不带变体的 @apply。
+ * UnoCSS 的 body: 变体只能作用于 @apply 里的 utility，包不住整块规则和裸声明。
+ * 这类地方用这些 mixin，块内一律写不带变体的 @apply。
  * 必须在组件规则内用（依赖 &）。
+ *
+ * 注意：变体能表达的条件优先用变体（opt:style:m3:body:mobile:(...)），
+ * mixin 只用于变体够不到的场合（裸声明、整块规则）。
  */
 
 /* 只在 m3 风格、任意平台生效。 */
@@ -56,17 +59,6 @@
 @mixin m3-side-merge-only {
   :root:not([data-rc-style]):not([data-rc-side-merge]) &,
   :root[data-rc-style='m3']:not([data-rc-side-merge]) & {
-    @content;
-  }
-}
-
-/* 只在 m3 风格、顶栏融合**关闭**时生效。
- *
- * 融合关闭时页签条是工具栏下面独立的一行，页签需要有明确的边界；融合开启后
- * 页签条和编辑区连成一块，画边线会把接缝切断。 */
-@mixin m3-toolbar-unmerged {
-  :root:not([data-rc-style]) body:not(.body--toolbar-hide) &,
-  :root[data-rc-style='m3'] body:not(.body--toolbar-hide) & {
     @content;
   }
 }

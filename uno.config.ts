@@ -45,13 +45,17 @@ function assertDimensionsDeclared<T extends Record<string, string>>(defaults: T)
         continue;
       }
       if (!/\.(scss|css)$/.test(entry.name)) continue;
-      // opt: 后可跟多对 name:value:（如 opt:a:x:b:y:），逐对收集。
-      // platform 是平台变体前缀（platform:mobile:），不是选项维度，跳过；
-      // 其余未登记名字仍报错。
+      /* opt: 后可跟多对 name:value:（如 opt:a:x:b:y:），逐对收集。
+       *
+       * body 是**独立变体前缀**，不是选项维度：它的值不来自 options.ts，而是
+       * 平台组名或宿主 body class。混在 opt: 的链里时会被当成维度对扫出来
+       * （body:not-toolbar-hide: → 维度 "body"），误报未登记。
+       * 这里按名字跳过；取值校验在 variants.ts 的 pattern 里。 */
+      const VARIANT_PREFIXES = new Set(['body']);
       for (const block of readFileSync(path, 'utf8').matchAll(/opt:((?:[a-z0-9-]+:[a-z0-9-]+:)+)/g)) {
         const pairs = block[1].split(':').filter(Boolean);
         for (let i = 0; i < pairs.length; i += 2) {
-          if (pairs[i] !== 'platform') used.add(pairs[i]);
+          if (!VARIANT_PREFIXES.has(pairs[i])) used.add(pairs[i]);
         }
       }
     }

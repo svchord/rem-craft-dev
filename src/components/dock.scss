@@ -102,20 +102,29 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
  * 两种布局下同一个属性落在不同元素上，观感才是各自想要的。 */
 .layout__center {
   @apply opt:style:m3:side-merge:on:(rounded-md);
-}
 
-@include dock-side.dock-side-open('l') {
-  + .layout__resize + .layout__center {
-    @include platform.m3-side-merge-merged {
-      @apply rounded-l-none;
+  /* 开关侧窗时圆角在 0 和 12px 之间切换，不补间就是硬跳。
+     --ts-dock-* 是停靠栏过渡的时序契约，插件动画读的也是同一对值，
+     两边因此同帧起跑、同时收尾。 */
+  @include platform.m3-side-merge-only {
+    transition: border-radius var(--ts-dock-duration) var(--ts-dock-easing);
+
+    .layout-tab-container {
+      transition: border-radius var(--ts-dock-duration) var(--ts-dock-easing);
     }
   }
 }
 
-.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
-  @include platform.m3-side-merge-merged {
-    @apply rounded-r-none;
+/* 侧窗打开时中心区清掉那一侧的内侧圆角——和 dock 的 rounded-r-none 是一件事，
+ * 都属于横向合并，和顶栏融合无关。 */
+@include dock-side.dock-side-open('l') {
+  + .layout__resize + .layout__center {
+    @apply opt:style:m3:side-merge:on:(rounded-l-none);
   }
+}
+
+.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
+  @apply opt:style:m3:side-merge:on:(rounded-r-none);
 }
 
 /*

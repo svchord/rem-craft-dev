@@ -48,3 +48,14 @@
     @content;
   }
 }
+
+/* 只在 side-merge 开启、m3 风格下生效，不看顶栏融合。
+ *
+ * 用于两种布局下都要的声明（如圆角补间的 transition）：补间本身与布局无关，
+ * 变的只是它最终落在哪个元素上。条件形状必须和 variants.ts 的 optionCondition 一致。 */
+@mixin m3-side-merge-only {
+  :root:not([data-rc-style]):not([data-rc-side-merge]) &,
+  :root[data-rc-style='m3']:not([data-rc-side-merge]) & {
+    @content;
+  }
+}

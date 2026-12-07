@@ -214,8 +214,16 @@ describe('components / B2 B15 B16 B23 component style guards', () => {
     expect(violations).toEqual([]);
   });
 
+  /* 读和写分开禁：读宿主的 --b3-ui-* 默认值是隐性耦合（§9.2，宿主改默认值时主题跟着漂），
+   * 写则是有意覆写，归 tokens/host.scss。原来一条 includes('--b3-ui-') 把两件事混在一起，
+   * 结果连合法的声明也被判违规。 */
   it('never reads --b3-ui-*', () => {
-    const violations = files.filter((file) => stripComments(readFileSync(file, 'utf8')).includes('--b3-ui-'));
+    const violations = files.filter((file) => /var\(\s*--b3-ui-/.test(stripComments(readFileSync(file, 'utf8'))));
+    expect(violations).toEqual([]);
+  });
+
+  it('never declares --b3-ui-* outside the token layer', () => {
+    const violations = files.filter((file) => /--b3-ui-[\w-]+\s*:/.test(stripComments(readFileSync(file, 'utf8'))));
     expect(violations).toEqual([]);
   });
 

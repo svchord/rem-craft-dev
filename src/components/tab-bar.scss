@@ -10,6 +10,17 @@
 }
 
 /*
+ * 选中页签的描边。
+ *
+ * 取输入框边框那一档（outline-variant），不取 focus 态的 primary：页签的「选中」
+ * 是常驻状态，不是焦点，用 primary 会和编辑区抢主色。
+ * 描边画在内侧（offset -1px），不改盒模型，也不会被条子的 overflow 裁掉。
+ */
+#layouts .layout-tab-bar .item--focus {
+  @apply opt:style:m3:(outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]);
+}
+
+/*
  * 页签有两类，选择器都叫 .layout-tab-bar，但语义不同：
  * - 顶栏文档页签（#layouts）：Obsidian 式页签，几何取自 Obsidian app.css 的 .workspace-tab-header。
  * - 其余所有 .layout-tab-bar（设置弹窗、历史弹窗、资源弹窗、数据库视图等）：M3 primary tabs。
@@ -98,6 +109,9 @@
  *
  * Chrome 几何已经搬到插件（插件按 data-ts-tab-style 注入，任何主题装上就有），
  * 主题只负责经典这一套：插件在 classic 下完全不介入，这里写什么就是什么。
+ * 但**颜色归主题**：插件只用 --b3-* 变量保持跨主题，选中描边和融合态的分割线
+ * 这类需要 M3 色阶的地方由主题补，选择器带 :root[data-rc-style] 前缀，
+ * 特异性高于插件注入的那份。
  * 保留思源页签骨架，只收掉选中态的描边和投影，hover 用 M3 状态层。
  * 页签高度取 Chrome 垂直页签的 30px（kVerticalTabHeight）；上下居中交给条子的
  * align-items: center，页签间距用 flex gap 8px，不写 item 的上下/左右 margin。
@@ -106,7 +120,7 @@
  * tab-style 是插件拥有的维度，在变体链上和 style 完全等价，可以自由组合；
  * 经典页签是 M3 风格的一部分，所以两个条件都要挂。 */
 #layouts .layout-tab-bar {
-  @apply opt:style:m3:tab-style:classic:(items-center gap-[8px] border-b-0);
+  @apply opt:style:m3:tab-style:classic:(items-center gap-[8px]);
 
   .item:not(.item--readonly) {
     @apply opt:style:m3:tab-style:classic:(m-[0px] h-[30px] min-h-[30px]);

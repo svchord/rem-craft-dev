@@ -80,7 +80,14 @@ components
 | `components/*.scss`      | 短工具类、`mixins/`                                             | 字面色值、`var(--rc-*)`、`--b3-ui-*`             |
 | `patterns/*.scss`        | 短工具类、`mixins/`、组件选择器、属性选择器                     | 字面色值、`var(--rc-*)`、`--b3-ui-*`             |
 
-`bridge.scss` 是唯一允许定义 `--b3-*` 的文件。
+`--b3-*` 分两个命名空间，各由一个文件独占：
+
+- `bridge.scss` 管颜色槽（`--b3-theme-*` / `--b3-card-*` / `--b3-graph-*` …），值必须溯源到 `--rc-*`。
+- `host.scss` 管布局度量（`--b3-ui-*`），值必须是字面量，且必须落在 `:root`。
+
+拆开是因为约束相反：颜色要跟着 M3 角色走，度量要脱离角色、只跟宿主契约。混在一个文件里时这两套断言只能二选一，守卫就失效了。
+
+**`host.scss` 必须写在 `:root`**，不是风格偏好：思源自己的 JS 用 `getComputedStyle(document.documentElement)` 读 `--b3-ui-toolbar-height` / `--b3-ui-panel-height`，据此给 Electron 设原生标题栏按钮高度（`setTitleBarOverlay`）。写在 `#toolbar` 这类元素上的局部变量它读不到，CSS 看着对、窗口按钮却按 32px 画。
 
 ### 2.2 目录
 
@@ -101,7 +108,8 @@ src/
 │   ├── material/_index.scss  严格复刻 M3 设计层：843 条 --rc-*（按族生成）
 │   ├── derived.scss          12 派生 + 18 静态标注 + 6 阴影配方
 │   ├── _extend.scss          项目扩展 space-* / size-*
-│   ├── bridge.scss           137 条 --b3-*（手写）
+│   ├── bridge.scss           137 条 --b3-* 颜色槽（手写）
+│   ├── host.scss             --b3-ui-* 布局度量覆写（必须落在 :root）
 │   └── fluent/  shadcn/      预留
 ├── components/               只产出选择器的组件样式
 │   button.scss  chip.scss  dialog.scss  dock.scss  menu.scss
@@ -137,12 +145,13 @@ Token 层（实施顺序第 1–7 步）与桥接层（第 8 步）已落地，�
 
 | 文件                               | 状态      | 内容                                                                                     |
 | ---------------------------------- | --------- | ---------------------------------------------------------------------------------------- |
-| `src/theme.scss`                   | ✅ 已落地 | 唯一入口，只有 `@use`：foundation → material → derived → extend → bridge → fluent/shadcn |
+| `src/theme.scss`                   | ✅ 已落地 | 唯一入口，只有 `@use`：foundation → material → derived → extend → bridge → host → fluent/shadcn |
 | `src/foundation/_un-baseline.scss` | ✅ 已落地 | 9 条 `--un-*` 基线变量（§8.2）                                                           |
 | `src/tokens/material/_index.scss`  | ✅ 已落地 | `meta.module-variables()` 生成 843 条声明 / 795 唯一名，弃用 6 条剔除                    |
 | `src/tokens/derived.scss`          | ✅ 已落地 | 12 派生角色 × 亮暗（24 条）+ 18 静态标注 + 6 阴影配方                                    |
 | `src/tokens/_extend.scss`          | ✅ 已落地 | 项目扩展 `space-*` 5 + `size-*` 4                                                        |
-| `src/tokens/bridge.scss`           | ✅ 已落地 | 137 条 `--b3-*`，映射到 49 个目标，alpha 全用 `color-mix()`                              |
+| `src/tokens/bridge.scss`           | ✅ 已落地 | 137 条 `--b3-*` 颜色槽，映射到 49 个目标，alpha 全用 `color-mix()`                       |
+| `src/tokens/host.scss`             | ✅ 已落地 | `--b3-ui-*` 度量覆写（顶栏 42px），必须落在 `:root`，宿主 JS 读                   |
 | `src/tokens/fluent/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='fluent']` 覆盖入口                                                 |
 | `src/tokens/shadcn/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='shadcn']` 覆盖入口                                                 |
 | `src/components/`                  | 🟡 初版   | button / chip / dialog / dock / menu / progress / select / slider / switch / text-field  |
@@ -715,7 +724,10 @@ Sass 管 token 层（§4.2），UnoCSS 管组件层。两者处理不同输入�
 
 - M3 的尺寸 token 在 comp 层，没有独立 metrics 层，尺寸写在 components。
 - 紧凑不能用统一乘数：思源各组件的普通/紧凑比值不统一，必须逐组件给值。
-- **主题不使用 `--b3-ui-*`。** 思源在 `util/_density.scss` 用 `:where(:root[data-ui-density="compact"])` 定义 31 个 `--b3-ui-*`，同时用 `:where(.protyle-wysiwyg), :where(.b3-typography)` 重置为 `initial`；思源自己消费时全部带回退值（`var(--b3-ui-menu-height, 28px)`）。普通模式下这些变量不存在，主题读了只是重复思源的默认值，还会在思源改默认值时产生隐性耦合。
+- **组件层不读 `--b3-ui-*`。** 思源在 `util/_density.scss` 用 `:where(:root[data-ui-density="compact"])` 定义 31 个 `--b3-ui-*`，同时用 `:where(.protyle-wysiwyg), :where(.b3-typography)` 重置为 `initial`；思源自己消费时全部带回退值（`var(--b3-ui-menu-height, 28px)`）。组件读这些默认值只是重复思源的值，还会在思源改默认值时产生隐性耦合。
+- **但允许在 `tokens/host.scss` 覆写 `--b3-ui-*`。** 读和写是两件事：读是隐性依赖宿主默认值，写是有意把某个度量钉死（如顶栏统一 42px，让开关顶栏融合时高度不跳）。覆写集中在一个文件、必须落在 `:root`，其余文件由守卫禁止声明。
+- **覆写会让该维度失去密度自适应。** 顶栏锁 42 后，紧凑模式下不再是 28 / 34 / 27。要恢复跟随，在 `host.scss` 里加 `:root[data-ui-density='compact']` 分支即可——该属性挂在 `html` 上，宿主 JS 仍能读到。
+- **顶栏高度有三个变量，必须一起钉。** `.toolbar` 读 `--b3-ui-toolbar-height`、融合态 `body--toolbar-hide .toolbar` 读 `--b3-ui-panel-height`、浏览器端 `.toolbar--browser` 读 `--b3-ui-browser-titlebar-height` 并在 `calc()` 里 **+1px**（所以给 41 而不是 42）。只改其中一个，浏览器和 Electron 就会量出不同高度，测量失去意义。
 - 组件尺寸由各组件内的局部变量或字面值表达，不设全局 `--rc-size-*`；紧凑差异按组件分别处理。
 
 M3 comp token 是移动端触控尺寸，思源桌面按组件分别映射（没有统一乘数）：

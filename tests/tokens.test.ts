@@ -568,11 +568,35 @@ describe('token layer / B4 no component selectors', () => {
     expect(violations).toEqual([]);
   });
 
-  it('only bridge.scss is allowed to define --b3-*', () => {
+  /* --b3-* 分两个命名空间，各由一个文件独占：
+   *   bridge.scss  颜色槽（--b3-theme-* / --b3-card-* / …），值必须溯源到 --rc-*
+   *   host.scss    布局度量（--b3-ui-*），值必须是字面量，必须落在 :root
+   * 拆开是因为两者约束相反：颜色要跟着 M3 角色走，度量要脱离角色、只跟宿主契约。
+   * 混在一个文件里时这两套断言只能二选一，守卫就失效了。 */
+  const BRIDGE = join(tokensDir, 'bridge.scss');
+  const HOST = join(tokensDir, 'host.scss');
+
+  it('only bridge.scss is allowed to define --b3-* colors', () => {
     const violations = tokenFiles
-      .filter((file) => !file.endsWith(join('tokens', 'bridge.scss')))
-      .filter((file) => /--b3-[\w-]+\s*:/.test(stripComments(readFileSync(file, 'utf8'))));
+      .filter((file) => !file.endsWith(BRIDGE))
+      .filter((file) => /--b3-(?!ui-)[\w-]+\s*:/.test(stripComments(readFileSync(file, 'utf8'))));
     expect(violations).toEqual([]);
+  });
+
+  it('only host.scss is allowed to define --b3-ui-*', () => {
+    const violations = tokenFiles
+      .filter((file) => !file.endsWith(HOST))
+      .filter((file) => /--b3-ui-[\w-]+\s*:/.test(stripComments(readFileSync(file, 'utf8'))));
+    expect(violations).toEqual([]);
+  });
+
+  it('host.scss keeps every declaration on :root so host JS can read it', () => {
+    const source = stripComments(readFileSync(HOST, 'utf8'));
+    const selectors = selectorsOf(source);
+    expect(selectors.length).toBeGreaterThan(0);
+    /* 思源用 getComputedStyle(document.documentElement) 取 --b3-ui-* 去设
+     * Electron 标题栏按钮高度，只有 :root（及 :root[attr]）上的值它读得到。 */
+    expect(selectors.filter((selector) => !/^:root(\[[^\]]*\])*$/.test(selector))).toEqual([]);
   });
 });
 

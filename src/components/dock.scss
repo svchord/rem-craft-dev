@@ -71,8 +71,19 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   @apply opt:style:m3:side-merge:on:(mt-[42px]);
 }
 
-/* 页签条父级和 dock 顶部一起定到 42，避免内容页顶边短 2px。 */
-body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
+/* 顶栏高度由 tokens/host.scss 的 --b3-ui-* 决定，这里只做垂直居中。
+ *
+ * 不要在组件层写 --b3-ui-*：宿主的 JS 只从 documentElement 读那两个变量去设
+ * Electron 标题栏按钮高度，写在 #toolbar 上它读不到，原生按钮会按 32 算。 */
+#toolbar {
+  @include platform.m3-only {
+    @apply items-center;
+  }
+}
+
+/* 页签条定到 42：融合态要和 dock 顶部（同为 42）对齐，避免内容页顶边短 2px；
+ * 非融合态保持同一个高度，顶栏不随融合开关变高矮。 */
+#layouts .layout-tab-bar {
   @apply opt:style:m3:side-merge:on:(h-[42px]);
 }
 

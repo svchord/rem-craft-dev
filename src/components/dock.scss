@@ -76,7 +76,7 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   @apply opt:style:m3:side-merge:on:(h-[42px]);
 }
 
-/* 侧栏打开时贴住内容页；圆角另算（见下面 m3-side-merge-rounded 的说明）。 */
+/* 侧栏打开时贴住内容页；圆角另算（见下面 m3-side-merge-merged 的说明）。 */
 @include dock-side.dock-side-open('l') {
   @apply opt:style:m3:side-merge:on:(important-mr-[0px]);
 }
@@ -88,33 +88,33 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
 /* 圆角只在「顶栏融合」开启时才是合并外轮廓的一部分；关闭时内容页保持直角，
  * 否则圆角会切进工具栏下面那条独立的页签栏，凹口露出全局底色。 */
 @include dock-side.dock-side-open('l') {
-  @include platform.m3-side-merge-rounded {
+  @include platform.m3-side-merge-merged {
     @apply rounded-md rounded-r-none;
   }
 }
 
 @include dock-side.dock-side-open('r') {
-  @include platform.m3-side-merge-rounded {
+  @include platform.m3-side-merge-merged {
     @apply rounded-md rounded-l-none;
   }
 }
 
 .layout__center {
-  @include platform.m3-side-merge-rounded {
+  @include platform.m3-side-merge-merged {
     @apply rounded-md;
   }
 }
 
 @include dock-side.dock-side-open('l') {
   + .layout__resize + .layout__center {
-    @include platform.m3-side-merge-rounded {
+    @include platform.m3-side-merge-merged {
       @apply rounded-l-none;
     }
   }
 }
 
 .layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
-  @include platform.m3-side-merge-rounded {
+  @include platform.m3-side-merge-merged {
     @apply rounded-r-none;
   }
 }
@@ -125,7 +125,7 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
  * 四个角各归各位：左列的左上/左下，右列的右上/右下。
  */
 .layout__center {
-  @include platform.m3-side-merge-rounded {
+  @include platform.m3-side-merge-merged {
     .layout-tab-container {
       @apply rounded-none;
     }
@@ -154,7 +154,7 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
 
 @include dock-side.dock-side-open('l') {
   + .layout__resize + .layout__center > :first-child .layout-tab-container {
-    @include platform.m3-side-merge-rounded {
+    @include platform.m3-side-merge-merged {
       @apply rounded-l-none;
     }
   }
@@ -172,10 +172,15 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
 
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
 .layout__resize--lr {
-  @apply opt:style:m3:side-merge:on:(
-    w-[2px] ml-[0px] mr-[0px] text-surface-container
-    bg-[linear-gradient(to_bottom,transparent_0_42px,currentColor_42px)]
-  );
+  /* 默认整条实色：顶栏融合关闭时页签条是工具栏下面独立的一行，接缝应该一直画到顶。 */
+  @apply opt:style:m3:side-merge:on:(w-[2px] ml-[0px] mr-[0px] text-surface-container bg-current);
+
+  /* 融合开启时顶部那 42px 是合并后的标题行，接缝要让开——否则会在标题行里
+     画出一条竖线。这个让位窗口的高度是按融合态定的，不能无条件套用，
+     否则关掉融合后它会盖住整条页签栏、透出全局底色（浅蓝短竖线）。 */
+  @include platform.m3-side-merge-merged {
+    @apply bg-transparent bg-[linear-gradient(to_bottom,transparent_0_42px,currentColor_42px)];
+  }
   @apply opt:style:m3:side-merge:on:side-background:surface:(text-surface-container);
   @apply opt:style:m3:side-merge:on:side-background:transparent:(text-transparent);
 

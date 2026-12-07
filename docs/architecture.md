@@ -847,7 +847,10 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 
 side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝配色、`margin-top`、去掉 dock 内侧 margin 都照常生效。**只有圆角覆盖是条件性的**——融合关闭时页签条是工具栏下面独立的一行，内容页顶边不再是窗口顶边，合并圆角会切进页签条、凹口露出全局底色。
 
-用 `platform.m3-side-merge-rounded` 这块规则级 mixin 包住所有 `border-radius` 规则（dock 的、`.layout__center` 的、`.layout-tab-container` 四个角的），条件是 `body.body--toolbar-hide`。
+用 `platform.m3-side-merge-merged` 这块规则级 mixin 包住「合并外轮廓」的几何，条件是 `body.body--toolbar-hide`：
+
+- 所有 `border-radius` 规则（dock 的、`.layout__center` 的、`.layout-tab-container` 四个角的）
+- **分隔条顶部的 42px 透明让位**：`.layout__resize--lr` 的渐变 `transparent 0 42px` 是按「顶部 42px 是合并后的标题行」定的；融合关闭时那 42px 正好盖住整条页签栏（41px），透明段透出全局底色，变成一条浅蓝短竖线。默认改成整条实色，只有融合开启才让位。
 
 实测：
 

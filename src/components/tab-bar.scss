@@ -1,3 +1,5 @@
+@use '../mixins/platform' as platform;
+
 /*
  * 思源用内联 style 把按钮条的最小宽度写死成两个按钮之和（56px），它不知道
  * 右侧还加了 8px 内距。页签一多，按钮条被压到 56px，扣掉内距只剩 48px，
@@ -10,14 +12,30 @@
 }
 
 /*
- * 选中页签的描边。
+ * 选中页签的描边，只在顶栏融合关闭时给。
  *
  * 取输入框边框那一档（outline-variant），不取 focus 态的 primary：页签的「选中」
  * 是常驻状态，不是焦点，用 primary 会和编辑区抢主色。
- * 描边画在内侧（offset -1px），不改盒模型，也不会被条子的 overflow 裁掉。
- */
+ *
+ * **融合开启时不画。** 融合态页签是 10px 上圆角 + 下方直角，靠底边和下面的
+ * 编辑区连成一块；描边会在底边画一条横线，把这块切开。融合态页签条本身也没有
+ * 底部分割线，加了描边就只剩它一条线，反而更显眼。
+ *
+ * 用 outline 不用 border：页签宽度是 auto（内容撑开），border-box 只对显式宽度
+ * 生效，边框会额外撑大 2px，切换选中时页签宽度 146.3 → 148.3 抖一下。
+ * outline 不参与布局，不占宽高，也不会被条子的 overflow 裁掉。
+ * 画在内侧（offset -1px）贴着页签边缘走。 */
 #layouts .layout-tab-bar .item--focus {
-  @apply opt:style:m3:(outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]);
+  @include platform.m3-toolbar-unmerged {
+    @apply outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px];
+  }
+
+  /* 宿主的 .item 是 transition: var(--b3-transition)，而 --b3-transition 的值是
+   * "all .2s ..."——transition-property 为 all，outline-width 和 outline-style
+   * 也会跟着渐变。选中切换时 0px none → 1px solid 要插值，中途渲染出半透明的
+   * 描边，看起来就是点一下闪一圈黑。把 outline 从过渡里摘掉，让它瞬间到位。
+   * 保留 background-color / color：状态层的渐变是想要的。 */
+  transition-property: background-color, color;
 }
 
 /*

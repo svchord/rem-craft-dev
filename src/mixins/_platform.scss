@@ -59,3 +59,14 @@
     @content;
   }
 }
+
+/* 只在 m3 风格、顶栏融合**关闭**时生效。
+ *
+ * 融合关闭时页签条是工具栏下面独立的一行，页签需要有明确的边界；融合开启后
+ * 页签条和编辑区连成一块，画边线会把接缝切断。 */
+@mixin m3-toolbar-unmerged {
+  :root:not([data-rc-style]) body:not(.body--toolbar-hide) &,
+  :root[data-rc-style='m3'] body:not(.body--toolbar-hide) & {
+    @content;
+  }
+}

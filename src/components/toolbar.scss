@@ -10,8 +10,12 @@
 
   .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close) {
     /* 垂直 padding 不要：高度固定 28 + items-center 已经能居中，垂直 padding 只会把内容盒压小；
-     * 水平 6 是给图标按钮撑 28 宽（16 + 6×2）。 */
-    @apply opt:style:m3:(m-[0px] h-[28px] items-center gap-[3px] rounded-[4px] px-[6px] py-[0px]);
+     * 水平 6 是给图标按钮撑 28 宽（16 + 6×2）。
+     *
+     * relative 必须由 CSS 给：水波纹 surface 是 absolute + inset:0，靠宿主的定位上下文
+     * 锚定。插件的 createSurface 只在创建那一刻补 position，而思源重建顶栏项内联样式时
+     * 会把它清掉，surface 就退化成相对视口——整个视口被 hover 层盖住。CSS 写死不依赖 JS。 */
+    @apply opt:style:m3:(relative m-[0px] h-[28px] items-center gap-[3px] rounded-[4px] px-[6px] py-[0px]);
 
     /* 状态层全部交给 ripple：宿主的 hover 底色不清掉会和 ::before 叠成两层。 */
     &:is(:hover, :active) {

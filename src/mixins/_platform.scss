@@ -34,3 +34,16 @@
     @content;
   }
 }
+
+/* 只在 side-merge 开启、m3 风格、且「顶栏融合」开启时生效。
+ *
+ * side-merge 的圆角覆盖不能无条件套：融合关闭时页签条是工具栏下面独立的一行，
+ * 内容页顶边不再是窗口顶边，合并圆角会切进页签条、凹口露出全局底色。
+ * 接缝配色等其余 side-merge 效果不受影响，仍按 side-merge 开关走。
+ * 条件形状必须和 variants.ts 的 optionCondition 一致。 */
+@mixin m3-side-merge-rounded {
+  :root:not([data-rc-style]):not([data-rc-side-merge]) body.body--toolbar-hide &,
+  :root[data-rc-style='m3']:not([data-rc-side-merge]) body.body--toolbar-hide & {
+    @content;
+  }
+}

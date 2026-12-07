@@ -76,27 +76,47 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   @apply opt:style:m3:side-merge:on:(h-[42px]);
 }
 
-/* 侧栏打开时清内侧圆角并贴住内容页；关闭时由内容页保留完整圆角。 */
+/* 侧栏打开时贴住内容页；圆角另算（见下面 m3-side-merge-rounded 的说明）。 */
 @include dock-side.dock-side-open('l') {
-  @apply opt:style:m3:side-merge:on:(rounded-md rounded-r-none important-mr-[0px]);
+  @apply opt:style:m3:side-merge:on:(important-mr-[0px]);
 }
 
 @include dock-side.dock-side-open('r') {
-  @apply opt:style:m3:side-merge:on:(rounded-md rounded-l-none important-ml-[0px]);
+  @apply opt:style:m3:side-merge:on:(important-ml-[0px]);
+}
+
+/* 圆角只在「顶栏融合」开启时才是合并外轮廓的一部分；关闭时内容页保持直角，
+ * 否则圆角会切进工具栏下面那条独立的页签栏，凹口露出全局底色。 */
+@include dock-side.dock-side-open('l') {
+  @include platform.m3-side-merge-rounded {
+    @apply rounded-md rounded-r-none;
+  }
+}
+
+@include dock-side.dock-side-open('r') {
+  @include platform.m3-side-merge-rounded {
+    @apply rounded-md rounded-l-none;
+  }
 }
 
 .layout__center {
-  @apply opt:style:m3:side-merge:on:(rounded-md);
+  @include platform.m3-side-merge-rounded {
+    @apply rounded-md;
+  }
 }
 
 @include dock-side.dock-side-open('l') {
   + .layout__resize + .layout__center {
-    @apply opt:style:m3:side-merge:on:(rounded-l-none);
+    @include platform.m3-side-merge-rounded {
+      @apply rounded-l-none;
+    }
   }
 }
 
 .layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
-  @apply opt:style:m3:side-merge:on:(rounded-r-none);
+  @include platform.m3-side-merge-rounded {
+    @apply rounded-r-none;
+  }
 }
 
 /*
@@ -105,34 +125,38 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
  * 四个角各归各位：左列的左上/左下，右列的右上/右下。
  */
 .layout__center {
-  .layout-tab-container {
-    @apply opt:style:m3:side-merge:on:(rounded-none);
-  }
-
-  > :first-child > :first-child .layout-tab-container {
-    @apply opt:style:m3:side-merge:on:(rounded-tl-md);
-  }
-
-  > :first-child > :last-child .layout-tab-container {
-    @apply opt:style:m3:side-merge:on:(rounded-bl-md);
-  }
-
-  /* 右栏没开时内容页贴着窗口右边缘，右上/右下要圆；右栏开了由 dock 接管，保持直角。
-   * 单栏时 :last-child 就是唯一一栏，不能再要求"有内部分隔条"才补角。 */
-  &:not(:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))) {
-    > :last-child > :first-child .layout-tab-container {
-      @apply opt:style:m3:side-merge:on:(rounded-tr-md);
+  @include platform.m3-side-merge-rounded {
+    .layout-tab-container {
+      @apply rounded-none;
     }
 
-    > :last-child > :last-child .layout-tab-container {
-      @apply opt:style:m3:side-merge:on:(rounded-br-md);
+    > :first-child > :first-child .layout-tab-container {
+      @apply rounded-tl-md;
+    }
+
+    > :first-child > :last-child .layout-tab-container {
+      @apply rounded-bl-md;
+    }
+
+    /* 右栏没开时内容页贴着窗口右边缘，右上/右下要圆；右栏开了由 dock 接管，保持直角。
+     * 单栏时 :last-child 就是唯一一栏，不能再要求"有内部分隔条"才补角。 */
+    &:not(:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))) {
+      > :last-child > :first-child .layout-tab-container {
+        @apply rounded-tr-md;
+      }
+
+      > :last-child > :last-child .layout-tab-container {
+        @apply rounded-br-md;
+      }
     }
   }
 }
 
 @include dock-side.dock-side-open('l') {
   + .layout__resize + .layout__center > :first-child .layout-tab-container {
-    @apply opt:style:m3:side-merge:on:(rounded-l-none);
+    @include platform.m3-side-merge-rounded {
+      @apply rounded-l-none;
+    }
   }
 }
 

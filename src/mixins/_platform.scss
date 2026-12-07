@@ -48,3 +48,15 @@
     @content;
   }
 }
+
+/* m3-side-merge-merged 的补集：side-merge 开启、m3 风格、但「顶栏融合」关闭。
+ *
+ * 融合关闭时页签条是工具栏下面独立的一行，内容页顶边不再是窗口顶边，
+ * 合并外轮廓的顶角处理不成立——顶部两角要压平，否则圆角会切进页签条、
+ * 凹口露出全局底色。 */
+@mixin m3-side-merge-unmerged {
+  :root:not([data-rc-style]):not([data-rc-side-merge]) body:not(.body--toolbar-hide) &,
+  :root[data-rc-style='m3']:not([data-rc-side-merge]) body:not(.body--toolbar-hide) & {
+    @content;
+  }
+}

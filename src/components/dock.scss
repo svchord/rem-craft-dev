@@ -85,23 +85,23 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
   @apply opt:style:m3:side-merge:on:(important-ml-[0px]);
 }
 
-/* 圆角只在「顶栏融合」开启时才是合并外轮廓的一部分；关闭时内容页保持直角，
- * 否则圆角会切进工具栏下面那条独立的页签栏，凹口露出全局底色。 */
+/* dock 的圆角无条件跟着 side-merge 走：它和内容页横向拼在一起，和顶栏融合无关。
+ * 融合关闭时如果把它也放开，分隔条顶端会露出一个圆角凹口。 */
 @include dock-side.dock-side-open('l') {
-  @include platform.m3-side-merge-merged {
-    @apply rounded-md rounded-r-none;
-  }
+  @apply opt:style:m3:side-merge:on:(rounded-md rounded-r-none);
 }
 
 @include dock-side.dock-side-open('r') {
-  @include platform.m3-side-merge-merged {
-    @apply rounded-md rounded-l-none;
-  }
+  @apply opt:style:m3:side-merge:on:(rounded-md rounded-l-none);
 }
 
 .layout__center {
-  @include platform.m3-side-merge-merged {
-    @apply rounded-md;
+  @apply opt:style:m3:side-merge:on:(rounded-md);
+
+  /* 融合关闭时编辑区顶部两角不该是圆的：页签条是工具栏下面独立的一行，
+     圆角会切进它。base.css 给 .layout__center 自带 12px，必须显式压平。 */
+  @include platform.m3-side-merge-unmerged {
+    @apply rounded-t-none;
   }
 }
 

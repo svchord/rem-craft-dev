@@ -861,7 +861,7 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 
 **不要**把 center 的圆角也条件化：base.css 自带 `border-radius: var(--b3-border-radius-b)`（12px），撤掉 side-merge 的覆盖后它会回落成 12px，位置却没变——圆角照样在页签栏上，只是不受控制。
 
-**圆角要补间**：开关侧窗时中心区（以及融合开启时的编辑区）的内侧圆角在 0 和 12px 之间切换，不补间就是硬跳。时长和曲线用 `--ts-dock-duration` / `--ts-dock-easing`——它们就是停靠栏过渡的时序契约，插件动画读的也是同一对值，两边因此同帧起跑、同时收尾。`src/components/**` 不读 `--rc-*`，这对别名正是为此存在的。
+**圆角要补间**：开关侧窗时中心区（以及融合开启时的编辑区）的内侧圆角在 0 和 12px 之间切换，不补间就是硬跳。时长和曲线用 `--ts-layout-duration` / `--ts-layout-easing`——它们就是布局过渡的时序契约，插件动画读的也是同一对值，两边因此同帧起跑、同时收尾。`src/components/**` 不读 `--rc-*`，这对别名正是为此存在的。
 
 **分隔条顶部的 42px 透明让位**同理：`.layout__resize--lr` 的渐变 `transparent 0 42px` 是按「顶部 42px 是合并后的标题行」定的；融合关闭时那 42px 正好盖住整条页签栏（41px），透明段透出全局底色，变成一条浅蓝短竖线。默认改成整条实色，只有融合开启才让位。
 
@@ -904,18 +904,18 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 
 环境变化靠 `watchEnv()` 监听 body 的 class 变化（宿主切开关只改 class，不重载），回调里重新 apply + 重建面板。
 
-### 10.6.2 停靠栏过渡的时序契约
+### 10.6.2 布局过渡的时序契约
 
-四段动画的时长与曲线全部由主题侧变量决定，插件只提供兜底值：
+所有跟停靠栏联动的过渡共用一对时序变量，主题定值、插件只提供兜底：
 
-| 变量                    | 默认                                   | 作用                                                    |
-| ----------------------- | -------------------------------------- | ------------------------------------------------------- |
-| `--ts-dock-duration`    | `--rc-motion-duration-short4`（200ms） | 固定/浮动切换、侧窗开合、中间区补间、页签容器 padding   |
-| `--ts-dock-easing`      | `--rc-motion-easing-emphasized`        | 同上                                                    |
-| `--ts-tab-pad-duration` | `16ms`                                 | 主题侧那条 padding CSS 过渡（只抹平开合侧窗的单帧跳变） |
-| `--ts-tab-pad-easing`   | `linear`                               | 同上                                                    |
+| 变量                   | 默认                                   | 消费方                                           |
+| ---------------------- | -------------------------------------- | ------------------------------------------------ |
+| `--ts-layout-duration` | `--rc-motion-duration-short4`（200ms） | 插件 `timingOf()`；主题侧中心区/编辑区的圆角过渡 |
+| `--ts-layout-easing`   | `--rc-motion-easing-emphasized`        | 同上                                             |
 
-插件在 `timingOf()` 里读前两个变量，读不到就用内置的 `200ms` + `cubic-bezier(0.2, 0, 0, 1)`。
+插件在 `timingOf()` 里读这两个变量，读不到就用内置的 `200ms` + `cubic-bezier(0.2, 0, 0, 1)`。
+
+名字用 `layout` 而不是 `dock`：dock 只是**触发源**，消费方在中心区和页签容器上。这套值描述的是「跟停靠栏动作同步的那批布局过渡」——侧窗开合、固定/浮动切换、中间区让位、页签容器 padding、圆角收拢。它们**必须和停靠栏动画同帧起跑**，这才是它作为契约的意义。想复用到无关过渡上时，换个变量，别借用这一对。
 
 **侧窗开合的宽度由插件接管**，不再交给宿主的 `.layout__dockl { transition: width 80ms }`——那条写死在 base.css 里，主题改不了。做法是包住 `toggleModel` 抢一份内联尺寸快照（点击图标走的是它，不是 `showDock`；宽度在它内部就改好了），再在 `showDock`/`hideDock` 的补丁里把 width/height 并进同一条 WAAPI 动画。
 
@@ -961,7 +961,7 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 - **过渡归插件**：`togglePin` 前后各读一次计算样式，用 WAAPI 补间 `width / height / box-shadow / border-radius`。`top` 单独处理——固定态是 `static`、浮动态是 `fixed`，基准不同，纯 CSS 插值不了，只能补差值（切到固定态时临时 `position: relative` 并 `left: auto`）。
 - **外观归主题**：主题只写两端的静态值（`shadow-level0` ↔ `shadow-level3`、`rounded-md`），不声明 `transition`。插件读到什么值就补间什么值，所以换风格、换主题都跟着动。
 - **显隐仍归宿主**：hover、右键菜单、`.block__popover`、`#commonMenu`、输入框焦点、全屏的判定全在 `showDock` / `hideDock` 里。插件只在宿主决定之后把硬跳变换成透明度过渡，不维护可见性状态。左右两侧同时平移一个图标条宽度（`translate` 属性，不能用 `transform`——它已被 `!important` 占住），底栏不加位移：宿主的 `transform` 没被压掉，自带 CSS 过渡，再叠一层会打架。
-- **时序归主题**：时长与曲线读元素上的 `--ts-dock-duration` / `--ts-dock-easing`，读不到才回落到插件内置的 200ms + `cubic-bezier(.2, 0, 0, 1)`。主题在 token 层（`src/tokens/_extend.scss`）把这两个变量别名到 `--rc-motion-duration-short4` / `--rc-motion-easing-emphasized`——组件层有守卫测试禁止直接读 `--rc-*`，别名只能在 token 层做。
+- **时序归主题**：时长与曲线读元素上的 `--ts-layout-duration` / `--ts-layout-easing`，读不到才回落到插件内置的 200ms + `cubic-bezier(.2, 0, 0, 1)`。主题在 token 层（`src/tokens/_extend.scss`）把这两个变量别名到 `--rc-motion-duration-short4` / `--rc-motion-easing-emphasized`——组件层有守卫测试禁止直接读 `--rc-*`，别名只能在 token 层做。
 - 收起后必须补 `pointer-events: none`：宿主原本靠内联 `translateX` 把面板甩出屏幕，那条被压掉后，透明的面板仍会盖住编辑区吃掉点击。
 - 固定/浮动切换会顺带触发一次 `showDock`。面板本来就可见时不能再从 0 淡入，否则切换过程中会多出一次没来由的闪烁——补间前先比一次当前计算 opacity。
 - 宿主的 `.layout--float` 自带 `opacity` 过渡，会和显隐动画抢同一批属性（动画结束 cancel 时回落到内联值，CSS 过渡还在半路，观感是一帧回吐）。插件只在显隐动画期间把 `transition` 临时置为 `none`，结束后恢复——固定态的开合宽度动画靠的就是这条 transition，不能整条删掉。

@@ -107,10 +107,10 @@ body.body--toolbar-hide #layouts .fn__flex:has(> .layout-tab-bar) {
      --ts-dock-* 是停靠栏过渡的时序契约，插件动画读的也是同一对值，
      两边因此同帧起跑、同时收尾。 */
   @include platform.m3-side-merge-only {
-    transition: border-radius var(--ts-dock-duration) var(--ts-dock-easing);
+    transition: border-radius var(--ts-layout-duration) var(--ts-layout-easing);
 
     .layout-tab-container {
-      transition: border-radius var(--ts-dock-duration) var(--ts-dock-easing);
+      transition: border-radius var(--ts-layout-duration) var(--ts-layout-easing);
     }
   }
 }

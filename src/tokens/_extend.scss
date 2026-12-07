@@ -14,9 +14,12 @@
    * 手柄拖到末端直接盖住它，不需要另一套选中色。 */
   --slider-stop-indicator-color: var(--rc-color-primary);
 
-  /* 停靠栏过渡的时序契约（插件 dock-anim 读取，见 theme-settings 的 dock-anim.ts）。
-   * 插件自带 200ms + cubic-bezier(.2,0,0,1) 作兜底，这里换成 M3 的 short4 / emphasized，
-   * 让主题成为唯一真源；组件层不读 --rc-*，所以只能在这一层做别名。 */
-  --ts-dock-duration: var(--rc-motion-duration-short4);
-  --ts-dock-easing: var(--rc-motion-easing-emphasized);
+  /* 布局过渡的时序契约：凡是必须跟停靠栏动作同步的过渡（开合、固定/浮动、
+   * 中间区让位、页签容器 padding、圆角收拢）都读这一对。名字用 layout 而不是 dock——
+   * dock 是触发源，消费方在中心区和页签容器上。
+   * 插件（theme-settings 的 dock-anim.ts）自带 200ms + cubic-bezier(.2,0,0,1) 兜底，
+   * 这里换成 M3 的 short4 / emphasized，让主题成为唯一真源；
+   * 组件层不读 --rc-*，所以只能在这一层做别名。 */
+  --ts-layout-duration: var(--rc-motion-duration-short4);
+  --ts-layout-easing: var(--rc-motion-easing-emphasized);
 }

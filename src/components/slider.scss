@@ -328,13 +328,6 @@ $dsk-lift: math.div($dsk-tail, 2);
     );
   }
 
-  /* 动态滚动条被宿主收起时（文档不够长、没有溢出）胶囊只剩上下两个按钮：
-   * 高度跟着收，否则会留下一大块空壳。锚点是 bar 自己的 fn__none。 */
-  .protyle-scroll:not(:has(> .protyle-scroll__bar:not(.fn__none))) {
-    --dsk-capsule-h: #{$dsk-pad-y * 2 + $dsk-btn * 2}px;
-    --dsk-capsule-half: #{$dsk-pad-y + $dsk-btn}px;
-  }
-
   .protyle-scroll {
     /* 容器撑满编辑区高度、胶囊只是中间的一层底（::before）：热区自然上下到顶底，
      * 子项由 flex 居中，不用再算坐标。 */

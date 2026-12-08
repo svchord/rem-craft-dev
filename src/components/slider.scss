@@ -334,14 +334,16 @@ $dsk-lift: math.div($dsk-tail, 2);
 
     /* 整组默认隐藏，指针进入后淡入。显隐统一成同一条过渡：进出同一条曲线、
      * 同一个时长、同一个 120ms 确认延迟——之前进出各写一条，实际是「进 120ms 延迟、
-     * 出 200ms 延迟」，快进慢出对不上。时长取 150ms，和主题里菜单/图标按钮那批
-     * hover 反馈同一档。延迟写进 shorthand（单独写 transition-delay 会被 shorthand
-     * 重置回 0）。120ms 同时兼作 hover intent：快速划过不会闪出来，也不会有残影。
+     * 出 200ms 延迟」，快进慢出对不上。时长和曲线直接读 --ts-layout-duration /
+     * --ts-layout-easing：和停靠栏那批布局过渡同一条时序契约，改主题一处就全跟着变
+     *（组件层不读 --rc-*，这对别名就是为此存在的）。延迟写进 shorthand
+     *（单独写 transition-delay 会被 shorthand 重置回 0）。120ms 兼作 hover intent：
+     * 快速划过不会闪出来，也不会有淡到一半停住的残影。
      * 只淡不缩放：缩放会把胶囊从「静态控件」变成「动画主体」，
      * 而它每次悬停都动一下，比单纯的显隐更抢眼。
      * 开关在设置里（data-rc-scroll-hide=off 时整组常驻）。 */
     @apply opt:style:m3:scroll-hide:on:(
-      opacity-0 [transition:opacity_150ms_cubic-bezier(0.2,0,0,1)_120ms]
+      opacity-0 [transition:opacity_var(--ts-layout-duration)_var(--ts-layout-easing)_120ms]
     );
 
     /* 显隐状态由插件按「指针是否落在编辑区右缘热区」挂 theme-scroll--hover，
@@ -354,7 +356,7 @@ $dsk-lift: math.div($dsk-tail, 2);
     /* 键盘焦点不等：聚焦是明确意图。 */
     &:has(:focus-visible) {
       @apply opt:style:m3:scroll-hide:on:(
-        opacity-100 [transition:opacity_150ms_cubic-bezier(0.2,0,0,1)_0s]
+        opacity-100 [transition:opacity_var(--ts-layout-duration)_var(--ts-layout-easing)_0s]
       );
     }
 

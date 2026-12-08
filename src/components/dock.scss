@@ -115,13 +115,14 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   @apply opt:style:m3:side-merge:on:(rounded-md);
 
   /* 开关侧窗时圆角在 0 和 12px 之间切换，不补间就是硬跳。
-     --ts-dock-* 是停靠栏过渡的时序契约，插件动画读的也是同一对值，
-     两边因此同帧起跑、同时收尾。 */
+     时长和曲线用 duration-short4 / ease-emphasized：就是 --ts-layout-duration /
+     --ts-layout-easing 背后的 M3 值（short4 + emphasized），插件动画读的也是同一对
+     变量，两边因此同帧起跑、同时收尾。 */
   @include platform.m3-side-merge-only {
-    transition: border-radius var(--ts-layout-duration) var(--ts-layout-easing);
+    @apply transition-[border-radius] duration-short4 ease-emphasized;
 
     .layout-tab-container {
-      transition: border-radius var(--ts-layout-duration) var(--ts-layout-easing);
+      @apply transition-[border-radius] duration-short4 ease-emphasized;
     }
   }
 }

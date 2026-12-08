@@ -55,7 +55,7 @@
    * 宿主给 .b3-switch:disabled 整体写了 opacity: .38，会把颜色再乘一遍——必须顶掉，
    * 否则选中的开关看到的是一条发白的主色轨道，而不是 M3 的灰轨 + 实心手柄。 */
   &:disabled {
-    @apply #{$variant}(important-opacity-100 bg-on-surface/12 border-on-surface/12);
+    @apply #{$variant}(opacity-100 bg-on-surface/12 border-on-surface/12);
   }
 
   &:checked:disabled {

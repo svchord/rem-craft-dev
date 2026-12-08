@@ -332,36 +332,29 @@ $dsk-lift: math.div($dsk-tail, 2);
      * 多拦截的只有内边距和间隙，和胶囊可见范围一致。 */
     @apply opt:style:m3:(pointer-events-auto);
 
-    /* 整组默认隐藏，指针进入后淡入。节奏沿用 Asri，但把离场等待从 1s 收到 200ms：
-     * 那 1s 原本是给「主胶囊 → 翻页胶囊」的 8px 空隙留的，现在空隙也进了热区
-     *（见 __page 的 ::before），不需要靠等待兜。快速划过时等待越长，
-     * 半透明状态挂得越久。进场 120ms、离场 200ms 后 120ms 淡完。
-     * 延迟必须只落在「离场」方向，所以写进 shorthand 而不是单独一条
-     * transition-delay——shorthand 会把它重置回 0。
+    /* 整组默认隐藏，指针进入后淡入。显隐统一成同一条过渡：进出同一条曲线、
+     * 同一个时长、同一个 120ms 确认延迟——之前进出各写一条，实际是「进 120ms 延迟、
+     * 出 200ms 延迟」，快进慢出对不上。时长取 150ms，和主题里菜单/图标按钮那批
+     * hover 反馈同一档。延迟写进 shorthand（单独写 transition-delay 会被 shorthand
+     * 重置回 0）。120ms 同时兼作 hover intent：快速划过不会闪出来，也不会有残影。
      * 只淡不缩放：缩放会把胶囊从「静态控件」变成「动画主体」，
      * 而它每次悬停都动一下，比单纯的显隐更抢眼。
-     * 键盘焦点只看 :focus-visible，不用 :focus-within——点一下滑块，
-     * input 会一直持有焦点，:focus-within 就永远成立，胶囊再也不隐藏。
      * 开关在设置里（data-rc-scroll-hide=off 时整组常驻）。 */
     @apply opt:style:m3:scroll-hide:on:(
-      opacity-0 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_200ms]
+      opacity-0 [transition:opacity_150ms_cubic-bezier(0.2,0,0,1)_120ms]
     );
 
-    /* 悬停进场带 120ms 的确认延迟（hover intent）：快速划过时整组根本不会出现，
-     * 也就没有「淡到一半停住」的半透明残留。正常停上去只晚 120ms，感知不到。 */
-    /* theme-scroll--hover 由插件按「指针是否落在编辑区右缘热区」挂——热区上下
-     * 铺到编辑区顶底，胶囊本体尺寸和位置都不动。 */
+    /* 显隐状态由插件按「指针是否落在编辑区右缘热区」挂 theme-scroll--hover，
+     * 主题只认这一条 hover 规则。 */
     &:hover,
     &.theme-scroll--hover {
-      @apply opt:style:m3:scroll-hide:on:(
-        opacity-100 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_120ms]
-      );
+      @apply opt:style:m3:scroll-hide:on:(opacity-100);
     }
 
     /* 键盘焦点不等：聚焦是明确意图。 */
     &:has(:focus-visible) {
       @apply opt:style:m3:scroll-hide:on:(
-        opacity-100 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_0s]
+        opacity-100 [transition:opacity_150ms_cubic-bezier(0.2,0,0,1)_0s]
       );
     }
 

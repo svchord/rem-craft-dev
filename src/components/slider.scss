@@ -326,25 +326,39 @@ $dsk-lift: math.div($dsk-tail, 2);
       [translate:0_calc(-50%-#{$dsk-lift})]
     );
 
-    /* 整组默认隐藏，指针进入后淡入。节奏沿用 Asri：进场无延迟，
-     * 离场等 1s 再 200ms 淡完。
+    /* 热区要和可见胶囊一致：宿主把 .protyle-scroll 设成 pointer-events:none，
+     * 只让子项可点，于是 4px 内边距和项间 8px 全是死区——指针扫过时 :hover 反复断，
+     * 200ms 的淡入还没走完就转成淡出，看到的就是半透明。整块设回 auto，
+     * 多拦截的只有内边距和间隙，和胶囊可见范围一致。 */
+    @apply opt:style:m3:(pointer-events-auto);
+
+    /* 整组默认隐藏，指针进入后淡入。节奏沿用 Asri，但把离场等待从 1s 收到 200ms：
+     * 那 1s 原本是给「主胶囊 → 翻页胶囊」的 8px 空隙留的，现在空隙也进了热区
+     *（见 __page 的 ::before），不需要靠等待兜。快速划过时等待越长，
+     * 半透明状态挂得越久。进场 120ms、离场 200ms 后 120ms 淡完。
      * 延迟必须只落在「离场」方向，所以写进 shorthand 而不是单独一条
      * transition-delay——shorthand 会把它重置回 0。
-     * 延迟本身是必需的：指针从主胶囊移到下方翻页胶囊要跨 8px 空隙，
-     * 那一段里 :hover 是断的，没有延迟就会闪一下再回来。
      * 只淡不缩放：缩放会把胶囊从「静态控件」变成「动画主体」，
      * 而它每次悬停都动一下，比单纯的显隐更抢眼。
      * 键盘焦点只看 :focus-visible，不用 :focus-within——点一下滑块，
      * input 会一直持有焦点，:focus-within 就永远成立，胶囊再也不隐藏。
      * 开关在设置里（data-rc-scroll-hide=off 时整组常驻）。 */
     @apply opt:style:m3:scroll-hide:on:(
-      opacity-0 [transition:opacity_200ms_cubic-bezier(0.2,0,0,1)_1s]
+      opacity-0 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_200ms]
     );
 
-    &:hover,
+    /* 悬停进场带 120ms 的确认延迟（hover intent）：快速划过时整组根本不会出现，
+     * 也就没有「淡到一半停住」的半透明残留。正常停上去只晚 120ms，感知不到。 */
+    &:hover {
+      @apply opt:style:m3:scroll-hide:on:(
+        opacity-100 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_120ms]
+      );
+    }
+
+    /* 键盘焦点不等：聚焦是明确意图。 */
     &:has(:focus-visible) {
       @apply opt:style:m3:scroll-hide:on:(
-        opacity-100 [transition:opacity_200ms_cubic-bezier(0.2,0,0,1)_0s]
+        opacity-100 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_0s]
       );
     }
 
@@ -366,6 +380,12 @@ $dsk-lift: math.div($dsk-tail, 2);
         flex flex-col items-center gap-[0px] rounded-full
         bg-surface-container-high px-[4px] py-[#{$dsk-pad-y}] [transform:none]
       );
+
+      /* 主胶囊和翻页胶囊之间 8px 的空隙也是热区：指针往下移到翻页胶囊时
+       * :hover 不能断，否则整组会先淡出再淡入。 */
+      &::before {
+        @apply opt:style:m3:(absolute left-[0px] right-[0px] top-[-#{$dsk-page-gap}] h-[#{$dsk-page-gap}] content-['']);
+      }
 
       .block__icon {
         /* ripple 让位和 sticky hover 的规避都收在 scroll-button 里。 */

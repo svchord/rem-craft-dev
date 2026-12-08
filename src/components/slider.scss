@@ -349,7 +349,10 @@ $dsk-lift: math.div($dsk-tail, 2);
 
     /* 悬停进场带 120ms 的确认延迟（hover intent）：快速划过时整组根本不会出现，
      * 也就没有「淡到一半停住」的半透明残留。正常停上去只晚 120ms，感知不到。 */
-    &:hover {
+    /* theme-scroll--hover 由插件按「指针是否落在编辑区右缘热区」挂——热区上下
+     * 铺到编辑区顶底，胶囊本体尺寸和位置都不动。 */
+    &:hover,
+    &.theme-scroll--hover {
       @apply opt:style:m3:scroll-hide:on:(
         opacity-100 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_120ms]
       );

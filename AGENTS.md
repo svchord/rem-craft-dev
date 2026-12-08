@@ -8,6 +8,23 @@
 
 只有确实要改这两个插件的源码时才临时切到本地仓库（`link:../siyuan-devtools`、`link:../vite-plugin-siyuan`），并且直接去本地项目改，不要在本仓库里绕开。改完在对应仓库执行 `pnpm build`，否则用的还是旧 `dist`。用完切回 npm 版本。
 
+## 开发前：先起 watcher 和调试会话
+
+**动手改代码之前**先起这三个常驻进程，整个任务期间都别 kill（它们是「看得到改动」的前提，不是可选项）：
+
+```bash
+pnpm dev                                   # 1. 主题侧（当前项目）
+pnpm dev                                   # 2. 插件侧，cwd = ../theme-settings
+pnpm exec siyuan-devtools open --frontend desktop --headed   # 3. 有头浏览器常驻会话
+```
+
+- 两个 `pnpm dev` 都要起：主题和 `theme-settings` 插件是两个独立仓库，只起一个的话另一边的改动不会进思源。
+- 产物直接写进思源数据目录（`dev/` 是指向主题/插件目录的符号链接），改完源码等 watcher 报 `build ready` 就行，不要手动 `reload`。
+- `siyuan-devtools` 只装在本地 `node_modules`，**不在 PATH 里**，必须 `pnpm exec siyuan-devtools`（在 `../theme-settings` 下同理）。
+- `open` 会立刻退出（退出码 0）并把浏览器交给 daemon 托管，进程退出不代表会话结束；用 `pnpm exec siyuan-devtools status` 确认 `open: true`。
+- `--headed` 才是有窗口的浏览器；调试交互（hover/点击/菜单）时没窗口等于没法看。
+- 会话只有一个 live 页，收尾时才 `pnpm exec siyuan-devtools close`。
+
 ## 提交
 
 - 临时切换的 `link:` 依赖不要提交：用完切回 npm 版本再提交，否则 CI 上没有本地仓库会装不上。

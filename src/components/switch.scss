@@ -50,6 +50,30 @@
   &:checked:active:not(:disabled)::after {
     @apply #{$variant}(w-[#{$pressed}] h-[#{$pressed}] duration-100 ease-linear);
   }
+
+  /* M3 禁用态逐部件定色：轨道 on-surface/12、手柄 on-surface/38，选中时手柄 surface。
+   * 宿主给 .b3-switch:disabled 整体写了 opacity: .38，会把颜色再乘一遍——必须顶掉，
+   * 否则选中的开关看到的是一条发白的主色轨道，而不是 M3 的灰轨 + 实心手柄。 */
+  &:disabled {
+    @apply #{$variant}(important-opacity-100 bg-on-surface/12 border-on-surface/12);
+  }
+
+  &:checked:disabled {
+    @apply #{$variant}(border-transparent bg-on-surface/12);
+  }
+
+  &:disabled::after {
+    @apply #{$variant}(bg-on-surface/38);
+  }
+
+  &:checked:disabled::after {
+    @apply #{$variant}(bg-surface);
+  }
+
+  /* 禁用态没有状态层。 */
+  &:disabled::before {
+    @apply #{$variant}(hidden);
+  }
 }
 
 .b3-switch {

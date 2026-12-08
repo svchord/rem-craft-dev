@@ -59,7 +59,9 @@ $field-padding-inline: 12px;
     @apply opt:style:m3:(shadow-none outline-none);
   }
 
+  /* M3 禁用：容器 on-surface/4、文字 on-surface/38。宿主给 .b3-select:disabled 写了
+   * 整体 opacity: .68，会把这两个值再乘一遍，必须顶掉——M3 是逐部件定色，不整体淡出。 */
   &:disabled {
-    @apply opt:style:m3:(bg-surface-container/38 text-on-surface/38 shadow-none);
+    @apply opt:style:m3:(important-opacity-100 bg-on-surface/4 text-on-surface/38 shadow-none);
   }
 }

@@ -319,11 +319,21 @@ $dsk-lift: math.div($dsk-tail, 2);
  * 宿主把整列写成 absolute + 各子项 calc 定位；这里退回 flex 列，位置和间距
  * 都由布局给出，不用再为每个子项算偏移。 */
 @media (hover: hover) and (pointer: fine) {
+  /* 胶囊视觉高度 = 滑块长度 + 上下内边距 + 两个按钮 + 两道间隙；
+   * 整组居中时主胶囊比容器中心高半个尾巴（翻页胶囊挂在下方）。 */
   .protyle-scroll {
+    --dsk-capsule-h: calc(var(--b3-dynamicscroll-width, 200px) + #{$dsk-pad-y * 2 + $dsk-btn * 2 + $dsk-gap * 2});
+    --dsk-capsule-half: calc(
+      var(--b3-dynamicscroll-width, 200px) / 2 + #{math.div($dsk-pad-y * 2 + $dsk-btn * 2 + $dsk-gap * 2, 2)}
+    );
+  }
+
+  .protyle-scroll {
+    /* 容器撑满编辑区高度、胶囊只是中间的一层底（::before）：热区自然上下到顶底，
+     * 子项由 flex 居中，不用再算坐标。 */
     @apply opt:style:m3:(
-      box-border right-[20px] top-[50%] bottom-auto w-[52px] flex flex-col items-center gap-[0px]
-      rounded-full bg-surface-container-high px-[4px] py-[#{$dsk-pad-y}]
-      [translate:0_calc(-50%-#{$dsk-lift})]
+      box-border right-[20px] top-[0px] bottom-[0px] w-[52px] flex flex-col items-center justify-center gap-[0px]
+      bg-transparent px-[0px] pt-[0px] pb-[#{$dsk-tail}]
     );
 
     /* 热区要和可见胶囊一致：宿主把 .protyle-scroll 设成 pointer-events:none，
@@ -331,6 +341,18 @@ $dsk-lift: math.div($dsk-tail, 2);
      * 200ms 的淡入还没走完就转成淡出，看到的就是半透明。整块设回 auto，
      * 多拦截的只有内边距和间隙，和胶囊可见范围一致。 */
     @apply opt:style:m3:(pointer-events-auto);
+
+    /* 胶囊底：圆角矩形本体由伪元素画，子项在它上面。 */
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(50% - #{$dsk-lift});
+      height: var(--dsk-capsule-h);
+      translate: 0 -50%;
+      @apply opt:style:m3:(rounded-full bg-surface-container-high);
+    }
 
     /* 整组默认隐藏，指针进入后淡入。节奏沿用 Asri，但把离场等待从 1s 收到 200ms：
      * 那 1s 原本是给「主胶囊 → 翻页胶囊」的 8px 空隙留的，现在空隙也进了热区
@@ -349,10 +371,7 @@ $dsk-lift: math.div($dsk-tail, 2);
 
     /* 悬停进场带 120ms 的确认延迟（hover intent）：快速划过时整组根本不会出现，
      * 也就没有「淡到一半停住」的半透明残留。正常停上去只晚 120ms，感知不到。 */
-    /* theme-scroll--hover 由插件按「指针是否落在编辑区右缘热区」挂——热区上下
-     * 铺到编辑区顶底，胶囊本体尺寸和位置都不动。 */
-    &:hover,
-    &.theme-scroll--hover {
+    &:hover {
       @apply opt:style:m3:scroll-hide:on:(
         opacity-100 [transition:opacity_120ms_cubic-bezier(0.2,0,0,1)_120ms]
       );
@@ -376,10 +395,19 @@ $dsk-lift: math.div($dsk-tail, 2);
       @include scroll-button(32px, 20px);
     }
 
+    /* 胶囊底是绝对定位的伪元素，会压住静态子项——把子项抬到它上面。 */
+    &__up,
+    &__down,
+    &__bar {
+      @apply opt:style:m3:(relative z-[1]);
+    }
+
     /* 翻页按钮单独一个胶囊，挂在主胶囊下方——和移动端同一套排法。 */
     &__page {
+      /* 容器是满高的，翻页胶囊不能再按 100%（整列高度）挂，按胶囊底边算。 */
+      top: calc(50% - #{$dsk-lift} + var(--dsk-capsule-half) + #{$dsk-page-gap});
       @apply opt:style:m3:(
-        absolute left-[0px] right-[0px] top-[calc(100%+#{$dsk-page-gap})] bottom-auto
+        absolute left-[0px] right-[0px] bottom-auto z-[1]
         flex flex-col items-center gap-[0px] rounded-full
         bg-surface-container-high px-[4px] py-[#{$dsk-pad-y}] [transform:none]
       );
@@ -402,7 +430,7 @@ $dsk-lift: math.div($dsk-tail, 2);
      * 间距写在 bar 自己的外边距上而不是父级 gap：bar 被 fn__none 隐藏时
      * 外边距跟着消失，上下按钮自然贴合，不需要 :has() 去判断。 */
     &__bar {
-      @apply opt:style:m3:(static inset-auto my-[#{$dsk-gap}] h-[var(--b3-dynamicscroll-width)] w-[44px] [transform:none]);
+      @apply opt:style:m3:(relative inset-auto z-[1] my-[#{$dsk-gap}] h-[var(--b3-dynamicscroll-width)] w-[44px] [transform:none]);
 
       /* 纵向 range：布局盒就是视觉尺寸，不用再覆盖宿主的 rotate 和 calc 偏移。
        * 长度取宿主原本的 --b3-dynamicscroll-width（200px）。 */
@@ -418,8 +446,21 @@ $dsk-lift: math.div($dsk-tail, 2);
  * 宿主在有翻页按钮时给 .protyle 挂 protyle--page-scroll（和 __page 的
  * fn__none 在同一个函数里用同一个值切换），没有这个类就说明下方没溢出，
  * 补偿要撤掉，否则整组偏上半个尾巴。用父类判断，不用 :has()。 */
-.protyle:not(.protyle--page-scroll) > .protyle-scroll {
-  @apply opt:style:m3:([translate:0_-50%]);
+@media (hover: none), (pointer: coarse) {
+  .protyle:not(.protyle--page-scroll) > .protyle-scroll {
+    @apply opt:style:m3:([translate:0_-50%]);
+  }
+}
+
+/* 桌面端没有翻页胶囊时不需要抬高半个尾巴：撤掉底部留白，胶囊底回到容器正中。 */
+@media (hover: hover) and (pointer: fine) {
+  .protyle:not(.protyle--page-scroll) > .protyle-scroll {
+    @apply opt:style:m3:(pb-[0px]);
+
+    &::before {
+      top: 50%;
+    }
+  }
 }
 
 /* 移动端动态滚动条：上下按钮 + 滚动条收进一块竖向胶囊。

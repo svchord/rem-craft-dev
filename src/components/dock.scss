@@ -194,6 +194,12 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   @apply important-block;
 }
 
+/* 上下分屏的分割线：宿主画的是 0.5px 的 --b3-border-color，和左右分割线
+ * （.layout__resize--lr 那条 surface-container 接缝）不是一套颜色；这里同步成同一条。 */
+.layout__resize:not(.layout__resize--lr)::after {
+  @apply opt:style:m3:(bg-surface-container);
+}
+
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
 .layout__resize--lr {
   /* 默认整条实色：顶栏融合关闭时页签条是工具栏下面独立的一行，接缝应该一直画到顶。 */

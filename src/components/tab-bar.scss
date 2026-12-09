@@ -135,6 +135,16 @@
 /* 经典页签栏：插件在 classic 下不覆盖任何样式，这一套完全由主题决定。
  * tab-style 是插件拥有的维度，在变体链上和 style 完全等价，可以自由组合；
  * 经典页签是 M3 风格的一部分，所以两个条件都要挂。 */
+/*
+ * 上下分屏（以及左右 + 上下组合）时，只有每列第一行的页签栏贴着顶栏，底色保持透明；
+ * 其余行的页签栏直接压在编辑区上，必须用面板底色，否则会透出下面的内容。
+ * 布局容器是 flex 列：第一个子元素就是这一列最上面那一栏。
+ */
+#layouts .layout__center.fn__flex-column > div:not(:first-child) > [data-type='wnd'] > .fn__flex > .layout-tab-bar,
+#layouts .layout__center .fn__flex-column > div:not(:first-child) > [data-type='wnd'] > .fn__flex > .layout-tab-bar {
+  @apply opt:style:m3:(bg-surface-container);
+}
+
 #layouts .layout-tab-bar {
   @apply opt:style:m3:tab-style:classic:(items-center gap-[8px]);
 

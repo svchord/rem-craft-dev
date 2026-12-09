@@ -143,6 +143,10 @@
 #layouts .layout__center.fn__flex-column > div:not(:first-child) > [data-type='wnd'] > .fn__flex > .layout-tab-bar,
 #layouts .layout__center .fn__flex-column > div:not(:first-child) > [data-type='wnd'] > .fn__flex > .layout-tab-bar {
   @apply opt:style:m3:(bg-surface-container);
+
+  /* 顶栏融合关闭时页签栏是独立的一行，底色跟内容页一样用页面底色；
+     融合态才用面板底色（那一行属于标题栏的合并区域）。 */
+  @apply opt:style:m3:body:not-merged:(bg-surface);
 }
 
 /*
@@ -156,6 +160,9 @@
  */
 #layouts .layout-tab-bar {
   @apply opt:style:m3:body:merged:(border-b-0);
+
+  /* 融合关闭时这条底线露出来，颜色跟分割线（.layout__resize）保持一致。 */
+  @apply opt:style:m3:body:not-merged:(border-surface-container);
 }
 
 #layouts .layout-tab-bar {

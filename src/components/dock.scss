@@ -196,8 +196,10 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 
 /* 上下分屏的分割线：宿主画的是 0.5px 的 --b3-border-color，和左右分割线
  * （.layout__resize--lr 那条 surface-container 接缝）不是一套颜色；这里同步成同一条。 */
+/* 粗细也要和纵向接缝一致：那条是 2px（.layout__resize--lr 的 w-[2px]），
+ * 宿主的横向分割线只有 0.5px。高度提到 2px 并重新居中（6px 的拖拽条里 top 2px）。 */
 .layout__resize:not(.layout__resize--lr)::after {
-  @apply opt:style:m3:(bg-surface-container);
+  @apply opt:style:m3:(bg-surface-container h-[2px] top-[2px]);
 }
 
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */

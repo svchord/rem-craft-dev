@@ -11,26 +11,123 @@
 @use '../mixins/list' as list;
 
 /*
- * M3 menu enter：缩放 0.8 → 1 + 淡入，150ms / emphasized-decelerate。
+ * M3 Expressive 的动效是弹簧，不是固定时长的 tween：spatial 弹簧管缩放（允许过冲），
+ * effects 弹簧管透明度（不过冲）。取 fast 档（小控件）：ζ0.6 / k800 → 420ms、ζ1 / k3800 → 149ms；
+ * linear() 是 Compose 弹簧按毫秒采样、降到 40 个停靠点的曲线，settle 时间就是时长。
  *
  * 用独立的 scale 属性而不是 transform：菜单的 transform 留给宿主定位，写 transform 会覆盖它。
  * 退出动画做不了——宿主移除菜单节点是同步的，没有可拦截的过渡窗口；真要做只能补 JS。
  * 全屏菜单和底部 sheet 自带 transform 过渡，排除在外。
  */
-@keyframes rc-menu-enter {
+@keyframes rc-menu-scale {
   from {
-    opacity: 0;
     scale: 0.8;
   }
   to {
-    opacity: 1;
     scale: 1;
   }
 }
 
+@keyframes rc-menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .b3-menu:not(.b3-menu--fullscreen):not(.b3-menu--sheet) {
-  animation: rc-menu-enter 150ms cubic-bezier(0.2, 0, 0, 1);
   transform-origin: top left;
+  animation:
+    rc-menu-scale 420ms
+      linear(
+        0,
+        0.0425,
+        0.137,
+        0.2759,
+        0.4154,
+        0.5675,
+        0.695,
+        0.8163,
+        0.9065,
+        0.983,
+        1.033,
+        1.0688,
+        1.0867,
+        1.0937,
+        1.0916,
+        1.0828,
+        1.0713,
+        1.0569,
+        1.0437,
+        1.0301,
+        1.0193,
+        1.0094,
+        1.0023,
+        0.9971,
+        0.9933,
+        0.9911,
+        0.9903,
+        0.9903,
+        0.991,
+        0.9921,
+        0.9933,
+        0.9947,
+        0.9959,
+        0.9971,
+        0.998,
+        0.9987,
+        0.9993,
+        0.9997,
+        0.9999,
+        1,
+        1
+      ),
+    rc-menu-fade 149ms
+      linear(
+        0,
+        0.0259,
+        0.0703,
+        0.1484,
+        0.2368,
+        0.3273,
+        0.3934,
+        0.4765,
+        0.5523,
+        0.62,
+        0.6654,
+        0.719,
+        0.7653,
+        0.7955,
+        0.8304,
+        0.8599,
+        0.8846,
+        0.9005,
+        0.9185,
+        0.9334,
+        0.9458,
+        0.9536,
+        0.9624,
+        0.9696,
+        0.9741,
+        0.9792,
+        0.9834,
+        0.9867,
+        0.9889,
+        0.9912,
+        0.9931,
+        0.9943,
+        0.9956,
+        0.9967,
+        0.9975,
+        0.9981,
+        0.9986,
+        0.9991,
+        0.9995,
+        0.9997,
+        1
+      );
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

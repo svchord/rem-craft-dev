@@ -145,6 +145,19 @@
   @apply opt:style:m3:(bg-surface-container);
 }
 
+/*
+ * 页签栏底线只在「顶栏融合」开启时去掉：融合态页签并进标题行，画一条线会把它
+ * 和下面的内容割开；融合关闭时页签栏是工具栏下面的独立一行，需要这条底线把
+ * 页签和内容分开——所以不能无条件清掉。
+ *
+ * 条件是 body 类而不是 tab-style：宿主给 .layout-tab-bar 画了 1px 底线，只用
+ * .layout__wnd--left/center/right > [data-type=wnd] > .fn__flex > .layout-tab-bar
+ * 刷透明，上下分屏的下半栏没有那层包裹（wrapper 只有 .fn__flex），融合态下会漏线。
+ */
+#layouts .layout-tab-bar {
+  @apply opt:style:m3:body:merged:(border-b-0);
+}
+
 #layouts .layout-tab-bar {
   @apply opt:style:m3:tab-style:classic:(items-center gap-[8px]);
 

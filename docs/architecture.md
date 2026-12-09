@@ -820,21 +820,9 @@ Chrome 页签几何（等宽 232、间距 6、高度 35）和开合动画都归�
 - 插件内置「页签栏样式」设置 `tabStyle`（`chrome` / `classic`，值写在 `<html data-ts-tab-style>`）与「插件页签动画」开关 `tabAnim`。两者都在 `baseConfig.features` 里，不依赖主题声明。
 - 挂载条件：`tab-bar` 是 `when: { tabStyle: 'chrome' }`；`tab-anim` 是 `when: { tabStyle: 'chrome', tabAnim: true }`。`classic` 下两个都卸载，样式表、观察器和 `addTab` 补丁一起回收，页面回到思源默认样式，由主题自己在 `:root:not([data-rc-style])[data-ts-tab-style='classic']` 下决定经典样式。开关只有 `when` 一处，CSS 里不再写 `:not([data-ts-tab-style='classic'])`。
 - `tabAnim` 开关本身带 `showWhen: { tabStyle: 'chrome' }`：经典样式下不显示，避免出现「开着却没有任何效果」的开关。
-- `tabAnim` 选的是**哪一套过渡**，不是「有没有过渡」：开 = 插件 WAAPI，关 = 纯 CSS（宿主过渡 + `@starting-style`）。所以 `transition-property: none` 必须写在 `tab-anim` 的注入表里（挂载时注入、卸载时回收），不能写进 `tab-bar` 的几何样式——写在几何里会让「关」变成瞬断。
-
-关掉开关时的纯 CSS 分支在 `tab-bar.scss`，用 `:root:not([data-ts-tab-anim])` 守卫（属性由 `tab-anim` feature 写，卸载即移除）：
-
-```scss
-:root:not([data-ts-tab-anim]) #layouts .layout-tab-bar .item:not(.item--readonly) {
-  transition: max-width 200ms cubic-bezier(0, 0, 0.2, 1);
-
-  @starting-style {
-    max-width: 0;
-  }
-}
-```
-
-宿主的过渡只对**关闭**有效：它写内联 `max-width: 0`，从 200 收到 0，有起点有终点。**打开**时新页签一插入就已经是最终宽度，没有可过渡的起点，所以是瞬断——`@starting-style` 正好补上这个缺失的首帧（Chromium 117+ 支持，思源当前是 158）。实测纯 CSS 下新插入的页签从 52.9 长到 199.8，10 个中间宽度。
+- `tabAnim` 选的是**哪一套过渡**：开 = 插件 WAAPI（`tab-anim` 注入 `transition-property: none` 让 WAAPI 独占 width，卸载时随 feature 一起回收）；关 = 插件什么都不注入，开合完全交回宿主。
+- 宿主的过渡只对**关闭**有效：它写内联 `max-width: 0`，从 200 收到 0，有起点有终点。**打开**时新页签一插入就已经是最终宽度，没有可过渡的起点，所以是瞬断——默认主题也是这个行为。
+- 以前这里还有一条纯 CSS 兜底（`:root:not([data-ts-tab-anim])` 下补一条 `max-width` 过渡 + `@starting-style` 给打开补首帧），已经删掉：那是插件自己造的一套过渡，关掉开关应该是「回到思源」，而不是「换成另一套插件动画」。
 
 - 配色只用思源原生的 `--b3-theme-*`，插件不定义也不读取任何主题侧变量：换到任何主题都按该主题自己的配色渲染，不需要主题配合。
 

@@ -22,4 +22,7 @@
    * 组件层不读 --rc-*，所以只能在这一层做别名。 */
   --ts-layout-duration: var(--rc-motion-duration-short4);
   --ts-layout-easing: var(--rc-motion-easing-emphasized);
+  /* 菜单进出场：插件侧动画读这两个值，主题只声明时长。 */
+  --ts-menu-enter-duration: 420ms;
+  --ts-menu-exit-duration: 149ms;
 }

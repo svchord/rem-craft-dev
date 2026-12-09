@@ -32,8 +32,10 @@
    * "all .2s ..."——transition-property 为 all，outline-width 和 outline-style
    * 也会跟着渐变。选中切换时 0px none → 1px solid 要插值，中途渲染出半透明的
    * 描边，看起来就是点一下闪一圈黑。把 outline 从过渡里摘掉，让它瞬间到位。
-   * 保留 background-color / color：状态层的渐变是想要的。 */
-  transition-property: background-color, color;
+   * 保留 background-color / color：状态层的渐变是想要的。
+   * max-width 必须留在列表里：宿主的关闭动画就是它，漏掉的话关掉插件动画后
+   * 「关闭当前聚焦的页签」会变成瞬断，其它页签却还有挤压。 */
+  transition-property: background-color, color, max-width;
 }
 
 /*

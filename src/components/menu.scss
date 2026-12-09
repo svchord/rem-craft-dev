@@ -10,6 +10,33 @@
  */
 @use '../mixins/list' as list;
 
+/*
+ * M3 menu enter：缩放 0.8 → 1 + 淡入，150ms / emphasized-decelerate。
+ *
+ * 用独立的 scale 属性而不是 transform：菜单的 transform 留给宿主定位，写 transform 会覆盖它。
+ * 退出动画做不了——宿主移除菜单节点是同步的，没有可拦截的过渡窗口；真要做只能补 JS。
+ * 全屏菜单和底部 sheet 自带 transform 过渡，排除在外。
+ */
+@keyframes rc-menu-enter {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.b3-menu:not(.b3-menu--fullscreen):not(.b3-menu--sheet) {
+  animation: rc-menu-enter 150ms cubic-bezier(0.2, 0, 0, 1);
+  transform-origin: top left;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 .b3-menu {
   &,
   &__submenu {

@@ -23,12 +23,19 @@
   @apply opt:style:m3:(text-title-medium font-medium text-on-surface);
 }
 
-/* 白色卡片底。$important 用于压过宿主 ID 规则。 */
+/* 卡片底：对标 Google 账号设置页，list item 用 surface-bright
+ * （DevTools 实测 myaccount.google.com 的 item 底色就是这个角色）。
+ * 亮色 surface-bright 与 container-lowest 同为 #FFFFFF，所以只有暗色变：
+ * container-lowest 在暗色是最暗的一档（#0E0E0E），会比容器更暗、看着凹陷；
+ * surface-bright 是 #37393B，比容器 #1E1F20 亮，和 Google 一致。
+ * Compose Material Catalog 的 SegmentedListItems 用 surfaceContainer，
+ * 那是因为它的页面底色是 surface（#131314），卡片同样比页面亮一档。
+ * $important 用于压过宿主 ID 规则。 */
 @mixin m3-list-card($important: false) {
   @if $important {
-    @apply opt:style:m3:(important-bg-surface-container-lowest);
+    @apply opt:style:m3:(important-bg-surface-bright);
   } @else {
-    @apply opt:style:m3:(bg-surface-container-lowest);
+    @apply opt:style:m3:(bg-surface-bright);
   }
 }
 

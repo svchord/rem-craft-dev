@@ -3,7 +3,8 @@
  *
  * 桌面按 M3 menus comp 的 32px 档（44dp→32px，0.73）：图标 20dp→14px（与 32px button
  * 同档）、label-large 14/20/500、左右 16dp→12px。
- * 圆角：容器 corner-medium 12px；首项上左右、末项下左右各 8px（容器圆角减去 4px 内边距），中间项保持 4px。
+ * 圆角：容器 corner-medium 12px；首项上左右、末项下左右各 8px（容器圆角减去 4px 内边距），中间项保持 4px；
+ * 选中项整块取菜单外角 8px（与容器圆角同心），避免填充底色时仍像 4px 直角块。
  * 面板四周各 4px，item 不再自带左右 margin。
  * 移动端普通 .b3-menu--fullscreen 是整页列表，宿主给了 36px 行高 + 16px 上下留白，
  * 主题不接管；mobile-main-menu__groups 例外，按设置页列表处理。
@@ -63,6 +64,13 @@
 
       &:last-child {
         @apply opt:style:m3:(rounded-b-sm);
+      }
+
+      /* 选中项整块取菜单外角 8px（容器 12px 减去 4px 内边距），否则填充底色会在内边距里显得方正。
+       * 首尾项的外角规则多一个 :first-child/:last-child 特异性，带同级的选中态选择器才压得住。 */
+      &--selected,
+      &--selected:is(:first-child, :last-child) {
+        @apply opt:style:m3:(rounded-sm);
       }
     }
 

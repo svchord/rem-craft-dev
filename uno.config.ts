@@ -2,11 +2,24 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, presetIcons, presetWind3, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { theme } from './unocss/theme';
-import { OPTION_DEFAULTS, OPTION_PREFIXES, PLUGIN_OPTION_DEFAULTS } from './unocss/options';
+import {
+  ALWAYS_PRESENT_OPTIONS,
+  HOST_OPTION_DEFAULTS,
+  HOST_PREFIXES,
+  OPTION_DEFAULTS,
+  OPTION_PREFIXES,
+  PLUGIN_OPTION_DEFAULTS,
+} from './unocss/options';
 import { createDimensionVariants } from './unocss/variants';
 
 /** 主题维度与插件维度合成一张表：变体链不区分归属，只关心「有哪些维度、默认值是什么」。 */
-const ALL_OPTION_DEFAULTS: Record<string, string> = { ...OPTION_DEFAULTS, ...PLUGIN_OPTION_DEFAULTS };
+const ALL_OPTION_DEFAULTS: Record<string, string> = {
+  ...OPTION_DEFAULTS,
+  ...PLUGIN_OPTION_DEFAULTS,
+  ...HOST_OPTION_DEFAULTS,
+};
+
+const ALL_OPTION_PREFIXES: Record<string, string> = { ...OPTION_PREFIXES, ...HOST_PREFIXES };
 
 /* UnoCSS 构建期生成器：theme key 全部来自 --rc-* 契约。 */
 export default defineConfig({
@@ -22,7 +35,11 @@ export default defineConfig({
     presetIcons({ mode: 'mask', scale: 1, layer: 'default' }),
   ],
   transformers: [transformerDirectives(), transformerVariantGroup()],
-  variants: createDimensionVariants(assertDimensionsDeclared(ALL_OPTION_DEFAULTS), OPTION_PREFIXES),
+  variants: createDimensionVariants(
+    assertDimensionsDeclared(ALL_OPTION_DEFAULTS),
+    ALL_OPTION_PREFIXES,
+    ALWAYS_PRESENT_OPTIONS
+  ),
   content: {
     filesystem: ['src/**/*.scss', 'src/**/*.css'],
     pipeline: { include: [/.(scss|css)$/] },

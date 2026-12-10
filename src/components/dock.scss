@@ -6,7 +6,7 @@
 .layout__dockr {
   @apply opt:style:m3:(bg-surface-container);
   @apply opt:style:m3:side-background:transparent:(bg-transparent);
-  @apply opt:style:m3:side-background:surface:(bg-surface);
+  @apply opt:style:m3:side-background:surface:(bg-surface-bright);
 }
 
 /*
@@ -53,7 +53,7 @@
 
     &--active,
     &--activefocus {
-      @apply opt:style:m3:(bg-surface text-on-surface);
+      @apply opt:style:m3:(bg-surface-bright text-on-surface);
     }
 
     &:focus-visible {

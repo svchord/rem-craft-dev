@@ -34,13 +34,19 @@ export const BODY_STATES: Record<string, readonly string[]> = {
   touch: ['touch-input'],
 };
 
-export function createDimensionVariants(optionDefaults: Record<string, string>, prefixes: Record<string, string>) {
+export function createDimensionVariants(
+  optionDefaults: Record<string, string>,
+  prefixes: Record<string, string>,
+  alwaysPresent: ReadonlySet<string> = new Set()
+) {
   /**
    * 单条件片段（不含 :root），多条件时拼成复合选择器。
    * 维度可能属于主题（data-rc-*）或插件（data-ts-*），前缀由调用方逐项给出。
    */
   const optionCondition = (name: string, value: string): string => {
     const attribute = (prefixes[name] ?? 'data-rc-') + name;
+    /* 宿主始终写着的属性（data-theme-mode）默认值也在属性里，不能化简成 :not()。 */
+    if (alwaysPresent.has(name)) return '[' + attribute + '="' + value + '"]';
     return optionDefaults[name] === value ? ':not([' + attribute + '])' : '[' + attribute + '="' + value + '"]';
   };
 

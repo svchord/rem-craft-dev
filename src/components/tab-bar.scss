@@ -148,7 +148,7 @@
 
   /* 顶栏融合关闭时页签栏是独立的一行，底色跟内容页一样用页面底色；
      融合态才用面板底色（那一行属于标题栏的合并区域）。 */
-  @apply opt:style:m3:body:not-merged:(bg-surface);
+  @apply opt:style:m3:body:not-merged:(bg-surface-bright);
 }
 
 /*
@@ -175,7 +175,7 @@
   }
 
   .item--focus {
-    @apply opt:style:m3:tab-style:classic:(rounded-[6px] bg-surface text-on-surface shadow-none);
+    @apply opt:style:m3:tab-style:classic:(rounded-[6px] bg-surface-bright text-on-surface shadow-none);
   }
 
   .item:not(.item--focus):not(.item--readonly):hover {

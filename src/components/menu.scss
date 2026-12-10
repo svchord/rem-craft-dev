@@ -113,13 +113,13 @@
 
 /* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面：底色跟随菜单面板，不要浮层阴影和圆角。 */
 .b3-menu--fullscreen .b3-menu__submenu {
-  @apply opt:style:m3:(rounded-none bg-surface-container shadow-none);
+  @apply opt:style:m3:(rounded-none bg-surface-container-low shadow-none);
 }
 
-/* 所有菜单/子菜单标题栏统一跟菜单面板同底色，宿主默认是更浅的 theme-surface。 */
+/* 所有菜单/子菜单标题栏统一跟菜单面板同底色（宿主默认的 theme-surface 就是 container-low，这里显式跟随）。 */
 .b3-menu .b3-menu__title,
 .b3-menu__submenu .b3-menu__title {
-  @apply opt:style:m3:(bg-surface-container);
+  @apply opt:style:m3:(bg-surface-container-low);
 }
 
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */

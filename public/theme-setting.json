@@ -110,6 +110,18 @@
               },
               "showWhen": {
                 "style": "m3"
+              },
+              "disabledWhen": {
+                "when": {
+                  "env.themeMode": "dark"
+                },
+                "reason": "$appBackground.darkReason"
+              },
+              "force": {
+                "value": "surface",
+                "when": {
+                  "env.themeMode": "dark"
+                }
               }
             },
             {

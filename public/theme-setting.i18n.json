@@ -32,8 +32,12 @@
     "zh-CN": "全局底色"
   },
   "appBackground.description": {
-    "default": "The bottom-most window background behind the panels.",
-    "zh-CN": "面板后面的最底层窗口底色。"
+    "default": "The bottom-most window background behind the panels. Light mode follows this setting; dark mode always uses the panel color.",
+    "zh-CN": "面板后面的最底层窗口底色。亮色跟随此项，暗色固定用面板底色。"
+  },
+  "appBackground.darkReason": {
+    "default": "Fixed in dark mode: the window frame stays the panel color, otherwise the brand color tints the whole title bar blue.",
+    "zh-CN": "暗色下固定为面板底色：窗口框架用品牌色会把整片标题栏染蓝，所以不可选。"
   },
   "appBackground.primary": {
     "default": "Primary container",

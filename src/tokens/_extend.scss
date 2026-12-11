@@ -25,4 +25,12 @@
   /* 菜单进出场：插件侧动画读这两个值，主题只声明时长。 */
   --ts-menu-enter-duration: 420ms;
   --ts-menu-exit-duration: 149ms;
+
+  /* 种子色面板（theme-settings 的颜色选择浮层）的外观契约。
+   * 阴影取契约层的 elevation level2，和 .b3-menu 同源；底色取 surface-container，
+   * 和设置弹窗的 .config__panel 同色——思源没暴露 container 这一档
+   * （--b3-menu-background 是 container-low，比面板浅一档），只能由主题补。
+   * 插件读不到时各自回落到 level2 配方和 menu-background。 */
+  --ts-color-panel-shadow: var(--rc-shadow-level2);
+  --ts-color-panel-background: var(--rc-color-surface-container);
 }

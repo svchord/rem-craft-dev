@@ -124,6 +124,7 @@ src/
         _common.scss            大型面板共用尺寸
         _data-import.scss       数据导入
         _data-history.scss      数据历史
+        _popup.scss             菜单式浮层（文档图标 / 日期选择器）圆角
         _date-picker.scss       日期选择器
         _mcp.scss               MCP 服务器
         _document-history.scss  文档历史

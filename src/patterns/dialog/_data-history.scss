@@ -5,10 +5,18 @@
 .b3-dialog[data-theme-dialog-id='data-history'] {
   @include common.panel;
 
+  /* 数据历史和设置弹窗共用设置菜单的页面底色；白卡靠 tone 分层。 */
+  > .b3-dialog__container {
+    @apply opt:style:m3:(bg-surface-container);
+  }
+
   /* 页签条和下面内容卡片对齐：卡片左右缩进 24px（.b3-list 的 margin），
      页签条补同样的 24px，第一个页签的点击区和卡片左缘对齐。 */
   > .b3-dialog__container > .b3-dialog__body > .fn__flex-column > .layout-tab-bar {
-    @apply opt:style:m3:(important-px-[24px]);
+    /* 宿主在这条页签上写了内联 border-radius（顶部两角 --b3-border-radius-b），
+       条子又是 overflow:auto：第一个页签的左上角连同悬停状态层被裁成圆弧。
+       内联样式只有 !important 能盖，压平后裁切线落在直角上。 */
+    @apply opt:style:m3:(important-mx-[24px] important-rounded-[0px]);
   }
 
   .fn__flex-1.fn__flex > .b3-list.b3-list--background.fn__block {

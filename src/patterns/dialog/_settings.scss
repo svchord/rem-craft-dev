@@ -4,12 +4,163 @@
 @use '../../mixins/button-group' as button-group;
 @use '../../mixins/field' as field;
 
+/*
+ * 新设置弹窗的页签条自己带 12px 圆角 + overflow:hidden。选中页签的指示条
+ * 是 20px 顶部圆角，被这层裁成 12px，左上角看起来像被削掉一块。
+ * 去掉条子自己的裁剪，让页签的圆角露出来。
+ */
+.config-tabbar {
+  @apply opt:style:m3:(important-rounded-[0px] important-overflow-visible);
+}
+
 /* 集市“已下载”分类按钮按 M3 connected button group；节点在 .config 之外。 */
 .config-bazaar__tabs {
   @include button-group.segmented-group;
 
   /* 分类按钮必须整组同排：宿主允许换行，会把“主题/图标”挤到下一行。 */
   @apply flex-nowrap;
+
+  /* 数量徽标不再绝对定位出按钮：让按钮宽度包含它，并在 32px 高度里垂直居中。 */
+  .config-bazaar__update-count {
+    @apply opt:style:m3:(static right-auto top-auto);
+  }
+}
+
+/*
+ * 集市/资源内容区按数据历史：页面底色用设置菜单的 surface-container，
+ * 白色筛选条是第一行，下面仍保持 card 集合区（不是把卡片改成 list item）。
+ */
+.config__tab-container[data-name='bazaar'],
+.config__tab-container[data-name='assets'] {
+  @apply opt:style:m3:(bg-surface-container pt-[10px]);
+
+  .config-bazaar__panel {
+    @apply opt:style:m3:(box-border p-[16px_24px_24px]);
+
+    /* 内容区滚动条隐藏：否则它占 10px，会把 list item 右缘从 tab 底线拉回来。 */
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      @apply hidden;
+    }
+  }
+
+  .config-bazaar__title {
+    @include list.m3-list-card;
+    @include list.m3-list-card-start;
+    @apply opt:style:m3:(m-[0px_0px_2px] p-[12px_16px] shadow-none);
+    backdrop-filter: none;
+
+    /* sticky 时补上面 16px 间隔和左右 24px 留白的底色，别让内容从缝里透出来。 */
+    &::before {
+      @apply opt:style:m3:(absolute left-[-24px] right-[-24px] top-[-16px] h-[16px] bg-surface-container content-['']);
+    }
+  }
+
+  /* 单个固定行（插件/主题等）：页面底色垫在白色卡后面，滚动时圆角缺口不会透出内容。 */
+  .config-bazaar__title:not(.config-bazaar__title--downloaded) {
+    @apply opt:style:m3:(rounded-none bg-surface-container);
+
+    &::before {
+      @apply opt:style:m3:(absolute top-[-16px] right-[-24px] bottom-0 left-[-24px] bg-surface-container content-[''] pointer-events-none);
+      z-index: 0;
+    }
+
+    &::after {
+      @apply opt:style:m3:(absolute inset-0 bg-surface-bright content-[''] pointer-events-none);
+      z-index: 1;
+      border-radius: 20px 20px 4px 4px;
+    }
+
+    > * {
+      @apply relative z-[2];
+    }
+  }
+
+  /* 已下载第一行还要再拆：分类 tab 一张 item，排序/搜索工具一张 item。 */
+  .config-bazaar__title--downloaded {
+    @apply opt:style:m3:(flex flex-col gap-[2px] rounded-none bg-surface-container m-[0px_0px_2px] p-[0px]);
+
+    .config-bazaar__tabs,
+    .config-bazaar__tools {
+      @include list.m3-list-card;
+      @apply opt:style:m3:(box-border w-full p-[12px_16px]);
+    }
+
+    .config-bazaar__tools {
+      @apply flex-none;
+    }
+
+    .config-bazaar__tabs {
+      @include list.m3-list-card-start;
+    }
+
+    .config-bazaar__tools {
+      @apply opt:style:m3:(rounded-xs);
+    }
+  }
+
+  /* 第二行起每个卡片各自都是一个 list item，不套集合区外壳。 */
+  .config-bazaar__content {
+    @apply opt:style:m3:(m-[0px] p-[0px]);
+  }
+
+  .b3-cards {
+    @apply opt:style:m3:(flex flex-col gap-[2px]);
+  }
+
+  .config-bazaar__content .b3-card:last-child {
+    @include list.m3-list-card-end;
+  }
+
+  /* 搜索/筛选无结果时，空态也走同一条 list item。 */
+  .config-bazaar__content .b3-list--empty {
+    @include list.m3-list-card;
+    @include list.m3-list-card-end;
+    @apply opt:style:m3:(flex items-center justify-start box-border min-h-[56px] px-[16px] py-[12px] text-body-medium text-on-surface-variant);
+  }
+
+  /* 用 margin 而不是 padding 缩短底部横线，让横线长度等于 list item 宽度。 */
+  .layout-tab-bar {
+    @apply opt:style:m3:(important-mx-[24px]);
+  }
+}
+
+/* 资源页同样按数据历史：筛选条是第一张卡，下面是一条白色 list 卡片。 */
+.config__tab-container[data-name='assets'] {
+  .config-assets {
+    @apply opt:style:m3:(box-border p-[16px_24px_24px]);
+  }
+
+  .config-assets > .fn__hr--b,
+  .config-assets > .fn__hr {
+    @apply hidden;
+  }
+
+  .config-assets > .fn__flex {
+    @include list.m3-list-card;
+    @include list.m3-list-card-start;
+    @apply opt:style:m3:(m-[0px_0px_2px] p-[12px_16px]);
+  }
+
+  .config-assets__list {
+    @include list.m3-list-card;
+    @include list.m3-list-card-end;
+    @apply opt:style:m3:(m-[0px] p-[8px_12px]);
+  }
+
+  /* 预览可见时，list 与预览是同一张卡被 2dp 接缝切开的两段：
+     接缝一侧（list 的下角）也收成 4dp，否则 list 的 20dp 会从接缝里鼓出来。 */
+  .config-assets:has(.config-assets__preview:not(.fn__none)) .config-assets__list {
+    @include list.m3-list-corner((bl, br), 'xs', true);
+  }
+
+  /* 预览是独立 list item；只去掉宿主自带的上边框。 */
+  .config-assets__preview {
+    @include list.m3-list-card;
+    @include list.m3-list-card-end;
+    @apply opt:style:m3:(m-[2px_0_0] p-[8px] overflow-hidden border-t-0);
+  }
 }
 
 .b3-dialog[data-theme-dialog-id='settings'] {
@@ -106,7 +257,15 @@
     /* 原生 drawer item 56 高、零间距；这里行高降到 36，留 4dp 让悬浮/选中胶囊不与相邻行粘连。
      * 用 flex + gap 而不是 li 的 margin，避免上下 margin 塌陷。 */
     .config__tab-scroll {
-      @apply opt:style:m3:(flex flex-col gap-[4px]);
+      @apply opt:style:m3:(flex flex-col gap-[4px] m-[0px] p-[0px]);
+      scrollbar-gutter: auto;
+
+      /* 左侧 tab 区不显示滚动条，避免占宽把导航项挤窄。 */
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        @apply hidden;
+      }
     }
 
     .b3-list-item {
@@ -195,11 +354,5 @@
 
   .b3-dialog--open[data-key='dialog-setting'] &-group {
     @apply opt:style:m3:(important-mb-[32px]);
-  }
-
-  /* 集市/资源页没有 config-items 白卡片，卡片自身需要从页面底色里提出来。 */
-  &__tab-container[data-name='bazaar'] .b3-card,
-  &__tab-container[data-name='assets'] .b3-card {
-    @apply opt:style:m3:(bg-surface-bright);
   }
 }

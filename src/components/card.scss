@@ -1,0 +1,85 @@
+/*
+ * 集市 / 资源卡片：页面底色上的 card 集合区，卡片用 outlined 变体。
+ * 宿主的 .b3-card 把内距分散在 __img / __info / __actions 上，这里统一成
+ * 12dp 圆角、16dp 栏距；只作用于设置弹窗的集市和资源页，避免影响其他
+ * 使用 .b3-card 的宿主界面。
+ */
+.config__tab-container[data-name='bazaar'],
+.config__tab-container[data-name='assets'] {
+  .b3-card {
+    /* list item 卡：白卡靠页面底色分层，不要边框和阴影。 */
+    @apply opt:style:m3:(rounded-xs bg-surface-bright shadow-none);
+
+    &:focus-visible {
+      @apply opt:style:m3:(outline outline-[3px] outline-offset-[2px] outline-secondary);
+    }
+  }
+
+  .b3-card__img {
+    @apply opt:style:m3:(flex h-[84px] w-[84px] shrink-0 items-center justify-center self-start m-[16px_0px_16px_16px] overflow-hidden rounded-sm);
+
+    img,
+    span {
+      @apply opt:style:m3:(h-full w-full rounded-sm object-contain);
+    }
+  }
+
+  .b3-card__info {
+    @apply opt:style:m3:(text-title-medium font-medium text-on-surface p-[16px_16px_0px]);
+  }
+
+  .b3-card__info--left {
+    @apply opt:style:m3:(pr-lg pb-[0px]);
+  }
+
+  .b3-card__desc {
+    @apply opt:style:m3:(text-body-medium font-regular text-on-surface-variant mt-xs max-h-[40px]);
+    -webkit-line-clamp: 2;
+  }
+
+  .b3-card__actions {
+    @apply opt:style:m3:(text-label-medium font-medium text-on-surface-variant p-[8px_16px_16px_10px] gap-[4px_8px]);
+
+    /* 宿主在按钮之间插了 4/8px 占位；间距统一交给 gap，否则点赞和弃用 chip 会多出一段。 */
+    > .fn__space,
+    > .fn__space--small {
+      @apply hidden;
+    }
+  }
+
+  /* 已下载卡片的动作行：左侧操作、右侧开关，避免所有图标挤在右下角。 */
+  .b3-card__actions--right {
+    @apply opt:style:m3:(justify-start p-[8px_16px_16px_10px]);
+
+    .b3-switch {
+      @apply ml-auto;
+    }
+  }
+
+  .b3-card__actions .block__icon svg {
+    @apply opt:style:m3:(h-[16px] w-[16px]);
+  }
+
+  .b3-card__actions--right .block__icon {
+    @apply opt:style:m3:(ml-[0px]);
+  }
+
+  .b3-card__actions--right .block__icon svg {
+    @apply opt:style:m3:(h-[20px] w-[20px]);
+  }
+
+  .b3-card--current {
+    @apply opt:style:m3:(rounded-lg bg-secondary-container text-on-secondary-container);
+
+    .b3-card__info,
+    .b3-card__desc,
+    .b3-card__actions {
+      @apply opt:style:m3:(text-on-secondary-container);
+    }
+  }
+}
+
+/* 已下载面板的卡片是两行网格，宿主把图片垂直居中；M3 的媒体按顶部对齐。 */
+.config-bazaar__panel[data-type='downloaded'] .b3-card > .b3-card__img {
+  @apply opt:style:m3:(self-start);
+}

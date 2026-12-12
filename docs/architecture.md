@@ -113,7 +113,7 @@ src/
 │   └── fluent/  shadcn/      预留
 ├── components/               只产出选择器的组件样式
 │   button.scss  chip.scss  dialog.scss  dock.scss  menu.scss
-│   progress.scss  select.scss  slider.scss  switch.scss  text-field.scss
+│   progress.scss  scrollbar.scss  select.scss  slider.scss  switch.scss  text-field.scss
 ├── mixins/                   只含 @mixin / @function，自身不产出选择器
 │   _list.scss                M3 segmented list，轴向可声明（col / row）
 │   _button-group.scss        connected / segmented button group
@@ -144,20 +144,20 @@ src/
 
 Token 层（实施顺序第 1–7 步）与桥接层（第 8 步）已落地，组件层尚未开始：
 
-| 文件                               | 状态      | 内容                                                                                     |
-| ---------------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| 文件                               | 状态      | 内容                                                                                            |
+| ---------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
 | `src/theme.scss`                   | ✅ 已落地 | 唯一入口，只有 `@use`：foundation → material → derived → extend → bridge → host → fluent/shadcn |
-| `src/foundation/_un-baseline.scss` | ✅ 已落地 | 9 条 `--un-*` 基线变量（§8.2）                                                           |
-| `src/tokens/material/_index.scss`  | ✅ 已落地 | `meta.module-variables()` 生成 843 条声明 / 795 唯一名，弃用 6 条剔除                    |
-| `src/tokens/derived.scss`          | ✅ 已落地 | 12 派生角色 × 亮暗（24 条）+ 18 静态标注 + 6 阴影配方                                    |
-| `src/tokens/_extend.scss`          | ✅ 已落地 | 项目扩展 `space-*` 5 + `size-*` 4                                                        |
-| `src/tokens/bridge.scss`           | ✅ 已落地 | 137 条 `--b3-*` 颜色槽，映射到 49 个目标，alpha 全用 `color-mix()`                       |
-| `src/tokens/host.scss`             | ✅ 已落地 | `--b3-ui-*` 度量覆写（顶栏 42px），必须落在 `:root`，宿主 JS 读                   |
-| `src/tokens/fluent/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='fluent']` 覆盖入口                                                 |
-| `src/tokens/shadcn/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='shadcn']` 覆盖入口                                                 |
-| `src/components/`                  | 🟡 初版   | button / chip / dialog / dock / menu / progress / select / slider / switch / text-field  |
-| `src/mixins/`                      | ✅ 已落地 | list / button-group / field / scale，均只含 `@mixin` / `@function`                       |
-| `@material/web`（devDependency）   | ✅ 已引入 | **2.5.0 精确锁定**（`"@material/web": "2.5.0"`，无 `^`）；内置 token 34.0.21             |
+| `src/foundation/_un-baseline.scss` | ✅ 已落地 | 9 条 `--un-*` 基线变量（§8.2）                                                                  |
+| `src/tokens/material/_index.scss`  | ✅ 已落地 | `meta.module-variables()` 生成 843 条声明 / 795 唯一名，弃用 6 条剔除                           |
+| `src/tokens/derived.scss`          | ✅ 已落地 | 12 派生角色 × 亮暗（24 条）+ 18 静态标注 + 6 阴影配方                                           |
+| `src/tokens/_extend.scss`          | ✅ 已落地 | 项目扩展 `space-*` 5 + `size-*` 4                                                               |
+| `src/tokens/bridge.scss`           | ✅ 已落地 | 137 条 `--b3-*` 颜色槽，映射到 49 个目标，alpha 全用 `color-mix()`                              |
+| `src/tokens/host.scss`             | ✅ 已落地 | `--b3-ui-*` 度量覆写（顶栏 42px），必须落在 `:root`，宿主 JS 读                                 |
+| `src/tokens/fluent/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='fluent']` 覆盖入口                                                        |
+| `src/tokens/shadcn/_index.scss`    | ✅ 空壳   | `:root[data-rc-style='shadcn']` 覆盖入口                                                        |
+| `src/components/`                  | 🟡 初版   | button / chip / dialog / dock / menu / progress / select / slider / switch / text-field         |
+| `src/mixins/`                      | ✅ 已落地 | list / button-group / field / scale，均只含 `@mixin` / `@function`                              |
+| `@material/web`（devDependency）   | ✅ 已引入 | **2.5.0 精确锁定**（`"@material/web": "2.5.0"`，无 `^`）；内置 token 34.0.21                    |
 
 旧文件已按计划处理：`src/theme.css` 改名重写为 `theme.scss`，`src/foundation/semantic.css` 与 `tests/theme-entry.test.ts` 一并删除。`--rc-contract-version` 已从架构中移除：插件不读它，`vite-plugin-siyuan` 不读它，唯一引用它的旧测试已删除。
 
@@ -866,7 +866,7 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 
 **分隔条顶部的 42px 透明让位**同理：`.layout__resize--lr` 的渐变 `transparent 0 42px` 是按「顶部 42px 是合并后的标题行」定的；融合关闭时那 42px 正好盖住整条页签栏（41px），透明段透出全局底色，变成一条浅蓝短竖线。默认改成整条实色，只有融合开启才让位。
 
-**内容页四角由几何决定，不是由方位类推出来的**：分屏会把 `.layout__center` 拆成任意层级的 Layout/Wnd（左右分屏比上下分屏多一层包裹），CSS 用 `:first-child` / `:last-child` 推角在两种方向上会互相串位——上下分屏时首行拿不到右上角、末行却多出一个右上角，左右分屏时首列会拿到末列的角。插件内置 feature `layout-corners` 按「容器的那条边和 center 的边重合」在 `.layout-tab-container` 上打 `data-ts-corners="tl tr …"`，主题只按属性给圆角，再把贴 dock 的一侧清掉；单栏、上下、左右、田字四种布局和 dock 开关的组合都走同一条路径。
+**内容页四角由几何决定，不是由方位类推出来的**：分屏会把 `.layout__center` 拆成任意层级的 Layout/Wnd（左右分屏比上下分屏多一层包裹），CSS 用 `:first-child` / `:last-child` 推角在两种方向上会互相串位——上下分屏时首行拿不到右上角、末行却多出一个右上角，左右分屏时首列会拿到末列的角。插件内置 feature `layout-corners` 按「容器的那条边和 center 的边重合」在 `.layout-tab-container` 上打 `data-theme-corners="tl tr …"`，主题只按属性给圆角，再把贴 dock 的一侧清掉；单栏、上下、左右、田字四种布局和 dock 开关的组合都走同一条路径。
 
 实测：
 

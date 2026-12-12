@@ -142,7 +142,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 /*
  * 内容页四角：分屏会把 .layout__center 拆成任意层级的 Layout/Wnd（左右分屏比上下分屏
  * 多一层包裹），CSS 用 :first-child / :last-child 推角在两种方向上会互相串位。
- * 插件 layout-corners 按几何在 .layout-tab-container 上打 data-ts-corners，
+ * 插件 layout-corners 按几何在 .layout-tab-container 上打 data-theme-corners，
  * 这里只决定圆角值；贴着 dock 的那一侧再单独清掉。
  */
 .layout__center {
@@ -151,19 +151,19 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
       @apply rounded-none;
     }
 
-    .layout-tab-container[data-ts-corners~='tl'] {
+    .layout-tab-container[data-theme-corners~='tl'] {
       @apply rounded-tl-md;
     }
 
-    .layout-tab-container[data-ts-corners~='tr'] {
+    .layout-tab-container[data-theme-corners~='tr'] {
       @apply rounded-tr-md;
     }
 
-    .layout-tab-container[data-ts-corners~='bl'] {
+    .layout-tab-container[data-theme-corners~='bl'] {
       @apply rounded-bl-md;
     }
 
-    .layout-tab-container[data-ts-corners~='br'] {
+    .layout-tab-container[data-theme-corners~='br'] {
       @apply rounded-br-md;
     }
   }

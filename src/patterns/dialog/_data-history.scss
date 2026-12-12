@@ -5,6 +5,12 @@
 .b3-dialog[data-theme-dialog-id='data-history'] {
   @include common.panel;
 
+  /* 页签条和下面内容卡片对齐：卡片左右缩进 24px（.b3-list 的 margin），
+     页签条补同样的 24px，第一个页签的点击区和卡片左缘对齐。 */
+  > .b3-dialog__container > .b3-dialog__body > .fn__flex-column > .layout-tab-bar {
+    @apply opt:style:m3:(important-px-[24px]);
+  }
+
   .fn__flex-1.fn__flex > .b3-list.b3-list--background.fn__block {
     @include list.m3-list-card;
     @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-lg-inc important-px-[8px] important-py-[12px]);

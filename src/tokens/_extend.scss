@@ -22,9 +22,12 @@
    * 组件层不读 --rc-*，所以只能在这一层做别名。 */
   --ts-layout-duration: var(--rc-motion-duration-short4);
   --ts-layout-easing: var(--rc-motion-easing-emphasized);
-  /* 菜单进出场：插件侧动画读这两个值，主题只声明时长。 */
+  /* 菜单进出场：插件侧动画读这几个值，主题只声明时长。
+   * 退场缩放是 FastSpatial 弹簧，1% 阈值下自然收敛 271ms（比淡出长）；
+   * 淡出沿用 FastEffects 的 149ms。 */
   --ts-menu-enter-duration: 420ms;
   --ts-menu-exit-duration: 149ms;
+  --ts-menu-exit-scale-duration: 271ms;
 
   /* 种子色面板（theme-settings 的颜色选择浮层）的外观契约。
    * 阴影取契约层的 elevation level2，和 .b3-menu 同源；底色取 surface-container，

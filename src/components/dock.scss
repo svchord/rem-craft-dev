@@ -140,9 +140,10 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 }
 
 /*
- * 内容页圆角由「贴着哪条窗口边」决定，不是由思源的 --left/--right 方位类决定：
- * 后者在上下分屏时会给左列顶部补左上角、却漏掉右列底部的右下角。
- * 四个角各归各位：左列的左上/左下，右列的右上/右下。
+ * 内容页四角：分屏会把 .layout__center 拆成任意层级的 Layout/Wnd（左右分屏比上下分屏
+ * 多一层包裹），CSS 用 :first-child / :last-child 推角在两种方向上会互相串位。
+ * 插件 layout-corners 按几何在 .layout-tab-container 上打 data-ts-corners，
+ * 这里只决定圆角值；贴着 dock 的那一侧再单独清掉。
  */
 .layout__center {
   @include platform.m3-side-merge-merged {
@@ -150,34 +151,35 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
       @apply rounded-none;
     }
 
-    > :first-child > :first-child .layout-tab-container {
+    .layout-tab-container[data-ts-corners~='tl'] {
       @apply rounded-tl-md;
     }
 
-    > :first-child > :last-child .layout-tab-container {
+    .layout-tab-container[data-ts-corners~='tr'] {
+      @apply rounded-tr-md;
+    }
+
+    .layout-tab-container[data-ts-corners~='bl'] {
       @apply rounded-bl-md;
     }
 
-    /* 右栏没开时内容页贴着窗口右边缘，右上/右下要圆；右栏开了由 dock 接管，保持直角。
-     * 单栏时 :last-child 就是唯一一栏，不能再要求"有内部分隔条"才补角。 */
-    &:not(:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))) {
-      > :last-child > :first-child .layout-tab-container {
-        @apply rounded-tr-md;
-      }
-
-      > :last-child > :last-child .layout-tab-container {
-        @apply rounded-br-md;
-      }
+    .layout-tab-container[data-ts-corners~='br'] {
+      @apply rounded-br-md;
     }
   }
 }
 
+/* 左 dock 打开：清掉贴住 dock 的左两角。 */
 @include dock-side.dock-side-open('l') {
-  + .layout__resize + .layout__center > :first-child .layout-tab-container {
-    @include platform.m3-side-merge-merged {
-      @apply rounded-l-none;
-    }
+  + .layout__resize + .layout__center .layout-tab-container {
+    @apply opt:style:m3:side-merge:on:(rounded-l-none);
   }
+}
+
+/* 右 dock 打开：清掉贴住 dock 的右两角。 */
+.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))
+  .layout-tab-container {
+  @apply opt:style:m3:side-merge:on:(rounded-r-none);
 }
 
 /*

@@ -866,6 +866,8 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 
 **分隔条顶部的 42px 透明让位**同理：`.layout__resize--lr` 的渐变 `transparent 0 42px` 是按「顶部 42px 是合并后的标题行」定的；融合关闭时那 42px 正好盖住整条页签栏（41px），透明段透出全局底色，变成一条浅蓝短竖线。默认改成整条实色，只有融合开启才让位。
 
+**内容页四角由几何决定，不是由方位类推出来的**：分屏会把 `.layout__center` 拆成任意层级的 Layout/Wnd（左右分屏比上下分屏多一层包裹），CSS 用 `:first-child` / `:last-child` 推角在两种方向上会互相串位——上下分屏时首行拿不到右上角、末行却多出一个右上角，左右分屏时首列会拿到末列的角。插件内置 feature `layout-corners` 按「容器的那条边和 center 的边重合」在 `.layout-tab-container` 上打 `data-ts-corners="tl tr …"`，主题只按属性给圆角，再把贴 dock 的一侧清掉；单栏、上下、左右、田字四种布局和 dock 开关的组合都走同一条路径。
+
 实测：
 
 | 状态   | dock 圆角                  | center 圆角 | tab-container 四角 | 圆角落在 |

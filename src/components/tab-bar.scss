@@ -1,5 +1,51 @@
 @use '../mixins/platform' as platform;
 
+/* M3 Expressive 的 tab 指示条弹簧（Compose PrimaryTabRow 的 DefaultSpatial）：
+   在 Expressive 方案下是 ζ0.8 / k380，过冲 1.5%、0.1% 收敛约 450ms。按 40 个点采样。 */
+$tab-indicator-easing: linear(
+  0,
+  0.0214,
+  0.076,
+  0.1517,
+  0.2394,
+  0.3318,
+  0.4238,
+  0.5119,
+  0.5937,
+  0.6676,
+  0.7331,
+  0.79,
+  0.8386,
+  0.8793,
+  0.9128,
+  0.94,
+  0.9615,
+  0.9782,
+  0.9908,
+  1.0001,
+  1.0066,
+  1.011,
+  1.0136,
+  1.0149,
+  1.0152,
+  1.0148,
+  1.0139,
+  1.0127,
+  1.0114,
+  1.01,
+  1.0086,
+  1.0072,
+  1.006,
+  1.0049,
+  1.0039,
+  1.0031,
+  1.0024,
+  1.0018,
+  1.0013,
+  1.0009,
+  1
+);
+
 /*
  * 思源用内联 style 把按钮条的最小宽度写死成两个按钮之和（56px），它不知道
  * 右侧还加了 8px 内距。页签一多，按钮条被压到 56px，扣掉内距只剩 48px，
@@ -7,7 +53,7 @@
  * 内联样式只能用 !important 盖。chrome 需要 56+8=64，classic 还有 4px 左内距，
  * 取 72 同时覆盖两种模式。放在主题里是因为 classic 下插件的页签样式整份不加载。
  */
-#layouts .layout-tab-bar--readonly {
+#layouts .layout__center .layout-tab-bar--readonly {
   @apply opt:style:m3:(important-min-w-[72px]);
 }
 
@@ -25,7 +71,7 @@
  * 生效，边框会额外撑大 2px，切换选中时页签宽度 146.3 → 148.3 抖一下。
  * outline 不参与布局，不占宽高，也不会被条子的 overflow 裁掉。
  * 画在内侧（offset -1px）贴着页签边缘走。 */
-#layouts .layout-tab-bar .item--focus {
+#layouts .layout__center .layout-tab-bar:not(.protyle *) .item--focus {
   @apply opt:style:m3:body:not-merged:(outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]);
 
   /* 宿主的 .item 是 transition: var(--b3-transition)，而 --b3-transition 的值是
@@ -40,17 +86,22 @@
 
 /*
  * 页签有两类，选择器都叫 .layout-tab-bar，但语义不同：
- * - 顶栏文档页签（#layouts）：Obsidian 式页签，几何取自 Obsidian app.css 的 .workspace-tab-header。
+ * - 顶栏文档页签：中心内容区（#layouts .layout__center）里的那一条，Obsidian 式页签，
+ *   几何取自 Obsidian app.css 的 .workspace-tab-header。
  * - 其余所有 .layout-tab-bar（设置弹窗、历史弹窗、资源弹窗、数据库视图等）：M3 primary tabs。
- * 用 :not(#layouts .layout-tab-bar) 把两者分开，避免改一个把另一个带跑。
+ *
+ * 编辑区内部的 .layout-tab-bar 是数据库的视图切换条，虽然也在 #layouts 里，但不是文档页签，
+ * 必须按 M3 primary tabs 走——所以顶栏那一套要排除 .protyle，M3 那一套要补上它。
  */
 
 /*
  * 非顶栏的 layout-tab-bar：M3 primary tabs。
- * M3 规定固定 tab 的宽度由最宽标签决定、组居中或靠前，不给数值上限；
- * 这里按内容宽度排布，只保留 MDC 的 90dp 最小宽度和 264dp 的桌面安全上限。
+ * M3 规定 tab 的宽度由内容决定（等分槽位只是其中一种排布），指示条只盖内容宽；
+ * 这里按内容宽度排布，不加 90dp 最小宽度——那会把页签撑宽 32px，指示条也跟着变宽。
+ * 只保留 264dp 的桌面安全上限。
  */
-.layout-tab-bar:not(#layouts .layout-tab-bar) {
+.layout-tab-bar:not(#layouts .layout-tab-bar),
+.protyle .layout-tab-bar {
   /* M3 tabs 容器不留水平内边距，16dp 在 tab 自己身上。 */
   @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-transparent px-[0px] py-[0px] border-b border-outline-variant relative justify-start);
   /* anchor-* 只能写原生：任意值语法会把 --tab-active 改写成 var(--tab-active)，指向一个不存在的变量。
@@ -59,7 +110,11 @@
 
   /* M3 primary tab comp token：容器 48、左右 padding 16、label title-small 14/20 500。 */
   .item {
-    @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[16px] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] min-w-[90px] max-w-[264px]);
+    /* 内容（图标 + 标签）整体居中：M3 的 tab 标签在页签里居中，不是靠左。
+       页签按内容撑开，指示条才能真正等于内容宽；宿主有些弹窗会给 .item 写内联
+       min-width（数据历史就是 160px），会把页签撑宽、指示条跟着变长，这里用
+       !important 压掉——内联样式只有 !important 能盖。 */
+    @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[16px] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] max-w-[264px] justify-center important-min-w-[0px]);
 
     /*
      * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
@@ -94,7 +149,7 @@
     }
 
     &__text {
-      @apply opt:style:m3:(px-[0px] text-title-small font-medium leading-[20px]);
+      @apply opt:style:m3:(px-[0px] text-center text-title-small font-medium leading-[20px]);
       /* 前缀 + 标准必须分两条 @apply：同一条里 UnoCSS 合成一条规则、只留 -webkit。 */
       @apply opt:style:m3:([-webkit-mask-image:none]);
       @apply opt:style:m3:([mask-image:none]);
@@ -106,12 +161,13 @@
    * 锚定当前 tab，切换时 left/width 过渡成滑动。不需要 CSS 兜底分支。
    */
   &::after {
-    @apply opt:style:m3:(absolute bottom-0 z-[2] h-[3px] rounded-[3px_3px_0_0] bg-primary content-[''] pointer-events-none left-[calc(anchor(left)+2px)] w-[calc(anchor-size(width)-4px)]);
+    @apply opt:style:m3:(absolute bottom-0 z-[2] h-[3px] rounded-[3px] bg-primary content-[''] pointer-events-none left-[calc(anchor(left)+16px)] w-[calc(anchor-size(width)-32px)] min-w-[24px]);
     /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
     position-anchor: --tab-active;
+    /* 曲线见文件头的 $tab-indicator-easing。 */
     transition:
-      left 250ms cubic-bezier(0.2, 0, 0, 1),
-      width 200ms ease;
+      left 450ms $tab-indicator-easing,
+      width 450ms $tab-indicator-easing;
   }
 
   /* 系统要求减少动态时，指示器直接跳位，不做滑动。 */
@@ -119,6 +175,35 @@
     &::after {
       @apply opt:style:m3:(transition-none);
     }
+  }
+}
+
+/*
+ * 数据库视图切换条 = Compose 的 LeadingIconTab（PrimaryTabRow）：
+ * 48dp 高、title-small 14/20 500、图标 24dp、图标与标签 8dp、左右内距 16dp。
+ *
+ * 宿主把这条塞在 42px 的 av 头部里放不下 48dp，但 .av__views 没有固定高度，
+ * 所以不压页签，让头部跟着长：页签 48 + 1px 底线 = 49，av 头部 68 → 75，
+ * 下面的表跟着下移 7px。
+ *
+ * 图标：桌面按标签字号取 1em（14px），移动端保留 M3 tab 的 24dp 触控尺寸。
+ * M3 的 24dp 是配 64dp「图标在上」那种 tab 的，桌面这条 48dp 内联排布里会压过
+ * 14px 的标签，看着过大。宿主在 .item__graphic 上留了 padding-left: 8px 的假内距，
+ * 也要清掉，否则图标与文字贴着、左边却空一截。
+ *
+ * 用 .av__views > .layout-tab-bar 而不是 .protyle .layout-tab-bar：同一个组件在浮窗、
+ * 弹窗里也会出现，只挂 .protyle 的话那些地方还是宿主的 17.5px 图标 + 零间距。
+ */
+.av__views > .layout-tab-bar {
+  .item {
+    /* M3 的 LeadingIconTab：图标与标签 8dp（TextDistanceFromLeadingIcon），
+       左右内距 16dp 已在公共规则里。 */
+    @apply opt:style:m3:(gap-[8px]);
+  }
+
+  .item__graphic {
+    @apply opt:style:m3:(w-[1em] h-[1em] shrink-0 p-[0px] m-[0px]);
+    @apply opt:style:m3:body:mobile:(w-[24px] h-[24px]);
   }
 }
 
@@ -160,14 +245,14 @@
  * .layout__wnd--left/center/right > [data-type=wnd] > .fn__flex > .layout-tab-bar
  * 刷透明，上下分屏的下半栏没有那层包裹（wrapper 只有 .fn__flex），融合态下会漏线。
  */
-#layouts .layout-tab-bar {
+#layouts .layout__center .layout-tab-bar:not(.protyle *) {
   @apply opt:style:m3:body:merged:(border-b-0);
 
   /* 融合关闭时这条底线露出来，颜色跟分割线（.layout__resize）保持一致。 */
   @apply opt:style:m3:body:not-merged:(border-surface-container);
 }
 
-#layouts .layout-tab-bar {
+#layouts .layout__center .layout-tab-bar:not(.protyle *) {
   @apply opt:style:m3:tab-style:classic:(items-center gap-[8px]);
 
   .item:not(.item--readonly) {
@@ -203,22 +288,5 @@
   }
 }
 
-/*
- * 设置页所有 tab 条统一顶部和左右间距；集市只额外保留 57px/透明的外观。
- * 必须走 opt:style:m3: —— 通用 tab 规则带 :root:not([data-rc-style]) 前缀，
- * 裸选择器的特异性更低，压不住它的背景和高度。
- */
-:is(#model, #menu, .b3-dialog--open) .config__tab-container .layout-tab-bar {
-  @apply opt:style:m3:(mx-[16px] mt-[8px]);
-}
-
-:is(#model, #menu, .b3-dialog--open) .config__tab-container[data-name='bazaar'] {
-  /* 集市条是透明的，用 margin 把整条收进内容列，底部横线才和下面那行同宽。 */
-  .layout-tab-bar {
-    @apply opt:style:m3:(box-border h-[57px] items-end bg-transparent px-[0px]);
-  }
-
-  .config-bazaar__title {
-    @apply opt:style:m3:(bg-transparent);
-  }
-}
+/* 设置页 / 集市里的 tab 条不再单独定尺寸或间距：和别的 M3 primary tabs 一样，
+ * 由公共规则决定（唯一保留的特异场景是顶栏文档页签）。 */

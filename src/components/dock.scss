@@ -83,7 +83,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 
 /* 页签条定到 42：融合态要和 dock 顶部（同为 42）对齐，避免内容页顶边短 2px；
  * 非融合态保持同一个高度，顶栏不随融合开关变高矮。 */
-#layouts .layout-tab-bar {
+#layouts .layout__center .layout-tab-bar:not(.protyle *) {
   @apply opt:style:m3:side-merge:on:(h-[42px]);
 }
 

@@ -13,10 +13,70 @@ $field-padding-inline: 12px;
  * 聚焦只把描边加粗到 2dp、颜色不变。
  */
 @mixin field-outlined($height: $field-height) {
+  /* Compose 的 TextFieldContainer 用 fastSpatialSpec 补间 borderWidth：聚焦时描边
+     1dp → 2dp 会先过冲再回稳。CSS 没有物理弹簧，按 FastSpatial（ζ0.6 / k800，
+     420ms，过冲约 9.4%）采样成 linear()。
+     outline / border 的宽度在 Chrome 里按设备像素取整，弹簧的中间值和过冲都会被吃掉；
+     inset box-shadow 的 spread 可以逐帧插值，所以 2dp 那一段用 shadow 画：
+     静止 1px（与 outline 重合）、聚焦 2px。 */
+  --field-spring: linear(
+    0,
+    0.0256,
+    0.0925,
+    0.1871,
+    0.2981,
+    0.4158,
+    0.5328,
+    0.6437,
+    0.7445,
+    0.8328,
+    0.9073,
+    0.9679,
+    1.015,
+    1.0497,
+    1.0734,
+    1.0876,
+    1.094,
+    1.0942,
+    1.0898,
+    1.082,
+    1.0722,
+    1.0613,
+    1.0501,
+    1.0392,
+    1.0291,
+    1.0201,
+    1.0124,
+    1.0059,
+    1.0008,
+    0.9969,
+    0.9941,
+    0.9923,
+    0.9913,
+    0.991,
+    0.9912,
+    0.9918,
+    0.9926,
+    0.9936,
+    0.9947,
+    0.9957,
+    0.9967,
+    0.9977,
+    0.9985,
+    0.9991,
+    0.9997,
+    1.0001,
+    1.0004,
+    1.0006,
+    1.0008,
+    1.0008,
+    1.0008
+  );
+
   @apply opt:style:m3:(
       box-border rounded-xs
       bg-transparent text-on-surface
-      shadow-none field-sizing-fixed
+      field-sizing-fixed
       h-[#{$height}]
       px-[#{$field-padding-inline}]
       py-[#{$field-padding-block}]
@@ -24,17 +84,23 @@ $field-padding-inline: 12px;
       outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
     );
 
+  box-shadow: inset 0 0 0 1px var(--b3-border-color);
+  transition: box-shadow 420ms var(--field-spring);
+
   /* 交互态只改描边粗细：focusedIndicatorColor 与 unfocused 同为 outline-variant。 */
   &:hover:not(:disabled) {
-    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px] shadow-none);
+    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px]);
+    box-shadow: inset 0 0 0 1px var(--b3-border-color);
   }
 
   &:focus:not(:disabled) {
-    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[2px] outline-offset-[-2px] shadow-none);
+    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px]);
+    box-shadow: inset 0 0 0 2px var(--b3-border-color);
   }
 
   &:disabled {
-    @apply opt:style:m3:(bg-transparent text-on-surface/38 outline-on-surface/12 shadow-none);
+    @apply opt:style:m3:(bg-transparent text-on-surface/38 outline-on-surface/12);
+    box-shadow: none;
   }
 }
 

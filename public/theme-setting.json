@@ -35,6 +35,13 @@
       "when": {
         "style": "m3"
       }
+    },
+    {
+      "id": "layout-corners",
+      "when": {
+        "style": "m3",
+        "sideMerge": true
+      }
     }
   ],
   "tabs": [

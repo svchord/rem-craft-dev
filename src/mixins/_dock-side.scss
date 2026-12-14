@@ -4,7 +4,8 @@
  * fn__none 收起」，两者缺一都会误判。
  */
 @mixin dock-side-open($side) {
-  .layout__dock#{$side}:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) {
+  .layout__dock#{$side}:not(.layout--float):has(> .fn__flex-1:not(.fn__none)),
+  .layout__dock#{$side}.layout__dock--resizing:not(.layout--float):has(> .fn__flex-1) {
     @content;
   }
 }

@@ -862,7 +862,9 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 
 **不要**把 center 的圆角也条件化：base.css 自带 `border-radius: var(--b3-border-radius-b)`（12px），撤掉 side-merge 的覆盖后它会回落成 12px，位置却没变——圆角照样在页签栏上，只是不受控制。
 
-**圆角要补间**：开关侧窗时中心区（以及融合开启时的编辑区）的内侧圆角在 0 和 12px 之间切换，不补间就是硬跳。时长和曲线用 `--ts-layout-duration` / `--ts-layout-easing`——它们就是布局过渡的时序契约，插件动画读的也是同一对值，两边因此同帧起跑、同时收尾。`src/components/**` 不读 `--rc-*`，这对别名正是为此存在的。
+中心区和顶栏融合时的编辑区共用 `--ts-layout-duration` / `--ts-layout-easing`，内侧圆角在 0 和 12px 之间过渡。组件通过这对别名与插件共享布局时序，避免直接读取 `--rc-*`。
+
+收起固定侧窗时，`layout__dock--resizing` 让内侧圆角保持为 0。插件在宽度动画结束后移除这个类，圆角才开始恢复。默认宽度和圆角过渡各用 300ms。
 
 **分隔条顶部的 42px 透明让位**同理：`.layout__resize--lr` 的渐变 `transparent 0 42px` 是按「顶部 42px 是合并后的标题行」定的；融合关闭时那 42px 正好盖住整条页签栏（41px），透明段透出全局底色，变成一条浅蓝短竖线。默认改成整条实色，只有融合开启才让位。
 
@@ -913,14 +915,45 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 
 | 变量                   | 默认                                   | 消费方                                           |
 | ---------------------- | -------------------------------------- | ------------------------------------------------ |
-| `--ts-layout-duration` | `--rc-motion-duration-short4`（200ms） | 插件 `timingOf()`；主题侧中心区/编辑区的圆角过渡 |
-| `--ts-layout-easing`   | `--rc-motion-easing-emphasized`        | 同上                                             |
+| `--ts-layout-duration` | `--rc-motion-duration-medium2`（300ms） | 插件 `timingOf()` / `dockTiming()`；页签容器让位、圆角补间等布局过渡 |
+| `--ts-layout-easing`   | `--rc-motion-easing-standard`          | 同上                                             |
 
 插件在 `timingOf()` 里读这两个变量，读不到就用内置的 `200ms` + `cubic-bezier(0.2, 0, 0, 1)`。
 
+**只有浮动态进出屏幕另算两对变量**（进/出各一组，见 M3 的 suggested easing and duration pairs）：
+
+| 变量 | 默认 | 用途 |
+| --- | --- | --- |
+| `--ts-dock-enter-duration` / `-easing` | medium4（400ms）/ emphasized decelerate | 浮动态飞回屏幕 |
+| `--ts-dock-exit-duration` / `-easing` | short4（200ms）/ emphasized accelerate | 浮动态飞出屏幕 |
+
+插件按「固定/浮动 + 方向」选一组（`dockTiming()`）：固定态直接落在 `--ts-layout-*`，浮动态读上面两对，都读不到才用内置常量。固定态的宽度过渡仍写在宿主 `.layout__dockl` 上（`width 80ms`，主题改不了属性列表），由主题覆写 `transition-duration` / `transition-timing-function` 换成 `--ts-layout-*`。
+
+固定态开合只改变宽度或高度。插件在尺寸动画期间给侧窗加 `layout__dock--resizing`，保留面板可见性并用 `overflow: hidden` 裁切内容。主题在此期间按侧窗展开时的布局处理接缝和圆角。
+
+2px 接缝跟着侧窗边缘走。它画的是 `surface-container`，和侧窗同色，静止时看不出来；把它藏掉（`visibility: hidden`）反而会露出 body 的浅蓝底色 `#d3e3fd`，比接缝本身更亮更扎眼。动画期间它跟着侧窗尾缘的渐隐一起换成编辑区底色（见下条），所以不会在渐隐的尽头留下一条 2px。
+
+思源 3.9.0 在收起最后一个面板时立即给分隔条加 `fn__none`，展开时才延迟移除它。主题在 `layout__dock--resizing` 期间保留 2px 接缝，动画结束且没有可见面板时隐藏接缝。左右两侧的选择器都只用单层 `:has()`，避免嵌套导致整条规则无效。
+
+**侧窗收起后的残影**在 Windows 桌面端可见。侧窗宽度归零、分隔条隐藏后，编辑区左侧圆角旁仍可能短暂留有一列动画期间的侧窗底色。静止态的 `visibility: hidden` 不能清除已绘制的像素。M3 固定侧窗仅在 `layout__dock--resizing` 期间使用 `will-change: opacity` 提示浏览器单独合成，实际透明度保持不变，动画结束后恢复 `auto`。
+
+顶栏融合时，编辑区左上角比 `.layout__center` 的顶边低 42px，只有标记了 `tl` 的内容页负责裁切这个角。左侧固定面板收起时，`layout__dock-panel--kept` 触发这个内容页单独合成。宽度归零后，`--dock-corner-layer` 延迟一个 `--ts-layout-duration` 再撤销，让图层保留到圆角恢复结束。延迟只作用于这个离散变量，圆角过渡和实际透明度不变。
+
+收起时宿主在 `hideDock` 返回后就把面板打成 `fn__none`；插件不再用 MutationObserver 反复改 class，而是在 `--resizing` 期间用 `#layouts .layout__dock--resizing > .fn__flex-1.layout__dock-panel--kept { display: flex !important }` 压住，动画结束移除 class 就恢复隐藏。
+
+面板尺寸冻结用「属性 + 样式表」而不是内联：插件写 `--ts-dock-panel-size`，侧窗挂 `data-ts-dock-freeze="width|height"`，由 `#layouts .layout__dock--resizing[data-ts-dock-freeze='width'] > .fn__flex-1 { width: var(--ts-dock-panel-size) !important }` 生效。**不能用内联 `width`/`min-width`**——宿主开合时会整条重写面板的 `style`，内联值当场被抹掉，冻结就失效了。
+
+**取消不会触发 `onfinish`**：快速连点、或补间中途被新一轮开合打断时 `cancel()` 不走收尾回调，冻结时写的属性、`data-ts-dock-freeze`、`--kept` 会留在元素上。所以清理单独登记：每次冻结往 `dockCleanups`（`WeakMap`）存一个还原函数，补间正常结束和新一轮冻结开始时各调一次。
+
+**裁切边要渐隐**：面板钉住后内容是在侧窗边缘被硬切的——一行字断在边线上，比接缝本身更扎眼。插件在 `--resizing` 期间给侧窗加一条 `::after`，颜色用 `background-color: inherit` 跟随主题的 `side-background`（写死白色在非白主题下会错），再用 `mask-image` 从裁切边向内渐显。
+
+渐隐宽度取 `clamp(0px, calc(var(--ts-dock-panel-size) - 100%), 24px)`，即「面板比侧窗宽出来的那部分」，封顶 24px。侧窗长到和面板一样宽时它归零，所以打开收尾、收起起步两端都连续；写成固定 24px 会在两端各跳一次。
+
+**插件那条渐隐的终点是侧窗同色，所以边界仍是「侧窗底色 → 编辑区白色」一条直线**——动画期间这条线横着扫过编辑区，才是最扎眼的那一笔。主题在它上面再叠一层走到编辑区底色的渐变（`--ts-dock-edge`），接缝同时换成同色，两端颜色对上，边界才化开。`--ts-dock-edge` 在 `side-background: transparent` 下是 `transparent`：那种模式侧窗背后是全局底色，白渐变会糊上去。
+
 名字用 `layout` 而不是 `dock`：dock 只是**触发源**，消费方在中心区和页签容器上。这套值描述的是「跟停靠栏动作同步的那批布局过渡」——侧窗开合、固定/浮动切换、中间区让位、页签容器 padding、圆角收拢。它们**必须和停靠栏动画同帧起跑**，这才是它作为契约的意义。想复用到无关过渡上时，换个变量，别借用这一对。
 
-**侧窗开合的宽度由插件接管**，不再交给宿主的 `.layout__dockl { transition: width 80ms }`——那条写死在 base.css 里，主题改不了。做法是包住 `toggleModel` 抢一份内联尺寸快照（点击图标走的是它，不是 `showDock`；宽度在它内部就改好了），再在 `showDock`/`hideDock` 的补丁里把 width/height 并进同一条 WAAPI 动画。
+**侧窗开合的宽度分两层**：插件在 pointerdown / `toggleModel` 抢一份统一快照（内联尺寸 + 还开着的面板；点击图标走的是 `toggleModel`，宽度在它内部就改好了），再在 `showDock`/`hideDock` 的补丁里把 width/height 并进同一条 WAAPI 动画；插件补丁没走到的点击链路，由主题覆写宿主写死的 `.layout__dockl { transition: width 80ms }`（只改 `transition-duration` / `transition-timing-function`，属性列表不动）兜底。两层都读 `--ts-layout-*`，时长曲线一致。
 
 两个守卫要同时放宽，否则固定态开合会被判定成「宿主什么都没做」直接返回：宿主那条路径只改内联 width/height，`opacity` 全程不变，所以 `opacityChanged` 和 `sizeChanged` 要分开判断。
 
@@ -964,7 +997,7 @@ side-merge（侧窗与内容页合并）本身不受顶栏融合影响：接缝�
 - **过渡归插件**：`togglePin` 前后各读一次计算样式，用 WAAPI 补间 `width / height / box-shadow / border-radius`。`top` 单独处理——固定态是 `static`、浮动态是 `fixed`，基准不同，纯 CSS 插值不了，只能补差值（切到固定态时临时 `position: relative` 并 `left: auto`）。
 - **外观归主题**：主题只写两端的静态值（`shadow-level0` ↔ `shadow-level3`、`rounded-md`），不声明 `transition`。插件读到什么值就补间什么值，所以换风格、换主题都跟着动。
 - **显隐仍归宿主**：hover、右键菜单、`.block__popover`、`#commonMenu`、输入框焦点、全屏的判定全在 `showDock` / `hideDock` 里。插件只在宿主决定之后把硬跳变换成透明度过渡，不维护可见性状态。左右两侧同时平移一个图标条宽度（`translate` 属性，不能用 `transform`——它已被 `!important` 占住），底栏不加位移：宿主的 `transform` 没被压掉，自带 CSS 过渡，再叠一层会打架。
-- **时序归主题**：时长与曲线读元素上的 `--ts-layout-duration` / `--ts-layout-easing`，读不到才回落到插件内置的 200ms + `cubic-bezier(.2, 0, 0, 1)`。主题在 token 层（`src/tokens/_extend.scss`）把这两个变量别名到 `--rc-motion-duration-short4` / `--rc-motion-easing-emphasized`——组件层有守卫测试禁止直接读 `--rc-*`，别名只能在 token 层做。
+- **时序归主题**：时长与曲线读元素上的 `--ts-layout-duration` / `--ts-layout-easing`，读不到才回落到插件内置的 200ms + `cubic-bezier(.2, 0, 0, 1)`。主题在 token 层（`src/tokens/_extend.scss`）把这两个变量别名到 `--rc-motion-duration-medium2` / `--rc-motion-easing-standard`——组件层有守卫测试禁止直接读 `--rc-*`，别名只能在 token 层做。
 - 收起后必须补 `pointer-events: none`：宿主原本靠内联 `translateX` 把面板甩出屏幕，那条被压掉后，透明的面板仍会盖住编辑区吃掉点击。
 - 固定/浮动切换会顺带触发一次 `showDock`。面板本来就可见时不能再从 0 淡入，否则切换过程中会多出一次没来由的闪烁——补间前先比一次当前计算 opacity。
 - 宿主的 `.layout--float` 自带 `opacity` 过渡，会和显隐动画抢同一批属性（动画结束 cancel 时回落到内联值，CSS 过渡还在半路，观感是一帧回吐）。插件只在显隐动画期间把 `transition` 临时置为 `none`，结束后恢复——固定态的开合宽度动画靠的就是这条 transition，不能整条删掉。

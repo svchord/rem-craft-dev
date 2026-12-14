@@ -9,6 +9,12 @@
   @apply opt:style:m3:side-background:surface:(bg-surface-bright);
 }
 
+/* 宿主在收起开始时就隐藏面板，插件保留的面板要等宽度动画结束才能一起隐藏。 */
+.layout__dockl:not(.layout--float):not(:has(> .fn__flex-1:not(.fn__none))):not(:has(> .layout__dock-panel--kept)),
+.layout__dockr:not(.layout--float):not(:has(> .fn__flex-1:not(.fn__none))):not(:has(> .layout__dock-panel--kept)) {
+  @apply opt:style:m3:(bg-transparent border-0 shadow-none invisible);
+}
+
 /*
  * 停靠栏固定/浮动的 M3 外观。
  *
@@ -20,6 +26,16 @@
 .layout__dockr:not(.layout--float) {
   @include platform.m3-dock-anim-only {
     @apply shadow-level0;
+
+    /* 宿主在 .layout__dockl 上写死 80ms 的 width 过渡，插件用 WAAPI 接管宽度补间；
+     * 这里把兜底过渡也改成同一组时序，插件没接管时观感一致。 */
+    transition-duration: var(--ts-layout-duration);
+    transition-timing-function: var(--ts-layout-easing);
+
+    /* 只在宽度变化时让侧窗单独合成，避免桌面端重绘时在编辑区圆角旁留下侧窗底色。 */
+    &.layout__dock--resizing {
+      @apply will-change-opacity;
+    }
   }
 }
 
@@ -110,19 +126,24 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
  *
  * 融合开启时它的顶部落在标题行（透明），圆角看不出来，编辑区自己另有一套角；
  * 融合关闭时它的顶部就是页签栏那一行——圆角正好落在页签栏上，编辑区保持直角。
- * 两种布局下同一个属性落在不同元素上，观感才是各自想要的。 */
+ * 两种布局下同一个属性落在不同元素上，观感才是各自想要的。
+ *
+ * 圆角要补间：开关侧窗时它在 0 和 12px 之间切换，不补间就是硬跳。时长和曲线
+ * 走布局过渡的时序契约，插件动画读的也是同一对变量。 */
 .layout__center {
   @apply opt:style:m3:side-merge:on:(rounded-md);
 
-  /* 开关侧窗时圆角在 0 和 12px 之间切换，不补间就是硬跳。
-     时长和曲线用 duration-short4 / ease-emphasized：就是 --ts-layout-duration /
-     --ts-layout-easing 背后的 M3 值（short4 + emphasized），插件动画读的也是同一对
-     变量，两边因此同帧起跑、同时收尾。 */
   @include platform.m3-side-merge-only {
-    @apply transition-[border-radius] duration-short4 ease-emphasized;
+    @apply [transition-property:border-radius];
+
+    transition-duration: var(--ts-layout-duration);
+    transition-timing-function: var(--ts-layout-easing);
 
     .layout-tab-container {
-      @apply transition-[border-radius] duration-short4 ease-emphasized;
+      @apply [transition-property:border-radius];
+
+      transition-duration: var(--ts-layout-duration);
+      transition-timing-function: var(--ts-layout-easing);
     }
   }
 }
@@ -135,7 +156,8 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   }
 }
 
-.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
+.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)),
+.layout__center:has(+ .layout__resize + .layout__dockr.layout__dock--resizing:not(.layout--float) > .fn__flex-1) {
   @apply opt:style:m3:side-merge:on:(rounded-r-none);
 }
 
@@ -152,7 +174,13 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
     }
 
     .layout-tab-container[data-theme-corners~='tl'] {
-      @apply rounded-tl-md;
+      @apply rounded-tl-md [will-change:var(--dock-corner-layer,auto)];
+
+      /* 融合时左上角低于 center 顶边，只有内容页裁切它。will-change 本身不能过渡，
+       * 用离散变量把图层保留到圆角恢复完，避免侧窗撤层时在这里留下直边。 */
+      transition:
+        border-radius var(--ts-layout-duration) var(--ts-layout-easing),
+        --dock-corner-layer 0s var(--ts-layout-duration) allow-discrete;
     }
 
     .layout-tab-container[data-theme-corners~='tr'] {
@@ -167,6 +195,15 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
       @apply rounded-br-md;
     }
   }
+
+  .layout__dockl:not(.layout--float):has(> .layout__dock-panel--kept) + .layout__resize + & {
+    @include platform.m3-side-merge-merged {
+      .layout-tab-container[data-theme-corners~='tl'] {
+        @apply [transition-delay:0s];
+        --dock-corner-layer: opacity;
+      }
+    }
+  }
 }
 
 /* 左 dock 打开：清掉贴住 dock 的左两角。 */
@@ -177,7 +214,10 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 }
 
 /* 右 dock 打开：清掉贴住 dock 的右两角。 */
-.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none))
+.layout__center:is(
+  :has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)),
+  :has(+ .layout__resize + .layout__dockr.layout__dock--resizing:not(.layout--float) > .fn__flex-1)
+)
   .layout-tab-container {
   @apply opt:style:m3:side-merge:on:(rounded-r-none);
 }
@@ -192,8 +232,16 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
  * 右侧原来写成 :has(+ .layout__dockr:has(> .fn__flex-1)) 就是这个坑，
  * 左栏的规则跟着陪葬，两边都没生效过。改成 :has(+ .layout__dockr > .fn__flex-1)。 */
 .layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) + .layout__resize--lr,
-.layout__resize--lr:has(+ .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
+.layout__dockl.layout__dock--resizing:not(.layout--float):has(> .fn__flex-1) + .layout__resize--lr,
+.layout__resize--lr:has(+ .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)),
+.layout__resize--lr:has(+ .layout__dockr.layout__dock--resizing:not(.layout--float) > .fn__flex-1) {
   @apply important-block;
+}
+
+/* 接缝与圆角使用相同的开合判据，避免快速切换时被宿主的延迟展开回调重新显示。 */
+.layout__dockl:not(.layout--float):not(.layout__dock--resizing):not(:has(> .fn__flex-1:not(.fn__none))) + .layout__resize--lr,
+.layout__resize--lr:not(:has(+ .layout__dockr > .fn__flex-1:not(.fn__none))):has(+ .layout__dockr:not(.layout--float):not(.layout__dock--resizing)) {
+  @apply important-hidden;
 }
 
 /* 上下分屏的分割线：宿主画的是 0.5px 的 --b3-border-color，和左右分割线
@@ -229,4 +277,45 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   :root[data-rc-side-merge='on'] &::after {
     content: none;
   }
+}
+
+/*
+ * 动画期间侧窗尾缘不能是一条直边。
+ *
+ * 插件在裁切边压的那条渐隐是侧窗同色（background-color: inherit），接缝又和侧窗
+ * 同色，所以整条边界仍然是「侧窗底色 → 编辑区白色」一条直线切换；动画期间这条线
+ * 横着扫过编辑区，就是最扎眼的那一笔。
+ *
+ * 这里把渐隐的终点换成编辑区底色、接缝同步换成同色，两端颜色对上，边界化开。
+ * 侧窗 transparent 底色时背后是全局底色，白渐变会糊上去，用 --ts-dock-edge 关掉
+ * （那种模式下接缝本来就是透明的）。
+ */
+:root {
+  --ts-dock-edge: var(--b3-theme-background);
+}
+
+:root[data-rc-side-background='transparent'] {
+  --ts-dock-edge: transparent;
+}
+
+/* 叠在插件那条同色渐隐上再走一遍到编辑区底色。插件没设过 background-image，
+   这里只是补一层，不用和它抢同名属性。 */
+:root #layouts .layout__dockl.layout__dock--resizing::after {
+  background-image: linear-gradient(to right, transparent, var(--ts-dock-edge));
+}
+
+:root #layouts .layout__dockr.layout__dock--resizing::after {
+  background-image: linear-gradient(to left, transparent, var(--ts-dock-edge));
+}
+
+:root #layouts .layout__dockb.layout__dock--resizing::after {
+  background-image: linear-gradient(to bottom, transparent, var(--ts-dock-edge));
+}
+
+/* 接缝紧贴侧窗尾缘，渐隐走到它那里已经是纯 --ts-dock-edge；它还留着 surface-container
+   就会在这条渐隐的尽头留下 2px。改 color 而不是 background：接缝本来就画
+   currentColor（bg-current，merged 模式下是渐变里的 currentColor），一处管两种模式。 */
+.layout__dockl.layout__dock--resizing + .layout__resize--lr,
+.layout__resize--lr:has(+ .layout__dockr.layout__dock--resizing) {
+  color: var(--ts-dock-edge) !important;
 }

@@ -15,13 +15,19 @@
   --slider-stop-indicator-color: var(--rc-color-primary);
 
   /* 布局过渡的时序契约：凡是必须跟停靠栏动作同步的过渡（开合、固定/浮动、
-   * 中间区让位、页签容器 padding、圆角收拢）都读这一对。名字用 layout 而不是 dock——
-   * dock 是触发源，消费方在中心区和页签容器上。
+   * 中间区让位、页签容器 padding、圆角收拢）都读这一对，统一 300ms / standard。
+   * 名字用 layout 而不是 dock——dock 是触发源，消费方在中心区和页签容器上。
    * 插件（theme-settings 的 dock-anim.ts）自带 200ms + cubic-bezier(.2,0,0,1) 兜底，
-   * 这里换成 M3 的 short4 / emphasized，让主题成为唯一真源；
-   * 组件层不读 --rc-*，所以只能在这一层做别名。 */
-  --ts-layout-duration: var(--rc-motion-duration-short4);
-  --ts-layout-easing: var(--rc-motion-easing-emphasized);
+   * 这里覆盖掉，让主题成为唯一真源；组件层不读 --rc-*，所以只能在这一层做别名。 */
+  --ts-layout-duration: var(--rc-motion-duration-medium2);
+  --ts-layout-easing: var(--rc-motion-easing-standard);
+
+  /* 只有浮动态进出屏幕另算一档：整块飞出/飞回屏幕边缘，方向不同曲线也不同
+   * （Enter 400ms decelerate / Exit 200ms accelerate），不跟上面的 300ms。 */
+  --ts-dock-enter-duration: var(--rc-motion-duration-medium4);
+  --ts-dock-enter-easing: var(--rc-motion-easing-emphasized-decelerate);
+  --ts-dock-exit-duration: var(--rc-motion-duration-short4);
+  --ts-dock-exit-easing: var(--rc-motion-easing-emphasized-accelerate);
   /* 菜单进出场：插件侧动画读这几个值，主题只声明时长。
    * 退场缩放是 FastSpatial 弹簧，1% 阈值下自然收敛 271ms（比淡出长）；
    * 淡出沿用 FastEffects 的 149ms。 */

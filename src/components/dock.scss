@@ -103,23 +103,13 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   @apply opt:style:m3:side-merge:on:(h-[42px]);
 }
 
-/* 侧栏打开时贴住内容页；圆角另算（见下面 m3-side-merge-merged 的说明）。 */
+/* 收起中的侧窗仍占宽度，外侧保留圆角，内侧和分隔条贴合。 */
 @include dock-side.dock-side-open('l') {
-  @apply opt:style:m3:side-merge:on:(important-mr-[0px]);
+  @apply opt:style:m3:side-merge:on:(important-mr-[0px] rounded-md rounded-r-none);
 }
 
 @include dock-side.dock-side-open('r') {
-  @apply opt:style:m3:side-merge:on:(important-ml-[0px]);
-}
-
-/* dock 的圆角无条件跟着 side-merge 走：它和内容页横向拼在一起，和顶栏融合无关。
- * 融合关闭时如果把它也放开，分隔条顶端会露出一个圆角凹口。 */
-@include dock-side.dock-side-open('l') {
-  @apply opt:style:m3:side-merge:on:(rounded-md rounded-r-none);
-}
-
-@include dock-side.dock-side-open('r') {
-  @apply opt:style:m3:side-merge:on:(rounded-md rounded-l-none);
+  @apply opt:style:m3:side-merge:on:(important-ml-[0px] rounded-md rounded-l-none);
 }
 
 /* 中心区圆角无条件生效。
@@ -133,32 +123,27 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 .layout__center {
   @apply opt:style:m3:side-merge:on:(rounded-md);
 
-  @include platform.m3-side-merge-only {
-    @apply [transition-property:border-radius];
-
-    transition-duration: var(--ts-layout-duration);
-    transition-timing-function: var(--ts-layout-easing);
-
-    .layout-tab-container {
-      @apply [transition-property:border-radius];
-
-      transition-duration: var(--ts-layout-duration);
-      transition-timing-function: var(--ts-layout-easing);
+  &,
+  .layout-tab-container {
+    @include platform.m3-side-merge-only {
+      transition: border-radius var(--ts-layout-duration) var(--ts-layout-easing);
     }
   }
-}
 
-/* 侧窗打开时中心区清掉那一侧的内侧圆角——和 dock 的 rounded-r-none 是一件事，
- * 都属于横向合并，和顶栏融合无关。 */
-@include dock-side.dock-side-open('l') {
-  + .layout__resize + .layout__center {
-    @apply opt:style:m3:side-merge:on:(rounded-l-none);
+  /* 圆角跟随宿主的目标状态。若把 --resizing 也算作展开，圆角会晚一整段宽度动画。 */
+  .layout__dockl:not(.layout--float):has(> .fn__flex-1:not(.fn__none)) + .layout__resize + & {
+    &,
+    .layout-tab-container {
+      @apply opt:style:m3:side-merge:on:(rounded-l-none);
+    }
   }
-}
 
-.layout__center:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)),
-.layout__center:has(+ .layout__resize + .layout__dockr.layout__dock--resizing:not(.layout--float) > .fn__flex-1) {
-  @apply opt:style:m3:side-merge:on:(rounded-r-none);
+  &:has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)) {
+    &,
+    .layout-tab-container {
+      @apply opt:style:m3:side-merge:on:(rounded-r-none);
+    }
+  }
 }
 
 /*
@@ -174,13 +159,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
     }
 
     .layout-tab-container[data-theme-corners~='tl'] {
-      @apply rounded-tl-md [will-change:var(--dock-corner-layer,auto)];
-
-      /* 融合时左上角低于 center 顶边，只有内容页裁切它。will-change 本身不能过渡，
-       * 用离散变量把图层保留到圆角恢复完，避免侧窗撤层时在这里留下直边。 */
-      transition:
-        border-radius var(--ts-layout-duration) var(--ts-layout-easing),
-        --dock-corner-layer 0s var(--ts-layout-duration) allow-discrete;
+      @apply rounded-tl-md;
     }
 
     .layout-tab-container[data-theme-corners~='tr'] {
@@ -196,30 +175,43 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
     }
   }
 
+  /* 融合时只有内容页裁切左上角，收起期间单独合成以免桌面端残留直边。 */
   .layout__dockl:not(.layout--float):has(> .layout__dock-panel--kept) + .layout__resize + & {
     @include platform.m3-side-merge-merged {
       .layout-tab-container[data-theme-corners~='tl'] {
-        @apply [transition-delay:0s];
-        --dock-corner-layer: opacity;
+        @apply will-change-opacity;
       }
     }
   }
 }
 
-/* 左 dock 打开：清掉贴住 dock 的左两角。 */
-@include dock-side.dock-side-open('l') {
-  + .layout__resize + .layout__center .layout-tab-container {
-    @apply opt:style:m3:side-merge:on:(rounded-l-none);
+/* 内角移动时会露出窗口底色。只在上下各垫一个半径高的色带，避开中间的透明区域。 */
+#layouts > .fn__flex:has(> .layout__dock--resizing:not(.layout--float)) {
+  @include platform.m3-side-merge-only {
+    @apply relative isolate;
+
+    &::before {
+      @apply content-[''] absolute inset-0 -z-1 pointer-events-none rounded-md [border-block:var(--dock-radius)_solid_var(--ts-dock-edge)];
+    }
+  }
+
+  &::before {
+    @apply opt:style:m3:side-merge:on:body:merged:(top-[42px]);
   }
 }
 
-/* 右 dock 打开：清掉贴住 dock 的右两角。 */
-.layout__center:is(
-  :has(+ .layout__resize + .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)),
-  :has(+ .layout__resize + .layout__dockr.layout__dock--resizing:not(.layout--float) > .fn__flex-1)
-)
-  .layout-tab-container {
-  @apply opt:style:m3:side-merge:on:(rounded-r-none);
+/* 侧窗比半径还窄时，浏览器会缩小 border-radius。只向接缝一侧扩展裁剪盒，
+ * 让外侧弧线保持固定，面板内容仍由侧窗自身的 overflow 裁切。 */
+.layout__dockl.layout__dock--resizing {
+  @include platform.m3-side-merge-only {
+    clip-path: inset(0 calc(-1 * var(--dock-radius)) 0 0 round var(--dock-radius) 0 0 var(--dock-radius));
+  }
+}
+
+.layout__dockr.layout__dock--resizing {
+  @include platform.m3-side-merge-only {
+    clip-path: inset(0 0 0 calc(-1 * var(--dock-radius)) round 0 var(--dock-radius) var(--dock-radius) 0);
+  }
 }
 
 /*
@@ -238,9 +230,12 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   @apply important-block;
 }
 
-/* 接缝与圆角使用相同的开合判据，避免快速切换时被宿主的延迟展开回调重新显示。 */
-.layout__dockl:not(.layout--float):not(.layout__dock--resizing):not(:has(> .fn__flex-1:not(.fn__none))) + .layout__resize--lr,
-.layout__resize--lr:not(:has(+ .layout__dockr > .fn__flex-1:not(.fn__none))):has(+ .layout__dockr:not(.layout--float):not(.layout__dock--resizing)) {
+/* 避免快速切换时被宿主的延迟展开回调重新显示。 */
+.layout__dockl:not(.layout--float):not(.layout__dock--resizing):not(:has(> .fn__flex-1:not(.fn__none)))
+  + .layout__resize--lr,
+.layout__resize--lr:not(:has(+ .layout__dockr > .fn__flex-1:not(.fn__none))):has(
+    + .layout__dockr:not(.layout--float):not(.layout__dock--resizing)
+  ) {
   @apply important-hidden;
 }
 
@@ -253,9 +248,11 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 }
 
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
+$divider-width: 2px;
+
 .layout__resize--lr {
   /* 默认整条实色：顶栏融合关闭时页签条是工具栏下面独立的一行，接缝应该一直画到顶。 */
-  @apply opt:style:m3:side-merge:on:(w-[2px] ml-[0px] mr-[0px] text-surface-container bg-current);
+  @apply opt:style:m3:side-merge:on:(w-[#{$divider-width}] ml-[0px] mr-[0px] text-surface-container bg-current);
 
   /* 融合开启时顶部那 42px 是合并后的标题行，接缝要让开——否则会在标题行里
      画出一条竖线。这个让位窗口的高度是按融合态定的，不能无条件套用，
@@ -263,7 +260,6 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   @include platform.m3-side-merge-merged {
     @apply bg-transparent bg-[linear-gradient(to_bottom,transparent_0_42px,currentColor_42px)];
   }
-  @apply opt:style:m3:side-merge:on:side-background:surface:(text-surface-container);
   @apply opt:style:m3:side-merge:on:side-background:transparent:(text-transparent);
 
   &::before {
@@ -279,27 +275,20 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   }
 }
 
-/*
- * 动画期间侧窗尾缘不能是一条直边。
- *
- * 插件在裁切边压的那条渐隐是侧窗同色（background-color: inherit），接缝又和侧窗
- * 同色，所以整条边界仍然是「侧窗底色 → 编辑区白色」一条直线切换；动画期间这条线
- * 横着扫过编辑区，就是最扎眼的那一笔。
- *
- * 这里把渐隐的终点换成编辑区底色、接缝同步换成同色，两端颜色对上，边界化开。
- * 侧窗 transparent 底色时背后是全局底色，白渐变会糊上去，用 --ts-dock-edge 关掉
- * （那种模式下接缝本来就是透明的）。
- */
+/* 渐隐、接缝与内角共用过渡色。默认侧窗和编辑区的底色不同，取中间色保留弧线。 */
 :root {
   --ts-dock-edge: var(--b3-theme-background);
+}
+
+#layouts > .fn__flex {
+  @apply opt:style:m3:side-merge:on:side-background:surface-container:([--ts-dock-edge:var(--dock-join)]);
 }
 
 :root[data-rc-side-background='transparent'] {
   --ts-dock-edge: transparent;
 }
 
-/* 叠在插件那条同色渐隐上再走一遍到编辑区底色。插件没设过 background-image，
-   这里只是补一层，不用和它抢同名属性。 */
+/* 插件只设置了渐隐的 background-color，叠加渐变使尾缘自然过渡到接缝。 */
 :root #layouts .layout__dockl.layout__dock--resizing::after {
   background-image: linear-gradient(to right, transparent, var(--ts-dock-edge));
 }
@@ -312,10 +301,34 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   background-image: linear-gradient(to bottom, transparent, var(--ts-dock-edge));
 }
 
-/* 接缝紧贴侧窗尾缘，渐隐走到它那里已经是纯 --ts-dock-edge；它还留着 surface-container
-   就会在这条渐隐的尽头留下 2px。改 color 而不是 background：接缝本来就画
-   currentColor（bg-current，merged 模式下是渐变里的 currentColor），一处管两种模式。 */
+/* 页面底色下两侧同色，分隔线要保留。用侧窗当前宽度与展开宽度的比值，
+ * 从侧窗内沿补足分隔条已收掉的部分，最后几像素随外圆角一起裁掉。 */
+@each $side, $edge in (l: right, r: left) {
+  .layout__dock#{$side}.layout__dock--resizing::before {
+    @apply opt:style:m3:side-merge:on:side-background:surface:(
+      content-[''] absolute inset-y-0 #{$edge}-0 z-1 pointer-events-none bg-surface-container
+      w-[calc(#{$divider-width}*(1_-_100%/var(--ts-dock-panel-size)))]
+    );
+  }
+}
+
 .layout__dockl.layout__dock--resizing + .layout__resize--lr,
 .layout__resize--lr:has(+ .layout__dockr.layout__dock--resizing) {
-  color: var(--ts-dock-edge) !important;
+  :root:not([data-rc-side-background='surface']) & {
+    color: var(--ts-dock-edge) !important;
+  }
+
+  /* 保持拖拽条在布局中，但让它的 2px 占位随侧窗归零，避免收尾再跳一帧。 */
+  @include platform.m3-side-merge-only {
+    transition: width var(--ts-layout-duration) var(--ts-layout-easing);
+
+    @starting-style {
+      @apply w-[0px];
+    }
+  }
+}
+
+.layout__dockl:has(> .layout__dock-panel--kept) + .layout__resize--lr,
+.layout__resize--lr:has(+ .layout__dockr > .layout__dock-panel--kept) {
+  @apply opt:style:m3:side-merge:on:(w-[0px]);
 }

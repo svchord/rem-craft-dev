@@ -21,6 +21,8 @@
    * 这里覆盖掉，让主题成为唯一真源；组件层不读 --rc-*，所以只能在这一层做别名。 */
   --ts-layout-duration: var(--rc-motion-duration-medium2);
   --ts-layout-easing: var(--rc-motion-easing-standard);
+  --dock-radius: var(--rc-shape-corner-value-medium);
+  --dock-join: color-mix(in oklab, var(--rc-color-surface-container), var(--rc-color-surface-bright));
 
   /* 只有浮动态进出屏幕另算一档：整块飞出/飞回屏幕边缘，方向不同曲线也不同
    * （Enter 400ms decelerate / Exit 200ms accelerate），不跟上面的 300ms。 */

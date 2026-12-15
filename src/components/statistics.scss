@@ -1,0 +1,71 @@
+/*
+ * 闪卡统计的数块与卡片管理抽屉的指标块。
+ * 宿主只给 KPI 铺了 container-low 并描边，其余数块透明、数值继承弹窗正文的
+ * on-surface-variant。统一成 select 的 tonal 容器（surface-container + on-surface、
+ * 无描边），再按信息密度分四档尺寸：
+ *   KPI 主数块  112 高 / headline-medium / 12 圆角 / 16 内距
+ *   今日快照     64 高 / title-large      / 8 圆角 / 8 内距
+ *   面板指标     72 高 / title-large      / 8 圆角 / 12 内距
+ *   管理抽屉     60 高 / title-medium     / 8 圆角 / 8×12 内距
+ */
+.card__v2-statistics {
+  /* 4 个 KPI 大数块：最高一档，圆角也取卡片档。 */
+  .card__stats-kpis > div {
+    @apply opt:style:m3:(
+      box-border min-h-[112px] gap-xs rounded-md border-0 p-lg
+      bg-surface-container text-on-surface
+    );
+
+    dt {
+      @apply opt:style:m3:(min-h-[20px] text-label-large font-medium);
+    }
+
+    dd {
+      @apply opt:style:m3:(text-headline-medium font-medium);
+    }
+
+    small {
+      @apply opt:style:m3:(text-label-medium);
+    }
+  }
+
+  /* 今日快照：6 列网格里的一行，内距收到 8，撑出 64 高。 */
+  .card__stats-today > div {
+    @apply opt:style:m3:(box-border min-h-[64px] gap-xs rounded-sm p-sm bg-surface-container text-on-surface);
+
+    dt {
+      @apply opt:style:m3:(text-label-medium font-medium);
+    }
+
+    dd {
+      @apply opt:style:m3:(text-title-large font-medium);
+    }
+  }
+
+  /* 面板指标：未来复习汇总直挂 panels，其余（留存率、图表详情）在 panel 里。 */
+  .card__stats-panels > .card__stats-metrics > div,
+  .card__stats-panel .card__stats-metrics > div {
+    @apply opt:style:m3:(box-border min-h-[72px] gap-xs rounded-sm p-md bg-surface-container text-on-surface);
+
+    dt {
+      @apply opt:style:m3:(text-label-medium font-medium);
+    }
+
+    dd {
+      @apply opt:style:m3:(text-title-large font-medium);
+    }
+  }
+}
+
+/* 卡片管理抽屉的 10 个指标：2 列、信息最密，字号降一档到 title-medium。 */
+.card__manage-drawer-metrics > div {
+  @apply opt:style:m3:(box-border min-h-[60px] gap-xs rounded-sm px-md py-sm bg-surface-container text-on-surface);
+
+  dt {
+    @apply opt:style:m3:(text-label-medium font-medium);
+  }
+
+  dd {
+    @apply opt:style:m3:(text-title-medium font-medium);
+  }
+}

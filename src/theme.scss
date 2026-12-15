@@ -29,5 +29,7 @@
 @use 'components/progress';
 @use 'components/slider';
 @use 'components/scrollbar';
+@use 'components/statistics';
+@use 'components/counter';
 
 @use 'patterns/dialog' as dialog-pattern;

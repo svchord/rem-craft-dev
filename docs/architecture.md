@@ -89,6 +89,10 @@ M3 comp token 给出移动端触控尺寸。桌面按控件分别映射。下表
 
 chip 无图标侧内距从 16 收到 12，圆角从 8 收到 4。`--small` 再降一档，`--list` 是 24px 的只读徽标，不挂水波纹。选中勾通过宽度和透明度进入，保留图标大小。
 
+闪卡统计的统计数块与 select 同色（surface-container 底、on-surface 字），尺寸按信息密度分四档：KPI 主数块 112 高 / headline-medium / 12 圆角 / 16 内距；今日快照 64 / title-large / 8 / 8；面板指标 72 / title-large / 8 / 12；管理抽屉指标 60 / title-medium / 8 / 8×12。见 [statistics.scss](../src/components/statistics.scss)。
+
+计数徽标（`.counter` 家族、`.protyle-attr--refcount`、`.config-bazaar__update-count`、`.av__group-counter`）底色不写死 `surface-container-*`：那些是固定 tone 的角色，落在正文 surface 上会显深、落在侧栏又偏淡。改为借 M3 state layer 的公式，把 on-surface 按 hover 透明度（8%）透明地压在所在面板上（`bg-state-hover-transparent`），面板换什么底色它都自动深一层；这是主题对 state layer 的延伸用法，M3 本身只把它用于交互态。底色已含 state layer，所以计数块自身不挂 hover / active，宿主给列表项计数块的悬停色用同一条透明层盖回。字色 on-surface，字号统一 label-small（11/16，字重 500）。圆角统一 4px，集市更新角标 full。所有场景高度统一 20、横向内距固定 3px：两位数约 12.5 + 6 = 18.5，小于 min-width 20，所以一位、两位都是 20×20 正方形，三位以上自然撑宽。dock 面板标题垂直居中。见 [counter.scss](../src/components/counter.scss)。
+
 顶栏、面板与浏览器标题栏共享一个高度来源，详见[宿主约束](siyuan-compat.md)。移动端安全区和独有控件在移动端规则里处理。
 
 ## 10. 开发和验证

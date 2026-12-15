@@ -1,0 +1,77 @@
+/*
+ * 计数徽标（宿主 .counter 家族 + 块引用计数、集市更新角标、数据库分组计数）。
+ * 文档树、大纲、dock 面板、集市和编辑区都能看到。
+ * 底色不写死 surface-container-*：那些是固定 tone 的角色，落在正文 surface 上会显深、落在侧栏又偏淡。
+ * 改借 M3 state layer 的公式，把 on-surface 按 hover 透明度（8%）透明地压在所在面板上，
+ * 面板换成什么底色它都自动深一层。注意 state layer 在 M3 里只用于交互态，当静态底色是主题自定的延伸。
+ * 也因为底色已经是 hover 的合成值，计数块自身不再挂 hover / active 状态层，否则会叠成两层。
+ * 圆角统一 4px（rounded-xs），集市更新角标 full；字号统一 label-small 11/16、字重 500。
+ * 高度统一 20、横向内距固定 3px（整数）：两位数约 12.5 + 6 = 18.5，小于 20 的 min-width，
+ * 所以一位、两位都是 20×20 正方形；三位以上自然撑宽（999 → 25×20）并留出呼吸。
+ */
+.counter {
+  @apply opt:style:m3:(
+    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
+    rounded-xs bg-state-hover-transparent px-[3px]
+    text-label-small font-medium text-on-surface
+  );
+
+  /* 宿主给列表项里的计数块另设了悬停底色（list-icon-hover），透明底要盖回去。 */
+  .b3-list-item & {
+    @apply opt:style:m3:(bg-state-hover-transparent);
+
+    &:hover {
+      @apply opt:style:m3:(bg-state-hover-transparent);
+    }
+  }
+
+  /* 文档树里的闪卡计数在行尾右对齐：宽度留着，数字靠右。 */
+  &--right {
+    @apply opt:style:m3:(w-[32px] justify-end);
+  }
+}
+
+/* dock 面板标题：和列表项同高，统一 20 档。 */
+.block__icons .counter {
+  @apply opt:style:m3:(h-[20px] min-w-[20px] rounded-xs font-medium);
+}
+
+/* dock 面板标题是 baseline 对齐，计数块比文字高，改成垂直居中。 */
+.block__logo--counter {
+  @apply opt:style:m3:(items-center);
+}
+
+/* dock 反向链接列表里的行内计数：统一 20 档。 */
+.sy__backlink {
+  > .backlinkList > .b3-list > .backlinkList__item > .b3-list-item > .counter,
+  > .backlinkMList > .b3-list > .backlinkList__item > .b3-list-item > .counter {
+    @apply opt:style:m3:(
+      box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
+      rounded-xs bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
+    );
+  }
+}
+
+/* 编辑区块的引用计数角标：叠在正文 surface 上。 */
+.protyle-attr--refcount {
+  @apply opt:style:m3:(
+    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
+    rounded-xs bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
+  );
+}
+
+/* 集市更新按钮旁的计数：圆角按需求用 full（其他档统一 4）。 */
+.config-bazaar__update-count {
+  @apply opt:style:m3:(
+    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
+    rounded-full bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
+  );
+}
+
+/* 数据库分组的条目数：原为纯文字，补成同款徽标。 */
+.av__group-counter {
+  @apply opt:style:m3:(
+    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
+    rounded-xs bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
+  );
+}

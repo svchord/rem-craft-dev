@@ -187,7 +187,9 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 }
 
 /* 内角移动时会露出窗口底色。只在上下各垫一个半径高的色带，避开中间的透明区域。 */
-#layouts > .fn__flex:has(> .layout__dock--resizing:not(.layout--float)) {
+/* 固定/浮动切换时中心区外角自己收圆，不需要垫色；插件切换期间会标记 dock，
+   避免分屏自动浮动时另一侧还在开合动画就露出上下色带。 */
+#layouts > .fn__flex:not(:has(> .layout__dock--pinning)):has(> .layout__dock--resizing:not(.layout--float)) {
   @include platform.m3-side-merge-only {
     @apply relative isolate;
 

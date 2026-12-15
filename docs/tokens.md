@@ -33,7 +33,7 @@
 
 ### 4.2 Sass 输出
 
-普通模块通过 `meta.module-variables()` 枚举，跳过已弃用的 surface tint、旧标签大小写与 prominent 字重。弃用项有 6 处、5 个不同名称，具体名单由 Sass 入口和测试核对。颜色遍历本地 light、dark 两张表，输出 `var(--md-ref-palette-…)`。浅色落在 `:root`，深色覆盖落在 `:root[data-theme-mode='dark']`。不能用嵌套的两个根节点。
+普通模块通过 `meta.module-variables()` 枚举，跳过已弃用的 surface tint、旧标签大小写与 prominent 字重。弃用项有 6 处、5 个不同名称，具体名单由 Sass 入口和测试核对。颜色遍历本地 light、dark 两张表，以 `var(--md-sys-color-primary, var(--md-ref-palette-primary40))` 的形式优先读取插件生成的角色。浅色落在 `:root`，深色覆盖落在 `:root[data-theme-mode='dark']`。不能用嵌套的两个根节点。
 
 ### 4.3 主题变量
 
@@ -57,6 +57,8 @@
 
 ## 6. 动态种子色
 
-插件根据种子色生成 primary、secondary、tertiary、neutral、neutral-variant、error 六族色阶。由插件的 m3 扩展提供，参数见主题 JSON。角色表继续由主题维护。静态值带有 GM3 校正，使用默认种子时应撤销动态覆盖，才能准确恢复默认外观。
+种子色的 `apply.schemeFrom` 引用配色风格 `colorScheme`。Google 官方蓝（默认）对应主题内置的 GM3 预设，插件撤销动态覆盖并显示固定蓝色 `#0b57d0`。灰度（Monochrome）的配色不受种子色影响。这两种风格均禁用种子色编辑，分别显示原因，并保留用户的自定义值。回到其他风格会恢复原来的种子色。重置种子色只恢复默认蓝，保持当前风格。
 
-插件通过 `style#theme-settings-vars` 的 `:root:root` 规则写入非默认覆盖。样式内容变化才触发 `theme-settings:vars-changed`，供需要重新读取计算颜色的滑块等使用。切换明暗只改变宿主属性。改动任一角色引用后，在两个项目相邻的工作区运行插件 Schema 测试，检查所有引用的动态色阶均能生成。
+旧设置中的 `auto` 或缺失的风格按原有外观迁移，默认蓝对应 Google 官方蓝，自定义种子对应柔和（Tonal Spot）。
+
+插件的 m3 扩展按当前明暗模式读取 MCU 0.4.0 的 48 个动态角色，使用 phone 平台、对比度 0。Tonal Spot、Expressive、Vibrant、Neutral 使用 2025 规范，Fidelity、Monochrome 使用 2021 规范。灰度模式保留错误色和主题静态标注色。插件通过 `style#theme-settings-vars` 的 `:root:root` 规则写入 `--md-sys-color-*`。样式内容变化才触发 `theme-settings:vars-changed`，供滑块等重新读取计算颜色。未声明 `schemeFrom` 的旧主题继续接收六族原始色阶。调整角色后，在两个项目相邻的工作区运行插件 Schema 测试，核对主题和插件的角色集合。

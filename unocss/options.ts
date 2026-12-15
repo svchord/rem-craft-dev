@@ -1,6 +1,7 @@
 // 缺省时插件省略属性。宿主始终写入的属性不设置 absent。
 export const options: Record<string, { attribute: string; absent?: string }> = {
   style: { attribute: 'data-rc-style', absent: 'm3' },
+  'color-scheme': { attribute: 'data-rc-color-scheme', absent: 'gm3' },
   'app-background': { attribute: 'data-rc-app-background', absent: 'primary' },
   'side-background': { attribute: 'data-rc-side-background', absent: 'surface-container' },
   'side-merge': { attribute: 'data-rc-side-merge', absent: 'on' },

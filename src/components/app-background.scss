@@ -8,4 +8,8 @@
 body {
   @apply opt:style:m3:bg-surface-container;
   @apply opt:style:m3:theme-mode:light:app-background:primary:bg-primary-container;
+
+  /* 顶栏图标使用半透明 on-surface。这两种风格的主容器可能很暗，单色的 primary-fixed 也只有 T40。 */
+  @apply opt:style:m3:theme-mode:light:app-background:primary:color-scheme:fidelity:bg-primary-fixed;
+  @apply opt:style:m3:theme-mode:light:app-background:primary:color-scheme:monochrome:bg-secondary-container;
 }

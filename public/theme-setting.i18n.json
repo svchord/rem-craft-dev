@@ -19,13 +19,57 @@
     "default": "Color",
     "zh-CN": "颜色"
   },
+  "colorScheme.title": {
+    "default": "Color style",
+    "zh-CN": "配色风格"
+  },
+  "colorScheme.description": {
+    "default": "Choose how vivid the colors are, how hues work together and how much tint backgrounds have.",
+    "zh-CN": "控制界面配色的鲜艳程度、色相搭配与背景色调。"
+  },
+  "colorScheme.gm3": {
+    "default": "Google Blue (default)",
+    "zh-CN": "Google 官方蓝（默认）"
+  },
+  "colorScheme.tonalSpot": {
+    "default": "Tonal Spot",
+    "zh-CN": "柔和（Tonal Spot）"
+  },
+  "colorScheme.expressive": {
+    "default": "Expressive",
+    "zh-CN": "表现力（Expressive）"
+  },
+  "colorScheme.vibrant": {
+    "default": "Vibrant",
+    "zh-CN": "鲜艳（Vibrant）"
+  },
+  "colorScheme.neutral": {
+    "default": "Neutral",
+    "zh-CN": "中性（Neutral）"
+  },
+  "colorScheme.fidelity": {
+    "default": "Fidelity",
+    "zh-CN": "原色（Fidelity）"
+  },
+  "colorScheme.monochrome": {
+    "default": "Monochrome",
+    "zh-CN": "灰度（Monochrome）"
+  },
   "seed.title": {
     "default": "Seed color",
     "zh-CN": "种子色"
   },
   "seed.description": {
-    "default": "Generates the whole Material 3 palette from this color. Keep the default to use the theme's built-in palette.",
-    "zh-CN": "用这个颜色生成整套 Material 3 调色板；保持默认则使用主题内置色板。"
+    "default": "Choose the base color for the interface.",
+    "zh-CN": "选取用于生成界面配色的基础颜色。"
+  },
+  "seed.gm3Reason": {
+    "default": "Uses Google’s official colors. No seed color is needed.",
+    "zh-CN": "使用 Google 官方配色，无需设置种子色。"
+  },
+  "seed.monochromeReason": {
+    "default": "Uses shades of gray. The seed color has no effect.",
+    "zh-CN": "使用黑白灰配色，不受种子色影响。"
   },
   "appBackground.title": {
     "default": "App background",

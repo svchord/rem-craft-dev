@@ -12,6 +12,17 @@ import { stripComments } from './tokens/helpers';
 const compiled = stripComments(inject('themeCss'));
 
 describe('theme selector contracts', () => {
+  it('浅色品牌底板避开会淹没顶栏图标的深色主容器', () => {
+    const base = ':root:not([data-rc-style])[data-theme-mode=light]:not([data-rc-app-background])';
+    for (const [style, role] of Object.entries({
+      fidelity: 'primary-fixed',
+      monochrome: 'secondary-container',
+    })) {
+      const body = properties(base + '[data-rc-color-scheme=' + style + '] body');
+      expect(body.get('background-color')).toContain('var(--rc-color-' + role + ')');
+    }
+  });
+
   it('combines conditions on one root and one body, including a negated platform', async () => {
     const uno = await createGenerator(unoConfig);
     const { css } = await uno.generate(

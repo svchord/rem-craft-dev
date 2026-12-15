@@ -7,6 +7,17 @@ import { dark, tokensDir, stripComments } from './helpers';
 const base = properties(':root');
 const modes = [base, new Map([...base, ...properties(dark)])];
 
+it('明暗各 48 个角色优先使用对应的动态色，插件未覆盖时回退到 GM3', () => {
+  for (const values of [base, properties(dark)]) {
+    const roles = [...values].filter(([key]) => key.startsWith('--rc-color-'));
+    expect(roles).toHaveLength(48);
+    for (const [key, value] of roles) {
+      const role = key.slice('--rc-color-'.length);
+      expect(value).toMatch(new RegExp(`^var\\(--md-sys-color-${role},\\s*var\\(--md-ref-palette-[\\w-]+\\)\\)$`));
+    }
+  }
+});
+
 it('明暗模式的表面和品牌色解析到对应的 GM3 调色板值', () => {
   const expected = {
     background: ['#ffffff', '#131314'],
@@ -28,7 +39,7 @@ it('明暗模式的表面和品牌色解析到对应的 GM3 调色板值', () =>
   };
   for (const [role, colors] of Object.entries(expected)) {
     const resolved = modes.map((values) => {
-      const ref = values.get('--rc-color-' + role)?.match(/^var\((--md-ref-palette-[\w-]+)\)$/)?.[1];
+      const ref = values.get('--rc-color-' + role)?.match(/var\((--md-ref-palette-[\w-]+)\)\)$/)?.[1];
       return ref && values.get(ref);
     });
     expect(resolved, role).toEqual(colors);
@@ -38,8 +49,12 @@ it('明暗模式的表面和品牌色解析到对应的 GM3 调色板值', () =>
 it('固定色及其前景在明暗模式中保持相同色阶', () => {
   for (const values of modes) {
     for (const hue of ['primary', 'secondary', 'tertiary']) {
-      expect(values.get('--rc-color-' + hue + '-fixed')).toBe(`var(--md-ref-palette-${hue}90)`);
-      expect(values.get('--rc-color-on-' + hue + '-fixed')).toBe(`var(--md-ref-palette-${hue}10)`);
+      expect(values.get('--rc-color-' + hue + '-fixed')).toBe(
+        `var(--md-sys-color-${hue}-fixed, var(--md-ref-palette-${hue}90))`
+      );
+      expect(values.get('--rc-color-on-' + hue + '-fixed')).toBe(
+        `var(--md-sys-color-on-${hue}-fixed, var(--md-ref-palette-${hue}10))`
+      );
     }
   }
 });

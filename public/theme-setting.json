@@ -90,12 +90,40 @@
               "title": "$seed.title",
               "description": "$seed.description",
               "default": "#0b57d0",
-              "showWhen": {
-                "style": "m3"
+              "showWhen": { "style": "m3" },
+              "disabledWhen": [
+                { "when": { "colorScheme": "gm3" }, "reason": "$seed.gm3Reason" },
+                { "when": { "colorScheme": "monochrome" }, "reason": "$seed.monochromeReason" }
+              ],
+              "force": {
+                "when": { "colorScheme": "gm3" },
+                "value": "#0b57d0"
               },
               "apply": {
                 "kind": "palette",
-                "generator": "m3"
+                "generator": "m3",
+                "schemeFrom": "colorScheme"
+              }
+            },
+            {
+              "id": "colorScheme",
+              "type": "select",
+              "title": "$colorScheme.title",
+              "description": "$colorScheme.description",
+              "default": "gm3",
+              "showWhen": { "style": "m3" },
+              "options": [
+                { "value": "gm3", "label": "$colorScheme.gm3" },
+                { "value": "tonal-spot", "label": "$colorScheme.tonalSpot" },
+                { "value": "expressive", "label": "$colorScheme.expressive" },
+                { "value": "vibrant", "label": "$colorScheme.vibrant" },
+                { "value": "neutral", "label": "$colorScheme.neutral" },
+                { "value": "fidelity", "label": "$colorScheme.fidelity" },
+                { "value": "monochrome", "label": "$colorScheme.monochrome" }
+              ],
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-color-scheme"
               }
             },
             {

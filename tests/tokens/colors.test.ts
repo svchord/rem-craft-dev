@@ -1,55 +1,47 @@
-/* token layer / 颜色角色与派生色。
- * 编译产物与查询助手见 ./helpers；拆分只为文件可读性，断言口径不变。 */
-
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { tokensDir, stripComments, declarations } from './helpers';
+import { properties } from '../theme-css';
+import { dark, tokensDir, stripComments } from './helpers';
 
-describe('token layer / Google Account surface alignment', () => {
-  // 同一变量在亮暗两份里重复；取首次出现（亮色）即可，palette 本身只定义一次。
-  const firstDeclarations = new Map<string, string>();
-  for (const declaration of declarations) {
-    if (!firstDeclarations.has(declaration.name)) firstDeclarations.set(declaration.name, declaration.value);
-  }
-  const resolve = (name: string): string => {
-    let value = firstDeclarations.get(name) ?? '';
-    const seen = new Set<string>();
-    while (value.startsWith('var(') && value.endsWith(')') && !seen.has(value)) {
-      seen.add(value);
-      const inner = value.slice(4, -1);
-      value = firstDeclarations.get(inner) ?? value;
-    }
-    return value;
+const base = properties(':root');
+const modes = [base, new Map([...base, ...properties(dark)])];
+
+it('明暗模式的表面和品牌色解析到对应的 GM3 调色板值', () => {
+  const expected = {
+    background: ['#ffffff', '#131314'],
+    surface: ['#ffffff', '#131314'],
+    'surface-bright': ['#ffffff', '#37393b'],
+    'surface-container-lowest': ['#ffffff', '#0e0e0e'],
+    'surface-container-low': ['#f8fafd', '#1b1b1b'],
+    'surface-container': ['#f0f4f9', '#1e1f20'],
+    'surface-container-high': ['#e9eef6', '#282a2c'],
+    'surface-container-highest': ['#dde3ea', '#333537'],
+    'surface-dim': ['#d3dbe5', '#131314'],
+    'surface-variant': ['#e1e3e1', '#444746'],
+    primary: ['#0b57d0', '#a8c7fa'],
+    secondary: ['#00639b', '#7fcfff'],
+    tertiary: ['#146c2e', '#6dd58c'],
+    error: ['#b3261e', '#f2b8b5'],
+    'on-surface': ['#1f1f1f', '#e3e3e3'],
+    outline: ['#747775', '#8e918f'],
   };
+  for (const [role, colors] of Object.entries(expected)) {
+    const resolved = modes.map((values) => {
+      const ref = values.get('--rc-color-' + role)?.match(/^var\((--md-ref-palette-[\w-]+)\)$/)?.[1];
+      return ref && values.get(ref);
+    });
+    expect(resolved, role).toEqual(colors);
+  }
+});
 
-  it('uses the Google Account GM3 neutral surface ramp', () => {
-    const expected: Record<string, string> = {
-      '--rc-color-background': '#ffffff',
-      '--rc-color-surface': '#ffffff',
-      '--rc-color-surface-bright': '#ffffff',
-      '--rc-color-surface-container-lowest': '#ffffff',
-      '--rc-color-surface-container-low': '#f8fafd',
-      '--rc-color-surface-container': '#f0f4f9',
-      '--rc-color-surface-container-high': '#e9eef6',
-      '--rc-color-surface-container-highest': '#dde3ea',
-      '--rc-color-surface-dim': '#d3dbe5',
-      '--rc-color-surface-variant': '#e1e3e1',
-    };
-    expect(Object.fromEntries(Object.keys(expected).map((name) => [name, resolve(name)]))).toEqual(expected);
-  });
-
-  it('uses GM3 brand roles for accents and text', () => {
-    const expected: Record<string, string> = {
-      '--rc-color-primary': '#0b57d0',
-      '--rc-color-secondary': '#00639b',
-      '--rc-color-tertiary': '#146c2e',
-      '--rc-color-error': '#b3261e',
-      '--rc-color-on-surface': '#1f1f1f',
-      '--rc-color-outline': '#747775',
-    };
-    expect(Object.fromEntries(Object.keys(expected).map((name) => [name, resolve(name)]))).toEqual(expected);
-  });
+it('固定色及其前景在明暗模式中保持相同色阶', () => {
+  for (const values of modes) {
+    for (const hue of ['primary', 'secondary', 'tertiary']) {
+      expect(values.get('--rc-color-' + hue + '-fixed')).toBe(`var(--md-ref-palette-${hue}90)`);
+      expect(values.get('--rc-color-on-' + hue + '-fixed')).toBe(`var(--md-ref-palette-${hue}10)`);
+    }
+  }
 });
 
 describe('token layer / B12 derived.scss color sourcing', () => {

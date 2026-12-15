@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
+    globalSetup: ['./tests/build-theme.ts'],
     include: ['tests/**/*.test.ts'],
   },
 });

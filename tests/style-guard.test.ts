@@ -1,16 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { styles } from './style-files';
 import { describe, expect, it } from 'vitest';
-
-/* 风格守卫检查。
- *
- * opt:style:m3: 是 UnoCSS 变体，只改写它紧跟的那一个 @apply 的选择器。
- * 裸 @apply 和裸声明都不会被带上条件，切到 fluent 后仍然生效——之前滑块的
- * 原生轨道就是因为 &::-webkit-slider-runnable-track 里的裸 @apply 被刷成透明。
- * 这里对已知的 M3 语义工具类做静态检查，防止再漏。 */
-
-/** M3 状态层工具类：只在 material 风格下有意义。 */
-const M3_ONLY_UTILITIES = /\bbg-state-(hover|focus|pressed|dragged|disabled)-/;
+import { rules } from './theme-css';
 
 describe('style guards', () => {
   /* 插件拥有的维度（data-ts-*）必须走变体链，不能手写复合选择器。
@@ -30,17 +21,13 @@ describe('style guards', () => {
     expect(violations).toEqual([]);
   });
 
-  it('M3 状态层工具类必须带 opt:style:m3:', () => {
-    const violations: string[] = [];
-    for (const file of styles) {
-      const lines = readFileSync(file, 'utf8').split('\n');
-      lines.forEach((line, index) => {
-        if (!line.includes('@apply')) return;
-        if (!M3_ONLY_UTILITIES.test(line)) return;
-        if (line.includes('opt:style:m3:')) return;
-        violations.push(`${file}:${index + 1} ${line.trim()}`);
-      });
-    }
-    expect(violations).toEqual([]);
+  it('M3 状态层在工具类和 mixin 展开后都限定在 M3 风格内', () => {
+    const selectors = rules
+      .filter((rule) =>
+        rule.nodes.some((node) => node.type === 'decl' && /var\(--rc-state-\w+-state-layer-opacity\)/.test(node.value))
+      )
+      .flatMap((rule) => rule.selectors);
+    expect(selectors.length).toBeGreaterThan(0);
+    expect(selectors.filter((selector) => !selector.includes(':root:not([data-rc-style])'))).toEqual([]);
   });
 });

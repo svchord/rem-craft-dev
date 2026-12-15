@@ -1,57 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { parse } from 'postcss';
 import { compile } from 'sass';
-import { createGenerator, transformerDirectives } from 'unocss';
-import { describe, expect, it } from 'vitest';
-
+import { createGenerator } from 'unocss';
+import { describe, expect, inject, it } from 'vitest';
 import unoConfig from '../uno.config';
 import { mixins, repoRoot, styles } from './style-files';
+import { normalize, properties, rules } from './theme-css';
+import { stripComments } from './tokens/helpers';
 
-interface MagicStringLike {
-  toString(): string;
-}
-
-type MagicStringConstructor = new (code: string) => MagicStringLike;
-
-/** transformerDirectives 需要 MagicString 实例；它不在本包直接依赖里，从 unocss 的依赖图里取。 */
-const loadMagicString = async (): Promise<MagicStringConstructor> => {
-  const requireFromHere = createRequire(import.meta.url);
-  const unocssEntry = requireFromHere.resolve('unocss');
-  const magicStringEntry = createRequire(unocssEntry).resolve('magic-string');
-  const loaded = (await import(pathToFileURL(magicStringEntry).href)) as { default: MagicStringConstructor };
-  if (typeof loaded.default !== 'function') {
-    throw new Error('magic-string 无法从 unocss 依赖图解析：' + magicStringEntry);
-  }
-  return loaded.default;
-};
-
-const FIXTURE = [
-  '.rc-fixture {',
-  '  @apply bg-surface text-on-surface shadow-level1 rounded-md p-md text-body-large hover:bg-surface-container;',
-  '}',
-].join('\n');
-
-const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-
-const expandFixture = async (fixture = FIXTURE): Promise<string> => {
-  const uno = await createGenerator(unoConfig);
-  const MagicString = await loadMagicString();
-  const source = new MagicString(fixture);
-  const transform = transformerDirectives().transform as unknown as (
-    code: MagicStringLike,
-    id: string,
-    ctx: { uno: unknown }
-  ) => Promise<void>;
-  await transform(source, 'rc-fixture.scss', { uno });
-  return source.toString();
-};
-
-const compiled = stripComments(
-  compile(join(repoRoot, 'src', 'theme.scss'), { loadPaths: [join(repoRoot, 'node_modules')] }).css
-);
-const expanded = await expandFixture();
+const compiled = stripComments(inject('themeCss'));
 
 describe('theme selector contracts', () => {
   it('combines conditions on one root and one body, including a negated platform', async () => {
@@ -71,56 +29,117 @@ describe('theme selector contracts', () => {
     expect(css).toContain(':root[data-theme-mode="dark"] body:not(.body--toolbar-hide) ');
   });
 
-  it('scopes slider replacement and side-merge to their actual owners', async () => {
-    const css = await expandFixture(compiled);
-    expect(css.match(/@apply\b|:root[^,{}]*\s:root\b/g)).toBeNull();
-    const merged = ':root:not([data-rc-style]):not([data-rc-side-merge])';
-    expect(css).toContain(merged + ' .layout__resize--lr::after');
-    expect(css).toContain(merged + ' .layout__center');
-    expect(css).toContain(
-      merged + ' body.body--toolbar-hide .layout__center .layout-tab-container[data-theme-corners~='
-    );
-    expect(css).not.toContain('[data-rc-style="m3"]');
-    const thumbs = [...css.matchAll(/\.b3-slider[^{}]*?::(?:-webkit-slider-thumb|-moz-range-thumb)/g)].map(
-      (match) => match[0]
-    );
-    expect(thumbs.some((selector) => selector.startsWith('.b3-slider:not('))).toBe(true);
-    expect(thumbs.some((selector) => selector.startsWith('.b3-slider.theme-slider--enhanced'))).toBe(true);
-    expect(thumbs.filter((selector) => !selector.includes('.theme-slider--enhanced'))).toEqual([]);
+  it('入口样式完全展开，各条件作用于同一根节点', () => {
+    expect(compiled).not.toMatch(/@apply\b/);
+    for (const rule of rules) {
+      for (const selector of rule.selectors) {
+        expect(selector).not.toMatch(/:root.*\s:root\b/);
+        expect(normalize(selector)).not.toContain('[data-rc-style=m3]');
+      }
+    }
+  });
+
+  it('侧窗合并时中心区圆角独立于顶栏，只有融合时额外裁切内容页四角', () => {
+    const side = ':root:not([data-rc-style]):not([data-rc-side-merge])';
+    const radius = 'var(--rc-shape-corner-value-medium)';
+    expect(properties(side + ' .layout__resize--lr::after').get('content')).toBe('none');
+    expect(properties(side + ' .layout__center').get('border-radius')).toBe(radius);
+    const container = side + ' body.body--toolbar-hide .layout__center .layout-tab-container';
+    for (const [corner, direction] of Object.entries({
+      tl: 'top-left',
+      tr: 'top-right',
+      bl: 'bottom-left',
+      br: 'bottom-right',
+    })) {
+      const selector = container + '[data-theme-corners~=' + corner + ']';
+      const prop = 'border-' + direction + '-radius';
+      expect(properties(selector).get(prop), selector).toBe(radius);
+      expect(properties(selector.replace(' body.body--toolbar-hide', '')).has(prop)).toBe(false);
+    }
+  });
+
+  it('只有增强滑块才接管原生手柄、轨道和进度', () => {
+    const parts = rules
+      .flatMap((rule) => rule.selectors)
+      .filter((s) =>
+        /\.b3-slider.*::(?:-webkit-slider-(?:thumb|runnable-track)|-moz-range-(?:thumb|track|progress))/.test(s)
+      );
+    expect(parts.some((s) => s.includes('.b3-slider:not('))).toBe(true);
+    expect(parts.some((s) => s.includes('.b3-slider.theme-slider--enhanced'))).toBe(true);
+    expect(parts.filter((s) => !s.includes('.theme-slider--enhanced'))).toEqual([]);
+    for (const part of [
+      '-webkit-slider-thumb',
+      '-webkit-slider-runnable-track',
+      '-moz-range-thumb',
+      '-moz-range-track',
+      '-moz-range-progress',
+    ]) {
+      expect(
+        parts.some((s) => s.endsWith('::' + part)),
+        part
+      ).toBe(true);
+    }
+  });
+
+  it('UnoCSS 引用有基础值、局部声明或显式回退', () => {
+    const baseline = properties('*');
+    const required = [
+      'ring-inset',
+      'ring-offset-width',
+      'ring-offset-color',
+      'ring-width',
+      'ring-color',
+      'ring-offset-shadow',
+      'ring-shadow',
+      'shadow-inset',
+      'shadow',
+    ];
+    for (const selector of ['*', '::before', '::after']) {
+      const defined = properties(selector);
+      expect(
+        required.filter((key) => !defined.has('--un-' + key)),
+        selector
+      ).toEqual([]);
+    }
+    const missing = new Set<string>();
+    let references = 0;
+    for (const rule of rules) {
+      const local = new Set(rule.nodes.filter((node) => node.type === 'decl').map((decl) => decl.prop));
+      rule.walkDecls(({ value }) => {
+        for (const [, name, delimiter] of value.matchAll(/var\(\s*(--un-[\w-]+)\s*([,)])/g)) {
+          references++;
+          if (delimiter !== ',' && !baseline.has(name) && !local.has(name)) missing.add(rule.selector + ' → ' + name);
+        }
+      });
+    }
+    expect(references).toBeGreaterThan(0);
+    expect([...missing]).toEqual([]);
   });
 });
 
 describe('components / @apply resolves to --rc-* contracts', () => {
-  it('bg-surface expands to a color-mix() over --rc-color-surface', () => {
-    expect(expanded).toContain('color-mix(in oklab, var(--rc-color-surface)');
-    expect(expanded).toContain('--un-bg-opacity');
+  const fixture = parse(inject('utilitiesCss'));
+  const values = properties('.rc-fixture', fixture);
+
+  it('背景、文字、悬浮层分别使用对应颜色', () => {
+    expect(values.get('background-color')).toContain('color-mix(in oklab, var(--rc-color-surface)');
+    expect(values.get('background-color')).toContain('--un-bg-opacity');
+    expect(values.get('color')).toContain('color-mix(in oklab, var(--rc-color-on-surface)');
+    expect(properties('.rc-fixture:hover', fixture).get('background-color')).toContain(
+      'var(--rc-color-surface-container)'
+    );
   });
 
-  it('text-on-surface expands to a color, not to a font size', () => {
-    expect(expanded).toContain('color:color-mix(in oklab, var(--rc-color-on-surface)');
+  it('正文工具类同时映射字号和行高', () => {
+    expect(values.get('font-size')).toBe('var(--rc-typescale-body-large-size)');
+    expect(values.get('line-height')).toBe('var(--rc-typescale-body-large-line-height)');
   });
 
-  it('text-body-large expands to the typescale size variable', () => {
-    expect(expanded).toContain('font-size:var(--rc-typescale-body-large-size)');
-    expect(expanded).toContain('var(--rc-typescale-body-large-line-height)');
-  });
-
-  it('shadow-level1 points at --rc-shadow-level1, never at elevation', () => {
-    expect(expanded).toContain('var(--rc-shadow-level1)');
-    expect(expanded).not.toContain('--rc-elevation-');
-  });
-
-  it('p-md expands to --rc-space-md', () => {
-    expect(expanded).toContain('padding:var(--rc-space-md)');
-  });
-
-  it('rounded-md expands to the shape token', () => {
-    expect(expanded).toContain('border-radius:var(--rc-shape-corner-value-medium)');
-  });
-
-  it('hover: variant expands into a :hover rule with the container role', () => {
-    expect(expanded).toContain(':hover');
-    expect(expanded).toContain('var(--rc-color-surface-container)');
+  it('间距、圆角和阴影使用各自的主题变量', () => {
+    expect(values.get('padding')).toBe('var(--rc-space-md)');
+    expect(values.get('border-radius')).toBe('var(--rc-shape-corner-value-medium)');
+    expect(values.get('--un-shadow')).toContain('var(--rc-shadow-level1)');
+    expect(fixture.toString()).not.toContain('--rc-elevation-');
   });
 });
 
@@ -155,101 +174,46 @@ describe('components / B8 theme keys all come from the --rc-* contract', () => {
 
   const themeVariables = [...new Set(collectVariables(theme))];
 
-  it('references only --rc-* contract variables, never the --md-ref-* raw layer', () => {
+  it('UnoCSS 主题只引用实际定义的 --rc-* 变量', () => {
+    const root = properties(':root');
     expect(themeVariables.length).toBeGreaterThan(0);
-    expect(themeVariables.filter((name) => !name.startsWith('--rc-'))).toEqual([]);
+    expect(themeVariables.filter((name) => !name.startsWith('--rc-') || !root.has(name))).toEqual([]);
   });
 
-  it('resolves every referenced variable to a real contract name', () => {
-    const contractNames = new Set([...compiled.matchAll(/(--rc-[\w-]+)\s*:/g)].map((match) => match[1]));
-    expect(themeVariables.filter((name) => !contractNames.has(name))).toEqual([]);
-  });
-
-  it('maps all 48 color roles to --rc-color-*', () => {
-    const colors = (theme.colors ?? {}) as Record<string, string>;
-    const mapped = new Set(
-      Object.values(colors)
-        .flatMap((value) => [...value.matchAll(/var\((--rc-color-[\w-]+)/g)])
-        .map((match) => match[1])
+  it('每个颜色工具类都对应同名颜色角色', () => {
+    const colors = theme.colors as Record<string, string>;
+    const roles = [...properties(':root').keys()].filter((name) =>
+      /^--rc-(color-|static-|(?:on-)?(?:success|warning|info))/.test(name)
     );
-    expect(mapped.size).toBe(48);
-  });
-
-  it('maps all 12 derived roles and all 18 static colors', () => {
-    const colors = (theme.colors ?? {}) as Record<string, string>;
-    const values = Object.values(colors).join(' ');
-    const derived = new Set(
-      [
-        ...values.matchAll(
-          /var\(--rc-(?:success|warning|info|on-success|on-warning|on-info|success-container|warning-container|info-container|on-success-container|on-warning-container|on-info-container)\)/g
-        ),
-      ].map((match) => match[0])
-    );
-    const staticColors = new Set([...values.matchAll(/var\(--rc-static-[\w-]+\)/g)].map((match) => match[0]));
-    expect(derived.size).toBe(12);
-    expect(staticColors.size).toBe(18);
-  });
-});
-
-describe('components / B21 boxShadow uses shadow recipes', () => {
-  const boxShadow = (unoConfig.theme as { boxShadow?: Record<string, string> }).boxShadow ?? {};
-
-  it('maps every level to --rc-shadow-level*', () => {
-    const values = Object.entries(boxShadow);
-    expect(values).toHaveLength(6);
-    for (const [key, value] of values) {
-      expect(value).toMatch(/var\(--rc-shadow-level[0-5]\)/);
-      expect(key).toMatch(/^level[0-5]$/);
+    expect(roles.length).toBeGreaterThan(0);
+    for (const name of roles) {
+      const key = name.replace(/^--rc-(?:color-)?/, '');
+      expect(colors[key], key).toContain('var(' + name + ')');
     }
   });
 
-  it('never references --rc-elevation-*', () => {
-    expect(Object.values(boxShadow).filter((value) => value.includes('--rc-elevation-'))).toEqual([]);
+  it('每个阴影等级使用同级阴影配方', () => {
+    const levels = [0, 1, 2, 3, 4, 5].map((level) => 'level' + level);
+    expect(theme.boxShadow).toEqual(Object.fromEntries(levels.map((key) => [key, 'var(--rc-shadow-' + key + ')'])));
   });
 });
 
 describe('components / B2 B15 B16 B23 component style guards', () => {
-  const files = [...styles, ...mixins];
+  const files = [...styles, ...mixins].map((file) => ({ file, source: stripComments(readFileSync(file, 'utf8')) }));
+  const matching = (pattern: RegExp) => files.filter(({ source }) => pattern.test(source)).map(({ file }) => file);
 
-  it('never writes a literal color value', () => {
-    const violations = files.filter((file) =>
-      /#[0-9a-fA-F]{3,8}|\b(?:rgba?|hsla?|oklch|oklab|lch|lab|color|hwb)\(/.test(
-        stripComments(readFileSync(file, 'utf8'))
-      )
-    );
-    expect(violations).toEqual([]);
+  it('组件颜色使用工具类，避免写入字面色或直接读取 --rc-*', () => {
+    expect(matching(/#[0-9a-fA-F]{3,8}|\b(?:rgba?|hsla?|oklch|oklab|lch|lab|color|hwb)\(/)).toEqual([]);
+    expect(matching(/var\(\s*--rc-/)).toEqual([]);
   });
 
-  it('never reads --rc-* directly (only short utility classes)', () => {
-    const violations = files.filter((file) => stripComments(readFileSync(file, 'utf8')).includes('var(--rc-'));
-    expect(violations).toEqual([]);
+  it('宿主尺寸仅由令牌层接管，组件不直接读写 --b3-ui-*', () => {
+    expect(matching(/var\(\s*--b3-ui-|--b3-ui-[\w-]+\s*:/)).toEqual([]);
   });
 
-  /* 读和写分开禁：读宿主的 --b3-ui-* 默认值是隐性耦合（§9.2，宿主改默认值时主题跟着漂），
-   * 写则是有意覆写，归 tokens/host.scss。原来一条 includes('--b3-ui-') 把两件事混在一起，
-   * 结果连合法的声明也被判违规。 */
-  it('never reads --b3-ui-*', () => {
-    const violations = files.filter((file) => /var\(\s*--b3-ui-/.test(stripComments(readFileSync(file, 'utf8'))));
-    expect(violations).toEqual([]);
-  });
-
-  it('never declares --b3-ui-* outside the token layer', () => {
-    const violations = files.filter((file) => /--b3-ui-[\w-]+\s*:/.test(stripComments(readFileSync(file, 'utf8'))));
-    expect(violations).toEqual([]);
-  });
-
-  it('never uses @media (prefers-color-scheme: dark)', () => {
-    const violations = files.filter((file) =>
-      /@media[^{]*prefers-color-scheme\s*:\s*dark/.test(stripComments(readFileSync(file, 'utf8')))
-    );
-    expect(violations).toEqual([]);
-  });
-
-  it('never uses a .dark class selector', () => {
-    const violations = files.filter((file) =>
-      /(^|[\s,{>+~])\.dark(?![\w-])/.test(stripComments(readFileSync(file, 'utf8')))
-    );
-    expect(violations).toEqual([]);
+  it('暗色模式使用宿主主题属性', () => {
+    expect(matching(/@media[^{]*prefers-color-scheme\s*:\s*dark/)).toEqual([]);
+    expect(matching(/(^|[\s,{>+~])\.dark(?![\w-])/)).toEqual([]);
   });
 
   it('mixins/ compiles to no CSS on its own', () => {
@@ -273,9 +237,16 @@ describe('components / B2 B15 B16 B23 component style guards', () => {
     }
   });
 
-  it('never uses numeric spacing scale utilities', () => {
-    const numericScale = /(^|[\s"'@])(?:-)?(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y)-\d+(?![\w-])/;
-    const violations = files.filter((file) => numericScale.test(stripComments(readFileSync(file, 'utf8'))));
+  it('间距工具类只允许语义刻度、指定尺寸或归零', () => {
+    const numeric = /^(?:important-)?-?(?:[pm][xytrbl]?|gap(?:-[xy])?)-(\d*\.?\d+)$/;
+    const violations = files.flatMap(({ file, source }) => {
+      return [...source.matchAll(/@apply\s+([^;]+)/g)].flatMap(([, group]) =>
+        group
+          .split(/[\s():]+/)
+          .filter((token) => Number(token.match(numeric)?.[1]) > 0)
+          .map((token) => file + ' ' + token)
+      );
+    });
     expect(violations).toEqual([]);
   });
 });

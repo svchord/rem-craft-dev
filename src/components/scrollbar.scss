@@ -6,6 +6,7 @@
 
 @use 'sass:math';
 @use './slider' as slider;
+@use '../mixins/platform' as platform;
 
 /* 动态滚动条是纵向的，圆点在轨道末端也就是下边缘：同样内缩
  * 轨道半高 - 圆点半径，桌面 6 - 2 = 4px、移动端 8 - 2 = 6px。 */
@@ -18,7 +19,7 @@
 /* $platform：传 'mobile' 时整段带平台条件。桌面和移动的胶囊尺寸不同，
  * 但两者选择器结构一样，不带条件时后写的会覆盖先写的。 */
 @mixin scroll-button($size, $icon, $platform: null) {
-  $variant: if($platform, 'opt:style:m3:body:#{$platform}:', 'opt:style:m3:');
+  $variant: if(sass($platform): 'opt:style:m3:platform:#{$platform}:'; else: 'opt:style:m3:');
 
   /* 尺寸必须写进 @apply：UnoCSS 会丢弃同规则里 @apply 之后的裸声明。 */
   @apply #{$variant}(static inset-auto h-[#{$size}] w-[#{$size}] shrink-0 flex items-center justify-center rounded-full bg-transparent p-[0px] text-on-surface-variant);
@@ -128,8 +129,10 @@ $dsk-lift: math.div($dsk-tail, 2);
       /* 纵向 range：布局盒就是视觉尺寸，不用再覆盖宿主的 rotate 和 calc 偏移。
        * 长度取宿主原本的 --b3-dynamicscroll-width（200px）。 */
       .b3-slider {
-        @include slider.theme-slider(var(--b3-dynamicscroll-width), 12px, 4px, 32px, 4px, true);
-        @apply opt:style:m3:(w-[44px] [writing-mode:vertical-lr]);
+        @include platform.m3-only {
+          @include slider.theme-slider(var(--b3-dynamicscroll-width), 12px, 4px, 32px, 4px, true);
+          @apply w-[44px] [writing-mode:vertical-lr];
+        }
       }
     }
   }
@@ -164,7 +167,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
   /* translate 的 -50% 按容器自身高度算，所以主胶囊本身是居中的；翻页胶囊
    * 挂在下方会让整组偏下半个尾巴，再补一个 -$scroll-lift 就回到整组居中。
    * 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
-  @apply opt:style:m3:body:mobile:(
+  @apply opt:style:m3:platform:mobile:(
     box-border absolute right-[24px] top-[50%] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[0px]
     rounded-full bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}]
     [translate:0_calc(-50%-#{$scroll-lift})]
@@ -178,13 +181,13 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
     .protyle-scroll.theme-scroll--hidden {
       /* 直接写 transform：UnoCSS 的 translate-x 会展开成依赖 --un-translate-*
        * 的复合 transform，变量没定义时整条失效。 */
-      @apply opt:style:m3:body:mobile:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
+      @apply opt:style:m3:platform:mobile:(opacity-0 pointer-events-none [transform:translateX(calc(100%+8px))]);
 
       /* opacity 会连带整棵子树，翻页胶囊自己不用再写；但 pointer-events
        * 不是继承属性——容器 none 只挡住容器自己的盒子，__page 是绝对定位
        * 挂在容器盒子之外的，不显式关掉它照样能点。 */
       .protyle-scroll__page {
-        @apply opt:style:m3:body:mobile:(pointer-events-none);
+        @apply opt:style:m3:platform:mobile:(pointer-events-none);
       }
     }
   }
@@ -206,7 +209,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
      * 主胶囊高度改了这个值不用跟着改。容器不因它增高（绝对定位）。
      * 内边距跟主胶囊一致，否则两个胶囊的边缘留白对不上。
      * 按钮之间不留间距——两个热区自带留白，和主胶囊里按钮的排法一致。 */
-    @apply opt:style:m3:body:mobile:(
+    @apply opt:style:m3:platform:mobile:(
       absolute left-[0px] right-[0px] top-[calc(100%+#{$scroll-page-gap})] bottom-auto
       flex flex-col items-center gap-[0px] rounded-full
       bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}] [transform:none]
@@ -223,7 +226,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
    * 间距挂在 bar 自己的外边距上：bar 被 fn__none 隐藏时外边距一起消失，
    * 上下按钮自然贴合，不用 :has() 判断。 */
   &__bar {
-    @apply opt:style:m3:body:mobile:(static inset-auto my-[#{$scroll-gap}] h-[#{$scroll-bar}] w-[44px] [transform:none]);
+    @apply opt:style:m3:platform:mobile:(static inset-auto my-[#{$scroll-gap}] h-[#{$scroll-bar}] w-[44px] [transform:none]);
 
     /* 轨道厚度 16、手柄 44×4、缝隙 6，全部对齐 SliderTokens。
      * 168 是纵向 range 的沿轴长度。
@@ -231,8 +234,10 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
      * clientWidth/clientHeight 和 offsetLeft/offsetTop 的语义一起翻转，
      * 思源按 clientY 映射、插件按 offsetTop 定位都会跟着错。 */
     .b3-slider {
-      @include slider.theme-slider(168px, 16px, 4px, 44px, 6px, true, 'mobile');
-      @apply opt:style:m3:(w-[44px] [writing-mode:vertical-lr]);
+      @include platform.m3-mobile-only {
+        @include slider.theme-slider(168px, 16px, 4px, 44px, 6px, true);
+        @apply w-[44px] [writing-mode:vertical-lr];
+      }
     }
   }
 }

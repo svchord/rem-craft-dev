@@ -1,5 +1,6 @@
 /* 设置弹窗：外壳 + 内部 .config 内容。 */
 @use './common' as common;
+@use '../../mixins/platform' as platform;
 @use '../../mixins/list' as list;
 @use '../../mixins/button-group' as button-group;
 @use '../../mixins/field' as field;
@@ -11,6 +12,35 @@
  */
 .config-tabbar {
   @apply opt:style:m3:(important-rounded-[0px] important-overflow-visible);
+}
+
+/* 详情页由宿主定位在 right:-100%。退出后用 visibility 阻止焦点落到屏外。
+ * 常驻的技能管理浮层使用 fixed 定位，不能随详情页平移。 */
+.config__view:not(.skill-manager-page) {
+  @include platform.m3-only {
+    @apply pointer-events-none invisible opacity-0 [transform:translateX(calc(-100%+30px))];
+    @apply [transition-property:transform,opacity,visibility] duration-medium2 ease-standard;
+
+    &.config__view--show {
+      @apply pointer-events-auto visible opacity-100 [transform:translateX(-100%)];
+    }
+  }
+}
+
+/* 列表先退净，以免和详情页的文字叠在一起。 */
+.config-bazaar:has(> .config__view) > .config-bazaar__main {
+  @apply opt:style:m3:(transition-opacity duration-medium2 ease-standard);
+}
+
+.config-bazaar:has(> .config__view--show) > .config-bazaar__main {
+  @apply opt:style:m3:(opacity-0 duration-short4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config__view:not(.skill-manager-page),
+  .config-bazaar:has(> .config__view) > .config-bazaar__main {
+    @apply opt:style:m3:(transition-none);
+  }
 }
 
 /* 集市“已下载”分类按钮按 M3 connected button group；节点在 .config 之外。 */

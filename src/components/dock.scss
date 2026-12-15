@@ -1,3 +1,4 @@
+@use '../tokens/host';
 @use '../mixins/dock-side' as dock-side;
 @use '../mixins/platform' as platform;
 
@@ -84,7 +85,7 @@
  */
 body.body--toolbar-hide .layout__dockl:not(.layout--float),
 body.body--toolbar-hide .layout__dockr:not(.layout--float) {
-  @apply opt:style:m3:side-merge:on:(mt-[42px]);
+  @apply opt:style:m3:side-merge:on:(mt-[#{host.$toolbar-height}]);
 }
 
 /* 顶栏高度由 tokens/host.scss 的 --b3-ui-* 决定，这里只做垂直居中。
@@ -100,7 +101,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 /* 页签条定到 42：融合态要和 dock 顶部（同为 42）对齐，避免内容页顶边短 2px；
  * 非融合态保持同一个高度，顶栏不随融合开关变高矮。 */
 #layouts .layout__center .layout-tab-bar:not(.protyle *) {
-  @apply opt:style:m3:side-merge:on:(h-[42px]);
+  @apply opt:style:m3:side-merge:on:(h-[#{host.$toolbar-height}]);
 }
 
 /* 收起中的侧窗仍占宽度，外侧保留圆角，内侧和分隔条贴合。 */
@@ -196,7 +197,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   }
 
   &::before {
-    @apply opt:style:m3:side-merge:on:body:merged:(top-[42px]);
+    @apply opt:style:m3:side-merge:on:body:merged:(top-[#{host.$toolbar-height}]);
   }
 }
 
@@ -258,7 +259,7 @@ $divider-width: 2px;
      画出一条竖线。这个让位窗口的高度是按融合态定的，不能无条件套用，
      否则关掉融合后它会盖住整条页签栏、透出全局底色（浅蓝短竖线）。 */
   @include platform.m3-side-merge-merged {
-    @apply bg-transparent bg-[linear-gradient(to_bottom,transparent_0_42px,currentColor_42px)];
+    @apply bg-transparent bg-[linear-gradient(to_bottom,transparent_0_#{host.$toolbar-height},currentColor_#{host.$toolbar-height})];
   }
   @apply opt:style:m3:side-merge:on:side-background:transparent:(text-transparent);
 
@@ -266,12 +267,11 @@ $divider-width: 2px;
     @apply opt:style:m3:side-merge:on:(absolute inset-[0px_-3px] content-['']);
   }
 
-  /* 思源用 ::after 另画一条 0.5px 的 --b3-border-color：静止时比上面这条深，
-     hover 时又和它错开 1px 并排成两条。分隔条自己已经画够了，整条去掉。
-     content 是裸声明，变体链包不住，只能显式拼上 side-merge 的守卫。 */
-  &:not([data-rc-side-merge])::after,
-  :root[data-rc-side-merge='on'] &::after {
-    content: none;
+  /* 宿主的半像素边线会和接缝错开，合并关闭时应恢复它。 */
+  &::after {
+    @include platform.m3-side-merge-only {
+      @apply content-none;
+    }
   }
 }
 

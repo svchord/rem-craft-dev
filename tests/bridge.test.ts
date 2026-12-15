@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-/* 桥接层断言（架构 §5、§13.4 B3 / B25）。
+/* 桥接层断言（docs/tokens.md §5）。
  *
- * bridge.scss 是唯一允许定义 --b3-* 的文件，覆盖 147 个颜色槽位里 137 个：
+ * bridge.scss 是唯一负责 --b3-* 颜色映射的文件，覆盖 147 个颜色槽位里 137 个：
  * 剩下 10 个是关键字值槽位（6 个 initial + 4 个 inherit），必须保持关键字。
  * 依赖方向：只引用 --rc-*，不得出现 --md-ref-* 或字面色值；带 alpha 的原值一律 color-mix()。
  */
@@ -60,9 +60,11 @@ describe('bridge layer / B3 coverage', () => {
     expect(bodyBackground?.value).toBe('var(--rc-color-background)');
   });
 
-  it('accounts for all 147 color slots: 137 taken over + 10 keyword slots', () => {
-    const colorSlots = declarations.filter((declaration) => declaration.name !== '--b3-body-background-gradient');
-    expect(colorSlots.length + EXCLUDED_SLOTS.length).toBe(147);
+  // 来自思源内置 daylight 和 midnight 的同名颜色槽位，排除字体、尺寸等非颜色属性。
+  it('matches the host color slots by name, including keyword slots', () => {
+    const slots = readFileSync(join(repoRoot, 'tests/fixtures/siyuan-color-slots.txt'), 'utf8').trim().split(/\s+/);
+    const bridged = declarations.map(({ name }) => name).filter((name) => name !== '--b3-body-background-gradient');
+    expect([...bridged, ...EXCLUDED_SLOTS].sort()).toEqual(slots);
   });
 
   it('never defines the 10 excluded keyword slots', () => {

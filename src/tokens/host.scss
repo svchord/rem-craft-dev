@@ -24,14 +24,16 @@
  * 暂不跟随 --b3-ui-density（紧凑档 28 / 34 / 27）。要跟随时在这里加
  * `:root[data-ui-density='compact']` 分支即可，属性就挂在 html 上，JS 仍能读到。 */
 
+$toolbar-height: 42px;
+
 :root {
-  --b3-ui-toolbar-height: 42px;
-  --b3-ui-panel-height: 42px;
+  --b3-ui-toolbar-height: #{$toolbar-height};
+  --b3-ui-panel-height: #{$toolbar-height};
 
   /* 浏览器端顶栏走 .toolbar--browser，高度是
    * calc(env(titlebar-area-height, var(--b3-ui-browser-titlebar-height, 31px)) + 1px)。
    * 普通浏览器里 env(titlebar-area-height) 无效，回落到这里的值再加 1，
    * 所以必须给 41 才能得到 42——写 42 会变成 43。真实 Electron 窗口有 env()，
    * 取的是标题栏真实高度，这条不参与。 */
-  --b3-ui-browser-titlebar-height: 41px;
+  --b3-ui-browser-titlebar-height: #{$toolbar-height - 1px};
 }

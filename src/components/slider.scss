@@ -9,99 +9,64 @@
  * 背景图只能画直角矩形，做不出 M3 的非对称圆角（外端 full、贴缝端 4dp）。
  * 主题只给几何变量和样式，插件按 --slider-ratio 计算位置。
  */
-/* 滑块的 M3 样式：几何变量、原生控件隐藏、布局盒。
- *
- * 除自定义属性外全部走 opt:style:m3: 变体，切到别的风格时整段失效。
- * 自定义属性是唯一的例外：UnoCSS 会丢弃 [--x:y] 形式的 arbitrary property，
- * 只能手写条件；它们只被插件注入的轨道元素消费，而插件在别的风格下会移除
- * 那些元素，所以残留不影响原生滑块。 */
-@mixin theme-slider(
-  $input-height,
-  $track-height,
-  $thumb-length,
-  $thumb-thickness,
-  $gap,
-  $vertical: false,
-  $platform: null
-) {
+@mixin theme-slider($input-height, $track-height, $thumb-length, $thumb-thickness, $gap, $vertical: false) {
   $thumb-offset: math.div($thumb-thickness - $track-height, 2);
-  $platform-prefix: if($platform, ':is(body.body--android, body.body--ios, body.body--harmony) ', '');
-  $variant: if($platform, 'opt:style:m3:body:#{$platform}:', 'opt:style:m3:');
 
-  @at-root :root:not([data-rc-style]) #{$platform-prefix}& {
-    --slider-thumb-length: #{$thumb-length};
-    --slider-thumb-thickness: #{$thumb-thickness};
-    --slider-track-height: #{$track-height};
-    --slider-gap: #{$gap};
-  }
+  --slider-thumb-length: #{$thumb-length};
+  --slider-thumb-thickness: #{$thumb-thickness};
+  --slider-track-height: #{$track-height};
+  --slider-gap: #{$gap};
 
-  @at-root :root[data-rc-style='m3'] #{$platform-prefix}& {
-    --slider-thumb-length: #{$thumb-length};
-    --slider-thumb-thickness: #{$thumb-thickness};
-    --slider-track-height: #{$track-height};
-    --slider-gap: #{$gap};
-  }
+  @apply box-border h-[#{$input-height}] text-primary;
 
-  @apply #{$variant}(
-    box-border h-[#{$input-height}] rounded-none bg-transparent p-[0px] text-primary
-    [-webkit-appearance:none]
-  );
+  /* 装饰节点尚未就绪或被卸载时，保留宿主轨道、手柄和键盘焦点。 */
+  &.theme-slider--enhanced {
+    @apply rounded-none bg-transparent p-[0px] [-webkit-appearance:none];
 
-  /* 原生轨道让位、原生 thumb 隐藏：视觉全部由插件注入的两段元素承担。 */
-  &::-webkit-slider-runnable-track {
-    @apply #{$variant}(bg-transparent [background:none]);
-  }
-
-  &::-webkit-slider-thumb {
-    @if $vertical {
-      @apply #{$variant}(
-        h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none
-        transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}]
-      );
-    } @else {
-      @apply #{$variant}(
-        h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none
-        transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}]
-      );
+    /* 原生轨道让位、原生 thumb 隐藏：视觉全部由插件注入的两段元素承担。 */
+    &::-webkit-slider-runnable-track {
+      @apply [background:none];
     }
-  }
 
-  &::-moz-range-track {
-    @apply #{$variant}(bg-transparent);
-  }
-
-  &::-moz-range-progress {
-    @apply #{$variant}([background:transparent]);
-  }
-
-  &::-moz-range-thumb {
-    @if $vertical {
-      @apply #{$variant}(
-        h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none
-        transform-none opacity-0
-      );
-    } @else {
-      @apply #{$variant}(
-        h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none
-        transform-none opacity-0
-      );
-    }
-  }
-
-  /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。 */
-  &:hover,
-  &:focus {
     &::-webkit-slider-thumb {
-      @apply #{$variant}(transform-none);
+      @if $vertical {
+        @apply h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}];
+      } @else {
+        @apply h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}];
+      }
+    }
+
+    &::-moz-range-track {
+      @apply bg-transparent;
+    }
+
+    &::-moz-range-progress {
+      @apply [background:transparent];
     }
 
     &::-moz-range-thumb {
-      @apply #{$variant}(transform-none);
+      @if $vertical {
+        @apply h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0;
+      } @else {
+        @apply h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0;
+      }
+    }
+
+    /* 思源原样式在 hover/focus 时把 thumb 放大 1.5 倍，M3 不缩放手柄。 */
+    &:hover,
+    &:focus {
+      &::-webkit-slider-thumb {
+        @apply transform-none;
+      }
+
+      &::-moz-range-thumb {
+        @apply transform-none;
+      }
     }
   }
 
   &:disabled {
-    @apply #{$variant}(opacity-[0.38]);
+    @apply opacity-[0.38];
   }
 }
 
@@ -254,15 +219,14 @@
   @apply [transform:scaleY(0.5)];
 }
 
-/* 守卫只在调用点写一次，一次包住 mixin 的全部声明和嵌套块。
- * 不要在 mixin 内部再写 opt:style:m3:，否则叠成 html html，规则永不命中。 */
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  @include theme-slider(32px, 12px, 4px, 32px, 4px);
-}
+  @include platform.m3-only {
+    @include theme-slider(32px, 12px, 4px, 32px, 4px);
+  }
 
-.b3-slider:not(.protyle-scroll__bar .b3-slider) {
-  /* 移动端是 M3 原始触控尺寸。平台和风格条件都交给变体链。 */
-  @include theme-slider(44px, 16px, 4px, 44px, 6px, false, 'mobile');
+  @include platform.m3-mobile-only {
+    @include theme-slider(44px, 16px, 4px, 44px, 6px);
+  }
 }
 
 /* 移动端是 M3 原始尺寸，停止点按 Slider.kt drawTrack 的公式定位：

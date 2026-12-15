@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,17 +7,7 @@ import { createGenerator, transformerDirectives } from 'unocss';
 import { describe, expect, it } from 'vitest';
 
 import unoConfig from '../uno.config';
-
-/* 组件层断言（架构 §8、§9、§13.4 B2 / B15 / B16 / B21 / B22 / B23）。
- *
- * 组件层本轮只有这一个样式测试：用真实的 uno.config 对一个内联 fixture 做 @apply 展开，
- * 断言工具类确实解析到 --rc-* 契约；再对 src/components/ 与 src/mixins/ 做静态守卫扫描。
- * 两处都是组件层产物来源，守卫必须同等覆盖。
- */
-
-const repoRoot = join(import.meta.dirname, '..');
-const componentsDir = join(repoRoot, 'src', 'components');
-const mixinsDir = join(repoRoot, 'src', 'mixins');
+import { mixins, repoRoot, styles } from './style-files';
 
 interface MagicStringLike {
   toString(): string;
@@ -45,19 +35,10 @@ const FIXTURE = [
 
 const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const collectScss = (dir: string): string[] => {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const fullPath = join(dir, entry.name);
-    if (entry.isDirectory()) return collectScss(fullPath);
-    return entry.name.endsWith('.scss') ? [fullPath] : [];
-  });
-};
-
-const expandFixture = async (): Promise<string> => {
+const expandFixture = async (fixture = FIXTURE): Promise<string> => {
   const uno = await createGenerator(unoConfig);
   const MagicString = await loadMagicString();
-  const source = new MagicString(FIXTURE);
+  const source = new MagicString(fixture);
   const transform = transformerDirectives().transform as unknown as (
     code: MagicStringLike,
     id: string,
@@ -67,7 +48,47 @@ const expandFixture = async (): Promise<string> => {
   return source.toString();
 };
 
+const compiled = stripComments(
+  compile(join(repoRoot, 'src', 'theme.scss'), { loadPaths: [join(repoRoot, 'node_modules')] }).css
+);
 const expanded = await expandFixture();
+
+describe('theme selector contracts', () => {
+  it('combines conditions on one root and one body, including a negated platform', async () => {
+    const uno = await createGenerator(unoConfig);
+    const { css } = await uno.generate(
+      new Set([
+        'opt:style:m3:platform:mobile:rounded-md',
+        'opt:style:m3:side-merge:on:platform:not-mobile:body:merged:rounded-md',
+        'opt:theme-mode:dark:body:not-merged:rounded-md',
+      ]),
+      { preflights: false }
+    );
+    expect(css).toContain(':root:not([data-rc-style]) body:is(.body--android,.body--ios,.body--harmony) ');
+    expect(css).toContain(
+      ':root:not([data-rc-style]):not([data-rc-side-merge]) body:not(.body--android):not(.body--ios):not(.body--harmony).body--toolbar-hide '
+    );
+    expect(css).toContain(':root[data-theme-mode="dark"] body:not(.body--toolbar-hide) ');
+  });
+
+  it('scopes slider replacement and side-merge to their actual owners', async () => {
+    const css = await expandFixture(compiled);
+    expect(css.match(/@apply\b|:root[^,{}]*\s:root\b/g)).toBeNull();
+    const merged = ':root:not([data-rc-style]):not([data-rc-side-merge])';
+    expect(css).toContain(merged + ' .layout__resize--lr::after');
+    expect(css).toContain(merged + ' .layout__center');
+    expect(css).toContain(
+      merged + ' body.body--toolbar-hide .layout__center .layout-tab-container[data-theme-corners~='
+    );
+    expect(css).not.toContain('[data-rc-style="m3"]');
+    const thumbs = [...css.matchAll(/\.b3-slider[^{}]*?::(?:-webkit-slider-thumb|-moz-range-thumb)/g)].map(
+      (match) => match[0]
+    );
+    expect(thumbs.some((selector) => selector.startsWith('.b3-slider:not('))).toBe(true);
+    expect(thumbs.some((selector) => selector.startsWith('.b3-slider.theme-slider--enhanced'))).toBe(true);
+    expect(thumbs.filter((selector) => !selector.includes('.theme-slider--enhanced'))).toEqual([]);
+  });
+});
 
 describe('components / @apply resolves to --rc-* contracts', () => {
   it('bg-surface expands to a color-mix() over --rc-color-surface', () => {
@@ -140,13 +161,7 @@ describe('components / B8 theme keys all come from the --rc-* contract', () => {
   });
 
   it('resolves every referenced variable to a real contract name', () => {
-    const contractNames = new Set(
-      [
-        ...stripComments(
-          compile(join(repoRoot, 'src', 'theme.scss'), { loadPaths: [join(repoRoot, 'node_modules')] }).css
-        ).matchAll(/(--rc-[\w-]+)\s*:/g),
-      ].map((match) => match[1])
-    );
+    const contractNames = new Set([...compiled.matchAll(/(--rc-[\w-]+)\s*:/g)].map((match) => match[1]));
     expect(themeVariables.filter((name) => !contractNames.has(name))).toEqual([]);
   });
 
@@ -194,17 +209,13 @@ describe('components / B21 boxShadow uses shadow recipes', () => {
 });
 
 describe('components / B2 B15 B16 B23 component style guards', () => {
-  const files = [...collectScss(componentsDir), ...collectScss(mixinsDir)];
-
-  it('treats a missing component layer as empty', () => {
-    // 组件层本轮尚未落地；目录不存在时按空层处理，落地后本断言自动让位给下面的守卫。
-    if (!existsSync(componentsDir)) expect(files).toEqual([]);
-    else expect(files.every((file) => file.endsWith('.scss'))).toBe(true);
-  });
+  const files = [...styles, ...mixins];
 
   it('never writes a literal color value', () => {
     const violations = files.filter((file) =>
-      /#[0-9a-fA-F]{3,8}|\b(?:rgba?|hsla?|oklch|oklab)\b/.test(stripComments(readFileSync(file, 'utf8')))
+      /#[0-9a-fA-F]{3,8}|\b(?:rgba?|hsla?|oklch|oklab|lch|lab|color|hwb)\(/.test(
+        stripComments(readFileSync(file, 'utf8'))
+      )
     );
     expect(violations).toEqual([]);
   });
@@ -243,34 +254,23 @@ describe('components / B2 B15 B16 B23 component style guards', () => {
 
   it('mixins/ compiles to no CSS on its own', () => {
     // 只含 @mixin / @function 的文件单独编译出来必须是空样式表，否则说明它偷偷带了选择器。
-    const violations = collectScss(mixinsDir).filter((file) => {
+    const violations = mixins.filter((file) => {
       const css = stripComments(compile(file, { loadPaths: [join(repoRoot, 'node_modules')] }).css);
       return css.replace(/@charset\s+"[^"]*";/g, '').trim().length > 0;
     });
     expect(violations).toEqual([]);
   });
 
-  /* :has() 里嵌套 :has() 是无效选择器：Chromium 不报错，直接把**整条规则**丢掉，
-   * 连逗号列表里的其他分支一起陪葬。dock.scss 那条「让分隔条留在布局里」的规则
-   * 就这么静默失效了很久——选择器写对了、构建通过、产物里有，但浏览器里从来没生效。
-   * 静态扫源码抓不到（要判断括号嵌套），所以直接编译一遍再检查产物里的规则数。 */
+  // Chromium 会丢弃含嵌套 :has() 的整组选择器，Sass 编译成功也可能没有样式。
   it('never nests :has() inside :has()', () => {
-    const violations = collectScss(componentsDir).filter((file) => {
-      const css = stripComments(compile(file, { loadPaths: [join(repoRoot, 'node_modules')] }).css);
-      // 逐个 :has( 扫它的括号内容，里面再出现 :has( 就是嵌套。
-      for (let i = 0; i < css.length; i++) {
-        if (!css.startsWith(':has(', i)) continue;
-        let depth = 0;
-        let j = i + 4;
-        for (; j < css.length; j++) {
-          if (css[j] === '(') depth++;
-          else if (css[j] === ')' && --depth === 0) break;
-        }
-        if (css.slice(i + 5, j).includes(':has(')) return true;
+    for (const { index } of compiled.matchAll(/:has\(/g)) {
+      let depth = 1;
+      for (let i = index + 5; depth && i < compiled.length; i++) {
+        if (compiled[i] === '(') depth++;
+        if (compiled[i] === ')') depth--;
+        if (compiled.startsWith(':has(', i)) throw new Error(compiled.slice(index, i + 5));
       }
-      return false;
-    });
-    expect(violations).toEqual([]);
+    }
   });
 
   it('never uses numeric spacing scale utilities', () => {

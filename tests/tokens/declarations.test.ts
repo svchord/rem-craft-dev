@@ -57,8 +57,6 @@ describe('token layer / B6 declaration counts', () => {
   });
 
   it('lands 18 unique static annotation colors', () => {
-    // 架构 §4.4 的 22 含 4 处重复（green-40/-90、purple-40/-90 在 PDF 组与图表组各一次）；
-    // CSS 同名重复声明会互相覆盖，所以唯一名只有 18 个。
     expect(countMatching(/^--rc-static-/)).toBe(18);
     expect(namesMatching(/^--rc-static-/)).toHaveLength(18);
   });

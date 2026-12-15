@@ -9,5 +9,5 @@
  */
 :is([data-key='dialog-emojis'], .date-picker-dialog) .b3-dialog__container {
   @apply opt:style:m3:(bg-surface-container-low);
-  @apply opt:style:m3:body:desktop:(rounded-md);
+  @apply opt:style:m3:platform:desktop:(rounded-md);
 }

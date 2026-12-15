@@ -1,20 +1,9 @@
-/*
- * Token 层断言共用的编译产物与查询助手。
- * 全部基于 sass 编译 src/theme.scss 的真实产物，不读中间文件、不做源码字符串猜测。
- */
-
-import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from 'sass';
+import { repoRoot } from '../style-files';
 
-/* Token 层断言（架构 §13.4 B4 / B6 / B7 / B11 / B12 / B14 / B17 / B20 / B24）。
- *
- * 全部基于 sass 编译 src/theme.scss 的真实产物，不读中间文件、不做源码字符串猜测。
- * 条数口径与 §3.1 / §4.3 一致：颜色 48 唯一 × 亮暗两份 = 96 条声明；
- * 静态标注落地 18 个唯一名（§4.4 的 22 是含 green-40/-90、purple-40/-90 各重复一次的计数）。
- */
+export { collectScss, repoRoot } from '../style-files';
 
-export const repoRoot = join(import.meta.dirname, '..', '..');
 export const srcDir = join(repoRoot, 'src');
 export const tokensDir = join(srcDir, 'tokens');
 
@@ -269,22 +258,12 @@ export const splitTopLevel = (value: string): string[] => {
   return parts.filter((part) => part.length > 0);
 };
 
-export const collectScss = (dir: string): string[] => {
-  const files: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...collectScss(fullPath));
-    else if (entry.name.endsWith('.scss')) files.push(fullPath);
-  }
-  return files;
-};
-
 /** Sass 插值 #{...} 里的花括号不是选择器边界，先抹掉再找规则头。 */
 export const selectorsOf = (scss: string) =>
   [
     ...stripComments(scss)
       .replace(/#\{[^}]*\}/g, 'x')
-      .matchAll(/([^{}]*)\{/g),
+      .matchAll(/([^{};]*)\{/g),
   ]
     .map((match) => match[1].trim())
     .filter((selector) => selector.length > 0 && !selector.startsWith('@'));

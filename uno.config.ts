@@ -1,25 +1,9 @@
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, globSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, presetIcons, presetWind3, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { theme } from './unocss/theme';
-import {
-  ALWAYS_PRESENT_OPTIONS,
-  HOST_OPTION_DEFAULTS,
-  HOST_PREFIXES,
-  OPTION_DEFAULTS,
-  OPTION_PREFIXES,
-  PLUGIN_OPTION_DEFAULTS,
-} from './unocss/options';
-import { createDimensionVariants } from './unocss/variants';
-
-/** 主题维度与插件维度合成一张表：变体链不区分归属，只关心「有哪些维度、默认值是什么」。 */
-const ALL_OPTION_DEFAULTS: Record<string, string> = {
-  ...OPTION_DEFAULTS,
-  ...PLUGIN_OPTION_DEFAULTS,
-  ...HOST_OPTION_DEFAULTS,
-};
-
-const ALL_OPTION_PREFIXES: Record<string, string> = { ...OPTION_PREFIXES, ...HOST_PREFIXES };
+import { options } from './unocss/options';
+import { dimensionVariant } from './unocss/variants';
 
 /* UnoCSS 构建期生成器：theme key 全部来自 --rc-* 契约。 */
 export default defineConfig({
@@ -35,55 +19,23 @@ export default defineConfig({
     presetIcons({ mode: 'mask', scale: 1, layer: 'default' }),
   ],
   transformers: [transformerDirectives(), transformerVariantGroup()],
-  variants: createDimensionVariants(
-    assertDimensionsDeclared(ALL_OPTION_DEFAULTS),
-    ALL_OPTION_PREFIXES,
-    ALWAYS_PRESENT_OPTIONS
-  ),
+  variants: [dimensionVariant],
   content: {
     filesystem: ['src/**/*.scss', 'src/**/*.css'],
-    pipeline: { include: [/.(scss|css)$/] },
+    pipeline: { include: [/\.s?css$/] },
   },
   theme,
 });
 
-/**
- * 源码用到的每个 opt:<name>: 都必须在 OPTION_DEFAULTS 或 PLUGIN_OPTION_DEFAULTS 里登记。
- * 未登记的维度会编译成 [data-rc-<name>="..."]，而 applier 对默认值不写属性，
- * 这类选择器永不命中——样式静默全灭，构建却仍然成功。
- */
-function assertDimensionsDeclared<T extends Record<string, string>>(defaults: T): T {
-  const used = new Set<string>();
-  const scan = (dir: string) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = resolve(dir, entry.name);
-      if (entry.isDirectory()) {
-        scan(path);
-        continue;
-      }
-      if (!/\.(scss|css)$/.test(entry.name)) continue;
-      /* opt: 后可跟多对 name:value:（如 opt:a:x:b:y:），逐对收集。
-       *
-       * body 是**独立变体前缀**，不是选项维度：它的值不来自 options.ts，而是
-       * 平台组名或宿主 body class。混在 opt: 的链里时会被当成维度对扫出来
-       * （body:not-toolbar-hide: → 维度 "body"），误报未登记。
-       * 这里按名字跳过；取值校验在 variants.ts 的 pattern 里。 */
-      const VARIANT_PREFIXES = new Set(['body']);
-      for (const block of readFileSync(path, 'utf8').matchAll(/opt:((?:[a-z0-9-]+:[a-z0-9-]+:)+)/g)) {
-        const pairs = block[1].split(':').filter(Boolean);
-        for (let i = 0; i < pairs.length; i += 2) {
-          if (!VARIANT_PREFIXES.has(pairs[i])) used.add(pairs[i]);
-        }
-      }
+// UnoCSS 会静默忽略无法识别的变体，必须在编译前报告路径。
+for (const file of globSync('src/**/*.{scss,css}')) {
+  const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+  for (const [, chain] of source.matchAll(/opt:((?:[a-z0-9-]+:[a-z0-9-]+:)+)/g)) {
+    for (const [, name] of chain.matchAll(/([a-z0-9-]+):[a-z0-9-]+:/g)) {
+      if (name === 'body' || name === 'platform') break;
+      if (!Object.hasOwn(options, name)) throw new Error(file + ' 中的 opt:' + name + ' 未登记');
     }
-  };
-  scan(resolve(process.cwd(), 'src'));
-
-  const unknown = [...used].filter((name) => !(name in defaults));
-  if (unknown.length) {
-    throw new Error(`opt: 维度 ${unknown.join('、')} 没有在 unocss/options.ts 登记默认值`);
   }
-  return defaults;
 }
 
 /**
@@ -91,7 +43,7 @@ function assertDimensionsDeclared<T extends Record<string, string>>(defaults: T)
  * 否则插件显示的值和 CSS 认定的默认态会错位（选了默认值却套上另一套样式）。
  * 主题不带这个文件时直接跳过。
  */
-function assertConfigAgrees(defaults: Record<string, string>): void {
+function assertConfigAgrees(): void {
   const file = resolve(process.cwd(), 'public/theme-setting.json');
   if (!existsSync(file)) return;
   type RawGroup = { items?: Array<Record<string, unknown>> };
@@ -105,11 +57,12 @@ function assertConfigAgrees(defaults: Record<string, string>): void {
         const rule = apply as Record<string, unknown>;
         if (rule['kind'] !== 'attribute' || typeof rule['name'] !== 'string') continue;
         const name = rule['name'].replace(/^data-rc-/, '');
-        if (!(name in defaults)) continue;
+        if (!rule['name'].startsWith('data-rc-')) continue;
+        if (options[name]?.attribute !== rule['name']) throw new Error('未登记主题属性 ' + rule['name']);
         const value = item['type'] === 'switch' ? (item['default'] ? 'on' : 'off') : item['default'];
-        if (value !== defaults[name]) {
+        if (value !== options[name].absent) {
           throw new Error(
-            `theme-setting.json 里 ${name} 的默认值是 ${String(value)}，与 unocss/options.ts 的 ${defaults[name]} 不一致`
+            `theme-setting.json 里 ${name} 的默认值是 ${String(value)}，与 unocss/options.ts 的 ${options[name].absent} 不一致`
           );
         }
       }
@@ -117,4 +70,4 @@ function assertConfigAgrees(defaults: Record<string, string>): void {
   }
 }
 
-assertConfigAgrees(ALL_OPTION_DEFAULTS);
+assertConfigAgrees();

@@ -1,5 +1,4 @@
-/* M3 设计层（§3、§4.1、§4.2）：官方 11 个 SCSS 经 meta.module-variables() 生成 843 条声明。
- * 来源：devDependency @material/web@2.5.0 的 tokens/versions/latest/sass（token 版本 34.0.21）。
+/* 调色板和角色映射使用本地 GM3 校正值，其余模块跟随锁定的 @material/web 版本。
  *
  * 弃用：以下 6 条官方 @deprecated token 不落地（B17），本文件亦不出现其名字。
  *   surface-tint → 已被 tonal surface 取代，无直接替代，层次用 surface-container-*。

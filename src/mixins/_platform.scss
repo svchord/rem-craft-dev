@@ -1,64 +1,34 @@
-/*
- * 风格与平台条件的唯一 SCSS 入口。
- *
- * UnoCSS 的 body: 变体只能作用于 @apply 里的 utility，包不住整块规则和裸声明。
- * 这类地方用这些 mixin，块内一律写不带变体的 @apply。
- * 必须在组件规则内用（依赖 &）。
- *
- * 注意：变体能表达的条件优先用变体（opt:style:m3:body:mobile:(...)），
- * mixin 只用于变体够不到的场合（裸声明、整块规则）。
- */
+/* 与 opt:style:m3: 一致，默认属性由插件省略。仅在整块规则或裸声明需要条件时使用。 */
+$m3: ':root:not([data-rc-style])';
+$side-merge: '#{$m3}:not([data-rc-side-merge])';
 
-/* 只在 m3 风格、任意平台生效。 */
 @mixin m3-only {
-  :root:not([data-rc-style]) &,
-  :root[data-rc-style='m3'] & {
+  #{$m3} & {
     @content;
   }
 }
 
-/* 只在 m3 风格、移动端生效。 */
 @mixin m3-mobile-only {
-  :root:not([data-rc-style]) :is(body.body--android, body.body--ios, body.body--harmony) &,
-  :root[data-rc-style='m3'] :is(body.body--android, body.body--ios, body.body--harmony) & {
+  #{$m3} body:is(.body--android, .body--ios, .body--harmony) & {
     @content;
   }
 }
 
-/* 只在插件 dock-anim 功能开启、且 m3 风格下生效。
- *
- * 维度登记在 unocss/options.ts 的 PLUGIN_OPTION_DEFAULTS（默认 off），属性由插件的
- * 内置开关写；opt:dock-anim:on: 变体只能带 @apply，包不住整块规则和裸声明，
- * 这类地方用这个 mixin，块内一律写不带变体的 @apply。
- * 选择器形状必须和 variants.ts 的 optionCondition 一致：[data-ts-dock-anim="on"]。 */
 @mixin m3-dock-anim-only {
-  :root:not([data-rc-style])[data-ts-dock-anim='on'] &,
-  :root[data-rc-style='m3'][data-ts-dock-anim='on'] & {
+  #{$m3}[data-ts-dock-anim='on'] & {
     @content;
   }
 }
 
-/* 只在 side-merge 开启、m3 风格、且「顶栏融合」开启时生效。
- *
- * 「合并外轮廓」是按顶栏融合设计的：圆角把 dock 和内容页拼成一块，接缝顶部要让出
- * 合并后的标题行。融合关闭时页签条是工具栏下面独立的一行，内容页顶边不再是窗口顶边，
- * 这些几何就会错位——圆角切进页签条、接缝的透明段露出全局底色。
- * 接缝配色等其余 side-merge 效果不受影响，仍按 side-merge 开关走。
- * 条件形状必须和 variants.ts 的 optionCondition 一致。 */
+/* 顶栏融合仅改变接缝让位和编辑区裁切位置，侧窗外轮廓在两种布局下都存在。 */
 @mixin m3-side-merge-merged {
-  :root:not([data-rc-style]):not([data-rc-side-merge]) body.body--toolbar-hide &,
-  :root[data-rc-style='m3']:not([data-rc-side-merge]) body.body--toolbar-hide & {
+  #{$side-merge} body.body--toolbar-hide & {
     @content;
   }
 }
 
-/* 只在 side-merge 开启、m3 风格下生效，不看顶栏融合。
- *
- * 用于两种布局下都要的声明（如圆角补间的 transition）：补间本身与布局无关，
- * 变的只是它最终落在哪个元素上。条件形状必须和 variants.ts 的 optionCondition 一致。 */
 @mixin m3-side-merge-only {
-  :root:not([data-rc-style]):not([data-rc-side-merge]) &,
-  :root[data-rc-style='m3']:not([data-rc-side-merge]) & {
+  #{$side-merge} & {
     @content;
   }
 }

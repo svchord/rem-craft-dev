@@ -17,8 +17,7 @@
   /* 布局过渡的时序契约：凡是必须跟停靠栏动作同步的过渡（开合、固定/浮动、
    * 中间区让位、页签容器 padding、圆角收拢）都读这一对，统一 300ms / standard。
    * 名字用 layout 而不是 dock——dock 是触发源，消费方在中心区和页签容器上。
-   * 插件（theme-settings 的 dock-anim.ts）自带 200ms + cubic-bezier(.2,0,0,1) 兜底，
-   * 这里覆盖掉，让主题成为唯一真源；组件层不读 --rc-*，所以只能在这一层做别名。 */
+   * 组件不直接读取 --rc-*，通过别名与插件共用时序。 */
   --ts-layout-duration: var(--rc-motion-duration-medium2);
   --ts-layout-easing: var(--rc-motion-easing-standard);
   --dock-radius: var(--rc-shape-corner-value-medium);
@@ -44,4 +43,12 @@
    * 插件读不到时各自回落到 level2 配方和 menu-background。 */
   --ts-color-panel-shadow: var(--rc-shadow-level2);
   --ts-color-panel-background: var(--rc-color-surface-container);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ts-layout-duration: 0ms;
+    --ts-dock-enter-duration: 0ms;
+    --ts-dock-exit-duration: 0ms;
+  }
 }

@@ -63,8 +63,6 @@ describe('token layer / B7 contract completeness', () => {
   });
 
   it('counts 592 unique --rc-* names (48 + 24 + 6 + 45 + 5 + 3 + 210 + 210 + 12 + 18 + 5 + 6)', () => {
-    // 架构 §13.4 B7 写的 648 是「颜色算亮暗 96 + 静态算含重复 22」的口径；
-    // 唯一变量名口径是 592，二者差异全部来自重复声明，不是契约缺失。
     expect(rcNames).toHaveLength(592);
   });
 });

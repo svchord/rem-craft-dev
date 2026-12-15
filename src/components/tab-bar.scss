@@ -1,7 +1,7 @@
 @use '../mixins/platform' as platform;
 
 /* M3 Expressive 的 tab 指示条弹簧（Compose PrimaryTabRow 的 DefaultSpatial）：
-   在 Expressive 方案下是 ζ0.8 / k380，过冲 1.5%、0.1% 收敛约 450ms。按 40 个点采样。 */
+   在 Expressive 方案下是 ζ0.8 / k380，过冲 1.5%、0.1% 收敛约 450ms。按 40 个等长区间采样。 */
 $tab-indicator-easing: linear(
   0,
   0.0214,
@@ -45,6 +45,14 @@ $tab-indicator-easing: linear(
   1.0009,
   1
 );
+
+:root {
+  --ts-tab-indicator-duration: 450ms;
+  --ts-tab-indicator-easing: #{$tab-indicator-easing};
+  --ts-tab-indicator-height: 3px;
+  --ts-tab-indicator-inset: 16px;
+  --ts-tab-indicator-min-width: 24px;
+}
 
 /*
  * 思源用内联 style 把按钮条的最小宽度写死成两个按钮之和（56px），它不知道
@@ -114,7 +122,7 @@ $tab-indicator-easing: linear(
        页签按内容撑开，指示条才能真正等于内容宽；宿主有些弹窗会给 .item 写内联
        min-width（数据历史就是 160px），会把页签撑宽、指示条跟着变长，这里用
        !important 压掉——内联样式只有 !important 能盖。 */
-    @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[16px] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] max-w-[264px] justify-center important-min-w-[0px]);
+    @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[var(--ts-tab-indicator-inset)] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] max-w-[264px] justify-center important-min-w-[0px]);
 
     /*
      * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
@@ -161,13 +169,13 @@ $tab-indicator-easing: linear(
    * 锚定当前 tab，切换时 left/width 过渡成滑动。不需要 CSS 兜底分支。
    */
   &::after {
-    @apply opt:style:m3:(absolute bottom-0 z-[2] h-[3px] rounded-[3px] bg-primary content-[''] pointer-events-none left-[calc(anchor(left)+16px)] w-[calc(anchor-size(width)-32px)] min-w-[24px]);
+    @apply opt:style:m3:(absolute bottom-0 z-[2] h-[var(--ts-tab-indicator-height)] rounded-[var(--ts-tab-indicator-height)] bg-primary content-[''] pointer-events-none left-[calc(anchor(left)+var(--ts-tab-indicator-inset))] w-[calc(anchor-size(width)-2*var(--ts-tab-indicator-inset))] min-w-[var(--ts-tab-indicator-min-width)]);
     /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
     position-anchor: --tab-active;
     /* 曲线见文件头的 $tab-indicator-easing。 */
     transition:
-      left 450ms $tab-indicator-easing,
-      width 450ms $tab-indicator-easing;
+      left var(--ts-tab-indicator-duration) var(--ts-tab-indicator-easing),
+      width var(--ts-tab-indicator-duration) var(--ts-tab-indicator-easing);
   }
 
   /* 系统要求减少动态时，指示器直接跳位，不做滑动。 */
@@ -203,7 +211,7 @@ $tab-indicator-easing: linear(
 
   .item__graphic {
     @apply opt:style:m3:(w-[1em] h-[1em] shrink-0 p-[0px] m-[0px]);
-    @apply opt:style:m3:body:mobile:(w-[24px] h-[24px]);
+    @apply opt:style:m3:platform:mobile:(w-[24px] h-[24px]);
   }
 }
 

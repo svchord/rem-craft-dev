@@ -26,6 +26,9 @@
     },
     {
       "id": "scroll-capsule",
+      "options": {
+        "hoverAttribute": "data-rc-scroll-hide"
+      },
       "when": {
         "style": "m3"
       }

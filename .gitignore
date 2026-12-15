@@ -39,3 +39,4 @@ inspect.png
 /.pw*
 /.watch-*
 /probe-*.mjs
+/.tmp-*

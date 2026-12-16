@@ -26,17 +26,20 @@
 
 弹簧一律用 **Expressive** 档。CSS 的 `linear()` 按阻尼比和刚度采样，时间窗取本项目约定值。
 
-| 档位            | 参数        | 采样时间窗 | 用途                                              |
-| --------------- | ----------- | ---------- | ------------------------------------------------- |
-| fast spatial    | ζ0.6 / k800 | 420ms      | 菜单双向缩放、开关回弹、连接按钮内角、Chip 勾展开 |
-| default spatial | ζ0.8 / k380 | 450ms      | 页签指示条、预览缩放、侧窗和抽屉展开              |
-| slow spatial    | ζ0.8 / k200 | 610ms      | 预留                                              |
-| fast effects    | ζ1 / k3800  | 149ms      | 菜单透明度、Chip 勾淡出、抽屉关闭                 |
-| default effects | ζ1 / k1600  | 190ms      | Chip 勾收起、预览底色、页签选中文字               |
-| slow effects    | ζ1 / k800   | 326ms      | Chip 勾淡入                                       |
+| 档位            | 参数        | 采样时间窗 | 用途                                                                   |
+| --------------- | ----------- | ---------- | ---------------------------------------------------------------------- |
+| fast spatial    | ζ0.6 / k800 | 420ms      | 菜单双向缩放、开关回弹、连接按钮内角、Chip 勾展开                      |
+| default spatial | ζ0.8 / k380 | 450ms      | 页签指示条、预览缩放、侧窗和抽屉展开                                   |
+| slow spatial    | ζ0.8 / k200 | 610ms      | 预留                                                                   |
+| fast effects    | ζ1 / k3800  | 149ms      | 菜单透明度、Chip 勾淡出、抽屉关闭                                      |
+| default effects | ζ1 / k1600  | 190ms      | Chip 勾收起、预览底色、页签选中文字                                    |
+| slow effects    | ζ1 / k800   | 326ms      | Chip 勾淡入                                                            |
+| layout spatial  | ζ1 / k380   | 450ms      | 自定义：固定侧窗宽度、边距、分隔条等会触发 flex 重排的布局几何，零过冲 |
 
 - 参考（`androidx/androidx` → `compose/material3/material3/`）：`samples/.../TabSamples.kt`（Catalog 示例）、`Tab.kt`（48dp / 16dp / 8dp）、`TabRow.kt`（指示条内容宽、3dp、圆角 3dp）、`MotionScheme.kt` + `tokens/{Standard,Expressive}MotionTokens.kt`、`tokens/PrimaryNavigationTabTokens.kt`。
 - 曲线由主题 `src/tokens/_motion.scss` 和插件 `src/features/motion.ts` 采样，详见 [动效说明](docs/motion.md)。主题 CSS 与插件 WAAPI 必须同曲线同时长，改一处同步另一处。时长服从宿主动作（如页签关闭的 200ms 预算）。
+
+`layout-spatial` 不是官方命名令牌：官方 spatial 档都会过冲，而布局几何的过冲会越过终值把中心区压窄、闪出滚动条；effects 档语义属于颜色和透明度，不能借给尺寸。按官方允许的自定义 motion scheme，把 `default-spatial` 的阻尼从 ζ0.8 提到 ζ1（官方说明 damping 为 1 时完全无回弹），刚度 k380 和时间窗 450ms 不变。只用于会改变文档流几何的补间，位移、缩放等视觉运动继续用官方 spatial 档。
 
 ## 验证
 

@@ -3,11 +3,12 @@ import { properties, rules } from './theme-css';
 
 const m3 = (selector: string) => properties(':root:not([data-rc-style]) ' + selector);
 
-it('六档弹簧在同一处声明，减少动态时只将时长归零', () => {
+it('六档官方弹簧与自定义 layout-spatial 在同一处声明，减少动态时只将时长归零', () => {
   const durations = {
     'fast-spatial': 420,
     'default-spatial': 450,
     'slow-spatial': 610,
+    'layout-spatial': 450,
     'fast-effects': 149,
     'default-effects': 190,
     'slow-effects': 326,
@@ -34,9 +35,20 @@ it('六档弹簧在同一处声明，减少动态时只将时长归零', () => {
     expect(samples).toHaveLength(65);
     expect(samples[0]).toBe(0);
     expect(samples.at(-1)).toBe(1);
-    if (name.endsWith('effects')) expect(samples).toEqual([...samples].sort((a, b) => a - b));
+    if (name.endsWith('effects') || name === 'layout-spatial')
+      expect(samples).toEqual([...samples].sort((a, b) => a - b));
     else expect(Math.max(...samples)).toBeCloseTo(name === 'fast-spatial' ? 1.095 : 1.015, 2);
+    // 末点按窗口末端的真实值归一化，不能把没走完的曲线硬补到 1，否则最后一段会突然加速。
+    expect(Math.abs(samples[64]! - samples[63]!)).toBeLessThanOrEqual(Math.abs(samples[63]! - samples[62]!));
   }
+});
+
+it('布局几何改用不过冲的自定义临界阻尼弹簧，浮动位移仍用官方 DefaultSpatial', () => {
+  const root = properties(':root');
+  expect(root.get('--ts-layout-duration')).toBe('var(--ts-motion-layout-spatial-duration)');
+  expect(root.get('--ts-layout-easing')).toBe('var(--ts-motion-layout-spatial-easing)');
+  expect(root.get('--ts-dock-enter-duration')).toBe('var(--ts-motion-default-spatial-duration)');
+  expect(root.get('--ts-dock-enter-easing')).toBe('var(--ts-motion-default-spatial-easing)');
 });
 
 it('Chip 勾选和取消的尺寸、透明度分别选用对应曲线', () => {

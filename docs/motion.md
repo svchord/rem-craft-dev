@@ -18,11 +18,15 @@
 
 ## 时间与曲线
 
-[主题动效变量](../src/tokens/_motion.scss) 和配套插件的 `src/features/motion.ts` 按 [2025 年 ExpressiveMotionTokens](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt) 生成六档弹簧。每档用 64 个等长区间采样，起点为 0，终点为 1。阻尼比和刚度来自 Compose，采样时长由项目选定。CSS 与 WAAPI 共用 `--ts-motion-<档位>-duration` 和 `-easing`，过渡简写可用 `--ts-motion-<档位>`。插件的低特异性默认值可由主题覆盖。两仓并排时，插件测试会逐点比对编译后的主题 CSS。
+[主题动效变量](../src/tokens/_motion.scss) 和配套插件的 `src/features/motion.ts` 按 [2025 年 ExpressiveMotionTokens](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt) 生成六档官方弹簧，另加一档自定义的 `layout-spatial`。每档用 64 个等长区间采样，起点为 0，终点为 1。阻尼比和刚度来自 Compose，采样时长由项目选定。CSS 与 WAAPI 共用 `--ts-motion-<档位>-duration` 和 `-easing`，过渡简写可用 `--ts-motion-<档位>`。插件的低特异性默认值可由主题覆盖。两仓并排时，插件测试会逐点比对编译后的主题 CSS。
+
+采样窗口结束时弹簧通常还没走到 1（临界阻尼 450ms 只到 0.9985），所以每档先取窗口末端的真实值，再把整条曲线按它归一化，让末点连续为 1；不能把末点硬补成 1，否则最后 1/64 段速度突增数倍，收尾会有可见的小跳。
+
+`layout-spatial` 是自定义档，不是 M3 发布的命名令牌：刚度和时间窗沿用 `default-spatial`（k380 / 450ms），阻尼从 ζ0.8 提到 ζ1.0。官方 spatial 档都会过冲，而 [How it works](https://m3.material.io/styles/motion/overview/how-it-works) 明确说 damping 为 1 时完全去掉回弹，也允许自建 motion scheme；effects 档虽然 ζ=1，但 [MotionScheme](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt) 把它的语义定为不改变 shape/bounds 的属性（颜色、透明度），不能借给宽度和边距。布局几何在 flex 文档流里，过冲会越过终值把中心区压窄、让刚好铺满的内容多折一行，闪出纵向滚动条，所以单独走这档；浮动侧窗的位移、页签指示条等不触发布局重排的视觉运动仍用官方 `default-spatial`。
 
 | 交互                           | 几何                                  | 颜色或透明度                                        |
 | ------------------------------ | ------------------------------------- | --------------------------------------------------- |
-| 固定侧窗、接缝、内角和页签让位 | DefaultSpatial 450ms                  | 固定侧窗开合不淡化                                  |
+| 固定侧窗、接缝、内角和页签让位 | LayoutSpatial 450ms（自定义，零过冲） | 固定侧窗开合不淡化                                  |
 | 浮动侧窗和移动抽屉             | 打开 DefaultSpatial，关闭 FastEffects | 浮动侧窗独立使用 FastEffects                        |
 | 菜单、浮层、颜色面板           | 双向 FastSpatial 420ms                | 双向 FastEffects 149ms                              |
 | 普通页签和数据库指示条         | DefaultSpatial                        | 选中 DefaultEffects 190ms，取消 FastEffects         |
@@ -32,7 +36,7 @@
 
 文档页签宽度使用无过冲的 DefaultEffects 展开、FastEffects 收起。关闭时长以思源 200ms 移除期限的剩余时间为上限。滑块跟手，涟漪用独立的 225ms 半径扩张和匀速圆心移动。减少动态时涟漪保留静态按下状态。
 
-插件统一解析秒、毫秒和零时长。零时长直接完成，缺失或非法值才使用兜底。减少动态时主题将六档 `-duration` 归零，开关、Chip、连接按钮、输入框描边和移动阅读胶囊的过渡随之为零时长，滑块直接到位；插件 `motionTiming` 同步归零并跳过补间与退场克隆，移动抽屉立即关闭，涟漪保留静态按下状态。菜单反转时先记下当帧的缩放、透明度与锚点，再测量未缩放的布局盒。退场等待自身淡出结束，忽略子元素冒泡和缩放动画的结束事件。超时、重开及卸载也必须能清理旧节点。
+插件统一解析秒、毫秒和零时长。零时长直接完成，缺失或非法值才使用兜底。减少动态时主题将各档 `-duration`（含自定义的 `layout-spatial`）归零，开关、Chip、连接按钮、输入框描边和移动阅读胶囊的过渡随之为零时长，滑块直接到位；插件 `motionTiming` 同步归零并跳过补间与退场克隆，移动抽屉立即关闭，涟漪保留静态按下状态。菜单反转时先记下当帧的缩放、透明度与锚点，再测量未缩放的布局盒。退场等待自身淡出结束，忽略子元素冒泡和缩放动画的结束事件。超时、重开及卸载也必须能清理旧节点。
 
 弹簧参数以 [AGENTS.md](../AGENTS.md) 的 Expressive 表为准。CSS 使用采样的 `linear()`。数据库切换时宿主会替换视图头部，插件用临时 WAAPI 指示条衔接，在当前数据库内查找替换节点。几何共用 `--ts-tab-indicator-height`、`-inset`、`-min-width`，依次为 3、16、24px。其他主题缺少变量时使用插件默认值。切换结束、取消或超时都要恢复原有指示条。
 

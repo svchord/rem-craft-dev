@@ -17,6 +17,13 @@ $springs: (
     200,
     610,
   ),
+  /* 自定义档：官方 spatial 档都会过冲，而布局几何的过冲会把中心区压窄、闪出滚动条。
+     刚度和时间窗沿用 default-spatial，只把阻尼提到 1（临界阻尼，零过冲）。 */
+  layout-spatial: (
+    1,
+    380,
+    450,
+  ),
   fast-effects: (
     1,
     3800,
@@ -34,13 +41,16 @@ $springs: (
   ),
 );
 
-/* 每档按自身时间窗采样。复用另一时长的归一化采样会改变弹簧刚度。 */
+/* 每档按自身时间窗采样。复用另一时长的归一化采样会改变弹簧刚度。
+   末点不能直接写成 1：窗口结束时弹簧往往还没走到 1（临界阻尼 450ms 只有 0.9985），
+   硬补 1 会让最后 1/64 段速度突增数倍，收尾出现可见的小跳。先取窗口末端的真实值，
+   再把整条曲线按它归一化，这样末点连续为 1，形状只差一个常数倍。 */
 @function spring($damping, $stiffness, $ms) {
   $frequency: math.sqrt($stiffness);
   $ratio: math.sqrt(1 - $damping * $damping);
   $intervals: 64;
-  $points: (0,);
-  @for $i from 1 to $intervals {
+  $points: ();
+  @for $i from 0 through $intervals {
     $t: math.div($i * $ms * $frequency, $intervals * 1000);
     $response: 1 + $t;
     @if $ratio > 0 {
@@ -48,9 +58,14 @@ $springs: (
       $response: math.cos($phase) + math.div($damping, $ratio) * math.sin($phase);
     }
     $value: 1 - math.pow(math.$e, -$damping * $t) * $response;
-    $points: list.append($points, math.div(math.round($value * 100000), 100000));
+    $points: list.append($points, $value, comma);
   }
-  @return linear(#{list.append($points, 1)});
+  $end: list.nth($points, -1);
+  $normalized: ();
+  @each $value in $points {
+    $normalized: list.append($normalized, math.div(math.round(math.div($value, $end) * 100000), 100000), comma);
+  }
+  @return linear(#{$normalized});
 }
 
 :root {
@@ -60,11 +75,14 @@ $springs: (
     --ts-motion-#{$name}: var(--ts-motion-#{$name}-duration) var(--ts-motion-#{$name}-easing);
   }
 
-  /* 布局几何必须在同一帧到达终点，否则接缝、圆角和页签会脱离侧窗。 */
-  --ts-layout-duration: var(--ts-motion-default-spatial-duration);
-  --ts-layout-easing: var(--ts-motion-default-spatial-easing);
-  --ts-dock-enter-duration: var(--ts-layout-duration);
-  --ts-dock-enter-easing: var(--ts-layout-easing);
+  /* 布局几何必须在同一帧到达终点，否则接缝、圆角和页签会脱离侧窗。
+     宽度、边距、分隔条会触发 flex 重排，过冲会把中心区压窄并闪出纵向滚动条，
+     所以走自定义的临界阻尼 layout-spatial，不借用语义属于颜色/透明度的 effects 档。 */
+  --ts-layout-duration: var(--ts-motion-layout-spatial-duration);
+  --ts-layout-easing: var(--ts-motion-layout-spatial-easing);
+  /* 浮动侧窗的位移是视觉运动，允许回弹，继续用官方 DefaultSpatial，与布局时序分开。 */
+  --ts-dock-enter-duration: var(--ts-motion-default-spatial-duration);
+  --ts-dock-enter-easing: var(--ts-motion-default-spatial-easing);
   --ts-dock-exit-duration: var(--ts-motion-fast-effects-duration);
   --ts-dock-exit-easing: var(--ts-motion-fast-effects-easing);
 

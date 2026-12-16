@@ -25,6 +25,15 @@
       }
     },
     {
+      "id": "preview-zoom",
+      "when": {
+        "style": "m3"
+      },
+      "options": {
+        "selector": ".item__preview"
+      }
+    },
+    {
       "id": "scroll-capsule",
       "options": {
         "hoverAttribute": "data-rc-scroll-hide"

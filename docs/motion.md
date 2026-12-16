@@ -18,15 +18,21 @@
 
 ## 时间与曲线
 
-| 作用                           | 主题变量或来源                                             | 时间                              |
-| ------------------------------ | ---------------------------------------------------------- | --------------------------------- |
-| 固定侧窗、接缝、内角和页签让位 | `--ts-layout-duration`、`--ts-layout-easing`               | medium2，300ms                    |
-| 浮动侧窗进出                   | `--ts-dock-enter-*`、`--ts-dock-exit-*`                    | 400ms / 200ms                     |
-| 菜单与浮层                     | `--ts-menu-enter-duration`、`--ts-menu-exit-duration`      | 420ms / 149ms                     |
-| 普通页签和数据库指示条         | `--ts-tab-indicator-duration`、`--ts-tab-indicator-easing` | 450ms，Expressive default spatial |
-| 设置详情切换                   | `duration-medium2`，列表淡出用 short4                      | 300ms / 200ms                     |
+[主题动效变量](../src/tokens/_motion.scss) 和配套插件的 `src/features/motion.ts` 按 [2025 年 ExpressiveMotionTokens](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt) 生成六档弹簧。每档用 64 个等长区间采样，起点为 0，终点为 1。阻尼比和刚度来自 Compose，采样时长由项目选定。CSS 与 WAAPI 共用 `--ts-motion-<档位>-duration` 和 `-easing`，过渡简写可用 `--ts-motion-<档位>`。插件的低特异性默认值可由主题覆盖。两仓并排时，插件测试会逐点比对编译后的主题 CSS。
 
-插件统一解析秒、毫秒和零时长。零时长直接完成，缺失或非法值才使用兜底。减少动态时跳过相应补间和退场克隆。菜单退场等待自身淡出结束，忽略子元素冒泡和缩放动画的结束事件。超时、重开及卸载也必须能清理旧节点。
+| 交互                           | 几何                                  | 颜色或透明度                                        |
+| ------------------------------ | ------------------------------------- | --------------------------------------------------- |
+| 固定侧窗、接缝、内角和页签让位 | DefaultSpatial 450ms                  | 固定侧窗开合不淡化                                  |
+| 浮动侧窗和移动抽屉             | 打开 DefaultSpatial，关闭 FastEffects | 浮动侧窗独立使用 FastEffects                        |
+| 菜单、浮层、颜色面板           | 双向 FastSpatial 420ms                | 双向 FastEffects 149ms                              |
+| 普通页签和数据库指示条         | DefaultSpatial                        | 选中 DefaultEffects 190ms，取消 FastEffects         |
+| 集市详情、预览和阅读胶囊       | DefaultSpatial                        | 详情和预览用 DefaultEffects，列表淡出用 FastEffects |
+| 开关与连接按钮                 | FastSpatial，开关按下时直接到位       | FastEffects                                         |
+| Chip 勾选图标                  | 展开 FastSpatial，收起 DefaultEffects | 淡入 SlowEffects 326ms，淡出 FastEffects            |
+
+文档页签宽度使用无过冲的 DefaultEffects 展开、FastEffects 收起。关闭时长以思源 200ms 移除期限的剩余时间为上限。滑块跟手，涟漪用独立的 225ms 半径扩张和匀速圆心移动。减少动态时涟漪保留静态按下状态。
+
+插件统一解析秒、毫秒和零时长。零时长直接完成，缺失或非法值才使用兜底。减少动态时主题将六档 `-duration` 归零，开关、Chip、连接按钮、输入框描边和移动阅读胶囊的过渡随之为零时长，滑块直接到位；插件 `motionTiming` 同步归零并跳过补间与退场克隆，移动抽屉立即关闭，涟漪保留静态按下状态。菜单反转时先记下当帧的缩放、透明度与锚点，再测量未缩放的布局盒。退场等待自身淡出结束，忽略子元素冒泡和缩放动画的结束事件。超时、重开及卸载也必须能清理旧节点。
 
 弹簧参数以 [AGENTS.md](../AGENTS.md) 的 Expressive 表为准。CSS 使用采样的 `linear()`。数据库切换时宿主会替换视图头部，插件用临时 WAAPI 指示条衔接，在当前数据库内查找替换节点。几何共用 `--ts-tab-indicator-height`、`-inset`、`-min-width`，依次为 3、16、24px。其他主题缺少变量时使用插件默认值。切换结束、取消或超时都要恢复原有指示条。
 

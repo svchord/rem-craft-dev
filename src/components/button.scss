@@ -18,6 +18,7 @@
 
 /* 按钮：桌面取 M3 XS 32dp（label-large 14/20、左右 12）；移动端用 small 40dp。 */
 .b3-button {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects),box-shadow_var(--ts-motion-fast-effects)]);
   @apply opt:style:m3:(
     relative isolate inline-flex h-[32px] min-w-[45px] items-center justify-center gap-[6px] overflow-hidden
     rounded-full px-md py-[4px] font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] no-underline bg-primary text-on-primary shadow-none

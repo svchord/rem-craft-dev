@@ -19,7 +19,7 @@
 .config__view:not(.skill-manager-page) {
   @include platform.m3-only {
     @apply pointer-events-none invisible opacity-0 [transform:translateX(calc(-100%+30px))];
-    @apply [transition-property:transform,opacity,visibility] duration-medium2 ease-standard;
+    @apply [transition:transform_var(--ts-motion-default-spatial),opacity_var(--ts-motion-default-effects),visibility_var(--ts-motion-default-effects-duration)_linear];
 
     &.config__view--show {
       @apply pointer-events-auto visible opacity-100 [transform:translateX(-100%)];
@@ -29,11 +29,11 @@
 
 /* 列表先退净，以免和详情页的文字叠在一起。 */
 .config-bazaar:has(> .config__view) > .config-bazaar__main {
-  @apply opt:style:m3:(transition-opacity duration-medium2 ease-standard);
+  @apply opt:style:m3:([transition:opacity_var(--ts-motion-default-effects)]);
 }
 
 .config-bazaar:has(> .config__view--show) > .config-bazaar__main {
-  @apply opt:style:m3:(opacity-0 duration-short4);
+  @apply opt:style:m3:(opacity-0 [transition:opacity_var(--ts-motion-fast-effects)]);
 }
 
 @media (prefers-reduced-motion: reduce) {

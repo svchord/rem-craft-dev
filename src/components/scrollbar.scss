@@ -58,21 +58,13 @@ $dsk-lift: math.div($dsk-tail, 2);
 
     /* 热区要和可见胶囊一致：宿主把 .protyle-scroll 设成 pointer-events:none，
      * 只让子项可点，于是 4px 内边距和项间 8px 全是死区——指针扫过时 :hover 反复断，
-     * 200ms 的淡入还没走完就转成淡出，看到的就是半透明。整块设回 auto，
+     * 淡入还没走完就转成淡出，看到的就是半透明。整块设回 auto，
      * 多拦截的只有内边距和间隙，和胶囊可见范围一致。 */
     @apply opt:style:m3:(pointer-events-auto);
 
-    /* 整组默认隐藏，指针进入后淡入。显隐统一成同一条过渡：进出同一条曲线、
-     * 同一个时长、同一个延迟——之前进出各写一条，实际是「进 120ms 延迟、出 200ms 延迟」，
-     * 快进慢出对不上。时长和曲线用工具类 duration-short4 / ease-emphasized（M3 的
-     * short4 200ms + emphasized，UnoCSS 里已经映射到 --rc-motion-*，不用手写变量）。
-     * delay 是 transition-delay，方向无关，所以进出都等 120ms：进是 hover intent，
-     * 快速划过不会闪出来；出是离场缓冲，指针抖一下不会立刻消失。
-     * 只淡不缩放：缩放会把胶囊从「静态控件」变成「动画主体」，
-     * 而它每次悬停都动一下，比单纯的显隐更抢眼。
-     * 开关在设置里（data-rc-scroll-hide=off 时整组常驻）。 */
+    /* 双向延迟可过滤快速划过和指针抖动。键盘聚焦不应等待。 */
     @apply opt:style:m3:scroll-hide:on:(
-      opacity-0 transition-opacity duration-short4 ease-emphasized delay-120
+      opacity-0 [transition:opacity_var(--ts-motion-default-effects)_120ms]
     );
 
     /* 显隐状态由插件按「指针是否落在编辑区右缘热区」挂 theme-scroll--hover，
@@ -171,7 +163,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
     box-border absolute right-[24px] top-[50%] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[0px]
     rounded-full bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}]
     [translate:0_calc(-50%-#{$scroll-lift})]
-    [transition:transform_200ms_cubic-bezier(0.2,0,0,1),opacity_200ms_cubic-bezier(0.2,0,0,1)]
+    [transition:transform_var(--ts-motion-default-spatial),opacity_var(--ts-motion-fast-effects)]
   );
 
   /* 收起由插件挂 theme-scroll--hidden 决定，主题只按类名移出屏幕：

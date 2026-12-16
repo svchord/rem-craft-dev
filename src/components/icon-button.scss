@@ -5,6 +5,7 @@
  * 水平 6dp 内边距撑出 28dp 宽，垂直不留 padding（高度固定 + items-center 已居中）。
  */
 .block__icon {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
   @apply opt:style:m3:(box-border inline-flex h-[28px] min-h-[28px] w-[28px] min-w-[28px] items-center justify-center rounded-xs bg-transparent px-[6px] py-[0px] text-on-surface-variant);
 
   svg {
@@ -39,7 +40,7 @@
 
 /* 输入框尾部图标按钮：24dp 容器 / 14dp 图标，垂直居中于 32dp field。 */
 :is(.b3-form__icona-icon, .b3-form__icon-clear, .search__rmpath) {
-  @apply opt:style:m3:(absolute right-[2px] inset-y-0 my-auto box-border inline-flex h-[24px] w-[24px] items-center justify-center rounded-full p-[5px] text-on-surface-variant opacity-100 cursor-pointer transition-colors duration-150);
+  @apply opt:style:m3:(absolute right-[2px] inset-y-0 my-auto box-border inline-flex h-[24px] w-[24px] items-center justify-center rounded-full p-[5px] text-on-surface-variant opacity-100 cursor-pointer [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
 
   &:focus-visible {
     @apply outline-none ring-[3px] ring-secondary ring-offset-2;

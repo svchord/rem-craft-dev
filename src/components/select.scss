@@ -2,6 +2,7 @@
 
 /* 下拉框复用 text field 的 tonal 容器；桌面紧凑档 32px。 */
 .b3-select {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects),box-shadow_var(--ts-motion-fast-effects)]);
   @include field.field-filled;
   @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
 

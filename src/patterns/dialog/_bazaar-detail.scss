@@ -1,56 +1,5 @@
 @use '../../mixins/platform' as platform;
 
-/* M3 Expressive 的 default spatial 弹簧（ζ0.8 / k380，过冲 1.5%，约 450ms），
-   与 tab 指示条同一条采样曲线。 */
-$bazaar-preview-spring: linear(
-  0,
-  0.0214,
-  0.076,
-  0.1517,
-  0.2394,
-  0.3318,
-  0.4238,
-  0.5119,
-  0.5937,
-  0.6676,
-  0.7331,
-  0.79,
-  0.8386,
-  0.8793,
-  0.9128,
-  0.94,
-  0.9615,
-  0.9782,
-  0.9908,
-  1.0001,
-  1.0066,
-  1.011,
-  1.0136,
-  1.0149,
-  1.0152,
-  1.0148,
-  1.0139,
-  1.0127,
-  1.0114,
-  1.01,
-  1.0086,
-  1.0072,
-  1.006,
-  1.0049,
-  1.0039,
-  1.0031,
-  1.0024,
-  1.0018,
-  1.0013,
-  1.0009,
-  1
-);
-
-:root {
-  --ts-preview-zoom-duration: 450ms;
-  --ts-preview-zoom-easing: #{$bazaar-preview-spring};
-}
-
 /*
  * 集市详情页按数据历史 tab 的内部几何：容器 16/24/24 留白、底色 surface-container，
  * side 与 main 两栏之间 2px 竖缝。side 是一整张 surface-bright 卡（头栏、信息、动作不再分卡），
@@ -114,14 +63,12 @@ $bazaar-preview-spring: linear(
     }
   }
 
-  /* 图片点开：宿主 --b3-transition 是旧 MD 的 all .2s cubic-bezier(0,0,.2,1)。
-     无 preview-zoom 插件时高度走 default spatial 弹簧、底色走 190ms effects 淡入作退化；
-     preview-zoom 功能挂载时会在捕获阶段把 transition 置 none，改用 WAAPI 做完整 FLIP。 */
+  /* 插件接管缩放前会禁用此过渡，背景曲线必须与 WAAPI 保持一致。 */
   .item__preview {
     @include platform.m3-only {
       transition:
-        height 450ms $bazaar-preview-spring,
-        background-color 190ms cubic-bezier(0.2, 0, 0, 1);
+        height var(--ts-preview-zoom-duration) var(--ts-preview-zoom-easing),
+        background-color var(--ts-motion-default-effects);
 
       @media (prefers-reduced-motion: reduce) {
         transition: none;

@@ -11,14 +11,6 @@
  */
 @use '../mixins/list' as list;
 
-/*
- * M3 Expressive 的动效是弹簧，不是固定时长的 tween：spatial 弹簧管缩放（允许过冲），
- * effects 弹簧管透明度（不过冲）。取 fast 档（小控件）：ζ0.6 / k800 → 420ms、ζ1 / k3800 → 149ms；
- * linear() 是 Compose 弹簧按毫秒采样、降到 40 个停靠点的曲线，settle 时间就是时长。
- *
- * 只用 opacity：宿主按 getBoundingClientRect 量菜单宽高来摆位置和算 items 的 max-height，
- * 任何改变盒子尺寸的动画（scale/width）都会把它的测量一起改掉——实测菜单会因此压到块标上。
- */
 .b3-menu {
   &,
   &__submenu {
@@ -219,7 +211,7 @@
 
   /* 分组折叠按钮按 M3 xsmall icon button 的 square 形态：32dp 容器、corner-medium、20dp 图标。 */
   .mobile-main-menu__collapse {
-    @apply opt:style:m3:(flex h-[32px] w-[32px] items-center justify-center rounded-md p-[0px] my-[-4px] mx-[0px] text-on-surface transition-colors duration-150);
+    @apply opt:style:m3:(flex h-[32px] w-[32px] items-center justify-center rounded-md p-[0px] my-[-4px] mx-[0px] text-on-surface [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
 
     svg {
       @apply opt:style:m3:(h-[20px] w-[20px]);

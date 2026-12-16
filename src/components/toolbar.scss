@@ -9,6 +9,7 @@
   @apply opt:style:m3:(gap-[3px]);
 
   .toolbar__item:not(.toolbar__item--win):not(.toolbar__item--close) {
+    @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
     /* 垂直 padding 不要：高度固定 28 + items-center 已经能居中，垂直 padding 只会把内容盒压小；
      * 水平 6 是给图标按钮撑 28 宽（16 + 6×2）。
      *

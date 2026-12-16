@@ -24,17 +24,19 @@
 
 ## 动效（M3 / Compose Material Catalog）
 
-弹簧一律用 **Expressive** 档，不用 Standard（过冲仅 0.15%，近似 tween）。CSS 没有物理弹簧，按参数采样成 `linear()`：
+弹簧一律用 **Expressive** 档。CSS 的 `linear()` 按阻尼比和刚度采样，时间窗取本项目约定值。
 
-| 档位            | 参数        | 0.1% 收敛         | 用途                                   |
-| --------------- | ----------- | ----------------- | -------------------------------------- |
-| fast spatial    | ζ0.6 / k800 | ~420ms，过冲 9.4% | 菜单/浮层进出场缩放、chip 勾、颜色面板 |
-| default spatial | ζ0.8 / k380 | ~450ms，过冲 1.5% | 页签指示条（Compose `DefaultSpatial`） |
-| fast effects    | ζ1 / k3800  | ~149ms，无过冲    | 菜单/浮层透明度                        |
-| default effects | ζ1 / k1600  | ~190ms，无过冲    | chip 勾透明度                          |
+| 档位            | 参数        | 采样时间窗 | 用途                                              |
+| --------------- | ----------- | ---------- | ------------------------------------------------- |
+| fast spatial    | ζ0.6 / k800 | 420ms      | 菜单双向缩放、开关回弹、连接按钮内角、Chip 勾展开 |
+| default spatial | ζ0.8 / k380 | 450ms      | 页签指示条、预览缩放、侧窗和抽屉展开              |
+| slow spatial    | ζ0.8 / k200 | 610ms      | 预留                                              |
+| fast effects    | ζ1 / k3800  | 149ms      | 菜单透明度、Chip 勾淡出、抽屉关闭                 |
+| default effects | ζ1 / k1600  | 190ms      | Chip 勾收起、预览底色、页签选中文字               |
+| slow effects    | ζ1 / k800   | 326ms      | Chip 勾淡入                                       |
 
 - 参考（`androidx/androidx` → `compose/material3/material3/`）：`samples/.../TabSamples.kt`（Catalog 示例）、`Tab.kt`（48dp / 16dp / 8dp）、`TabRow.kt`（指示条内容宽、3dp、圆角 3dp）、`MotionScheme.kt` + `tokens/{Standard,Expressive}MotionTokens.kt`、`tokens/PrimaryNavigationTabTokens.kt`。
-- 曲线采样点：`chip.scss`（`--chip-spring`）、`tab-bar.scss`（`$tab-indicator-easing`）、插件 `motion.scss`。主题 CSS 与插件 WAAPI 必须同曲线同时长，改一处同步另一处；时长服从宿主动作（如页签关闭的 200ms 预算）。
+- 曲线由主题 `src/tokens/_motion.scss` 和插件 `src/features/motion.ts` 采样，详见 [动效说明](docs/motion.md)。主题 CSS 与插件 WAAPI 必须同曲线同时长，改一处同步另一处。时长服从宿主动作（如页签关闭的 200ms 预算）。
 
 ## 验证
 

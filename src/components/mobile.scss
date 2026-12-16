@@ -52,7 +52,7 @@
 
   .toolbar__icon,
   .toolbar__button {
-    @apply transition-colors duration-150;
+    @apply [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)];
 
     &:hover {
       @apply bg-on-surface/8;

@@ -177,11 +177,8 @@
 /* M3：按下和键盘聚焦时手柄宽度从 4dp 缩到 2dp（pressed-handle-width）。
  * 只缩视觉层，拖动命中区不变。
  * 横向滑块的手柄是 4 宽 44 高，宽度走 x 轴 → scaleX；
- * 纵向滑块的手柄是 44 宽 4 高，宽度走 y 轴 → scaleY。
- * 必须带过渡：:active 在整个拖动期间都成立，没有过渡就会一拖就瞬间变细。 */
+ * 纵向滑块的手柄是 44 宽 4 高，宽度走 y 轴 → scaleY。 */
 .b3-slider ~ .theme-slider-thumb-visual {
-  @apply [transition:transform_120ms_cubic-bezier(0.2,0,0,1)];
-
   /* 形状和颜色由主题给：插件只内联布局属性，第三方想改直接覆盖这两条即可，
    * 不需要 !important。--slider-color 是插件按 input 的 color 镜像到父级的。 */
   border-radius: 9999px;

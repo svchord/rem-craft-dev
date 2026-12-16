@@ -43,7 +43,7 @@
 - 水平滑块和纵向滚动条保留原生输入。插件插入轨道及手柄、同步几何后标记 `.theme-slider--enhanced`。只有带标记的控件才隐藏原生视觉。卸载移除标记、装饰层和插件写入的布局值。
 - `slider.options.selector` 和 `install-progress.options.selector` 可限定目标。放弃匹配时按相同条件清理。安装进度通过观察 DOM 变化更新。
 - `scroll-capsule.options.hoverAttribute` 由主题指定。桌面只处理指针所在编辑器，移动端使用阅读栏与拖动状态。弹窗标识只更新发生变化的实例。
-- `preview-zoom.options.selector` 指向切换 `item__preview--fullscreen` 的预览元素。插件用 WAAPI 等比缩放全屏的 `contain` 画面，并用 `clip-path` 还原缩略图的 `cover` 裁切和滚动后可见的范围。开合沿用 M3 Expressive default spatial（450ms），动画途中再点击会从当前位置反向播放。
+- `preview-zoom.options.selector` 指向切换 `item__preview--fullscreen` 的预览元素。插件用 WAAPI 等比缩放全屏的 `contain` 画面，并用 `clip-path` 还原缩略图的 `cover` 裁切和滚动后可见的范围。缩放和裁切沿用 DefaultSpatial（450ms），背景单独使用无过冲的 DefaultEffects（190ms）。动画途中再点击会让两者从各自当前位置反向播放。
 - 全屏时，预览前的 `.theme-preview-zoom-placeholder` 保留正文位置。收起时，插件在宿主恢复文档流之前移除占位，测得缩略图落点后再临时恢复全屏和占位，避免重复占高或触发滚动锚定。动画结束后先结算布局再恢复内联过渡。减少动态时不接管，卸载时清理占位和待执行的动画。
 - 功能选项或挂载条件改变时先清除旧实例的监听、样式和动画。自定义功能应把每个资源的还原操作登记到 `disposables`。
 

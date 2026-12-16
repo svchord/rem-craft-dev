@@ -16,73 +16,16 @@
  *
  * 选中勾：MWC 的 checkmark 是 viewBox 0 0 18 18 的内联 SVG（filter-chip.js renderLeadingIcon），
  * 这里用 mask 复用同一份 path，避免依赖宿主的 #iconCheck 符号是否存在。
- * 弹性动画：Compose 的 AnimatingChipContent 在 leadingIcon 出现时用
- * expandHorizontally(expandSpec = FastSpatial) 把宽度从 0 展开，配 fadeIn(DefaultEffects)。
- * FastSpatial 的 Expressive 参数是 damping 0.6 / stiffness 800；CSS 没有物理弹簧，
- * 按该参数采样成 linear()（过冲约 9.4%），宽度走弹簧、透明度走 effects 曲线。
  */
-/* 组件私有变量：勾的 mask 与弹簧缓动只服务 chip，不进 --rc-* 设计层契约。 */
 .b3-chip {
   --chip-gap: 8px;
   /* 图标侧要贴到 8dp，父级内距 12dp，差额由负 margin 补（12-8=4）。
      移动端内距 16dp、图标仍是 8dp，所以 inset 为 -8；--small 内距 8dp 时是 0。 */
   --chip-icon-inset: -4px;
   --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
-  --chip-spring: linear(
-    0,
-    0.0256,
-    0.0925,
-    0.1871,
-    0.2981,
-    0.4158,
-    0.5328,
-    0.6437,
-    0.7445,
-    0.8328,
-    0.9073,
-    0.9679,
-    1.015,
-    1.0497,
-    1.0734,
-    1.0876,
-    1.094,
-    1.0942,
-    1.0898,
-    1.082,
-    1.0722,
-    1.0613,
-    1.0501,
-    1.0392,
-    1.0291,
-    1.0201,
-    1.0124,
-    1.0059,
-    1.0008,
-    0.9969,
-    0.9941,
-    0.9923,
-    0.9913,
-    0.991,
-    0.9912,
-    0.9918,
-    0.9926,
-    0.9936,
-    0.9947,
-    0.9957,
-    0.9967,
-    0.9977,
-    0.9985,
-    0.9991,
-    0.9997,
-    1.0001,
-    1.0004,
-    1.0006,
-    1.0008,
-    1.0008,
-    1.0008
-  );
 
   @apply opt:style:m3:(
+    [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]
     relative isolate box-border inline-flex h-[28px] items-center justify-center gap-sm
     rounded-xs bg-transparent px-md py-[0px]
     font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] whitespace-nowrap no-underline
@@ -94,7 +37,7 @@
   &::before {
     @apply opt:style:m3:(
       content-[''] pointer-events-none absolute inset-0 z-[-1] rounded-[inherit]
-      opacity-0 transition-opacity duration-short2 ease-standard bg-current
+      opacity-0 [transition:opacity_var(--ts-motion-fast-effects)] bg-current
     );
   }
 
@@ -164,13 +107,13 @@
   &__close {
     @apply opt:style:m3:(
       relative box-border h-[18px] w-[18px] shrink-0 rounded-full p-[0px] m-[0px]
-      opacity-[0.68] transition-opacity duration-150 ease-standard
+      opacity-[0.68] [transition:opacity_var(--ts-motion-fast-effects)]
     );
 
     &::after {
       @apply opt:style:m3:(
         content-[''] pointer-events-none absolute inset-[-3px] rounded-full
-        bg-current opacity-0 transition-opacity duration-short2 ease-standard
+        bg-current opacity-0 [transition:opacity_var(--ts-motion-fast-effects)]
       );
     }
 
@@ -273,36 +216,31 @@
   }
 
   /*
-   * 选中时左侧展开一个勾。Compose 的 AnimatingChipContent 用
-   * expandHorizontally(expandSpec = FastSpatial) + fadeIn(DefaultEffects) 把 leading icon
-   * 从 0 宽展开到 18dp，所以是"宽度弹出来"而不是整体缩放。
    * 未选中时宽度为 0 但仍是 flex item，会白吃一个 gap，用等于 gap 的负 margin 抵消。
    * 桌面 gap 4dp、移动端 8dp，所以负 margin 跟随 --chip-gap 而不是写死。
-   * 左内距同理：勾在选中时是 leading icon，用负 margin 贴到紧凑档，
-   * 不靠 :has 判断存在性——伪元素本来就用不上 :has。
    */
   &::after {
     @apply opt:style:m3:(
       content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 ml-[0px] mr-[calc(-1*var(--chip-gap))]
-      ml-[0px]
       bg-current opacity-0
       [mask-image:var(--chip-checkmark)] [-webkit-mask-image:var(--chip-checkmark)]
-      [mask-size:contain] [-webkit-mask-size:contain]
+      [mask-size:18px_18px] [-webkit-mask-size:18px_18px]
       [mask-repeat:no-repeat] [-webkit-mask-repeat:no-repeat]
       [mask-position:left] [-webkit-mask-position:left]
     );
-    /* 宽度走弹簧，透明度走 effects 曲线（Compose 的 fadeIn 用 DefaultEffects，约 150ms）。
-       组件不能直接读 --rc-*，标准缓动值内联在这里。 */
-    transition:
-      width 420ms var(--chip-spring),
-      opacity 150ms cubic-bezier(0.2, 0, 0, 1),
-      margin-right 420ms var(--chip-spring),
-      margin-left 420ms var(--chip-spring);
+    /* 收起时宽度不能越过零，否则负间距仍在运动，文字会抖动。 */
+    @apply opt:style:m3:(
+      [--chip-size-motion:var(--ts-motion-default-effects)] [--chip-fade-motion:var(--ts-motion-fast-effects)]
+      [transition:width_var(--chip-size-motion),margin-right_var(--chip-size-motion),opacity_var(--chip-fade-motion)]
+    );
   }
 
   &--current::after,
   &[aria-pressed='true']::after {
-    @apply opt:style:m3:(w-[18px] opacity-100 mr-[0px]);
+    @apply opt:style:m3:(
+      [--chip-size-motion:var(--ts-motion-fast-spatial)] [--chip-fade-motion:var(--ts-motion-slow-effects)]
+      w-[18px] opacity-100 mr-[0px]
+    );
   }
 
   &--primary {

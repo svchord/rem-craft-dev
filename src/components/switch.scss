@@ -23,7 +23,7 @@
 
   @apply #{$variant}(
     relative box-border w-[#{$track-w}] h-[#{$track-h}] rounded-full
-    border-2 border-outline bg-surface-container-highest transition-colors duration-200
+    border-2 border-outline bg-surface-container-highest
   );
 
   &::after {
@@ -48,7 +48,7 @@
 
   &:active:not(:disabled)::after,
   &:checked:active:not(:disabled)::after {
-    @apply #{$variant}(w-[#{$pressed}] h-[#{$pressed}] duration-100 ease-linear);
+    @apply #{$variant}(w-[#{$pressed}] h-[#{$pressed}]);
   }
 
   /* M3 禁用态逐部件定色：轨道 on-surface/12、手柄 on-surface/38，选中时手柄 surface。
@@ -80,19 +80,19 @@
   @include rc-switch(0.75, 40px, 24px);
   @include rc-switch(1, 52px, 32px, 'mobile');
 
-  /* 过渡曲线不随尺寸变，两种平台共用一份，所以不放进 mixin。
-   * 裸声明走不了 @apply 的变体，只能手写风格条件。 */
+  @apply opt:style:m3:([transition:background-color_var(--ts-motion-fast-effects),border-color_var(--ts-motion-fast-effects)]);
+
   &::after {
-    transition:
-      left 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
-      width 250ms cubic-bezier(0.2, 0, 0, 1),
-      height 250ms cubic-bezier(0.2, 0, 0, 1),
-      background-color 67ms linear;
+    @apply opt:style:m3:([transition:left_var(--ts-motion-fast-spatial),width_var(--ts-motion-fast-spatial),height_var(--ts-motion-fast-spatial),background-color_var(--ts-motion-fast-effects)]);
   }
 
   &::before {
-    transition:
-      left 300ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
-      background-color 67ms linear;
+    @apply opt:style:m3:([transition:left_var(--ts-motion-fast-spatial),background-color_var(--ts-motion-fast-effects)]);
+  }
+
+  /* Compose 按下时手柄立即到位，松手才用弹簧恢复尺寸和位置。 */
+  &:active:not(:disabled)::before,
+  &:active:not(:disabled)::after {
+    @apply opt:style:m3:([transition:background-color_var(--ts-motion-fast-effects)]);
   }
 }

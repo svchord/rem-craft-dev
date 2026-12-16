@@ -22,10 +22,14 @@
     min-height: $size !important;
     min-width: 0;
     border: 0;
-    border-radius: $inner !important;
+    border-radius: var(--group-inner, #{$inner}) !important;
     /* 组内不允许描边：宿主 outlined 按钮的 inset 描边与分段边框会叠成双线。 */
     box-shadow: none !important;
-    transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+    @apply [transition:border-radius_var(--ts-motion-fast-spatial),background-color_var(--ts-motion-fast-effects),color_var(--ts-motion-fast-effects)];
+
+    &:active:not(:disabled) {
+      --group-inner: #{$pressed-inner};
+    }
   }
 
   #{$first} {
@@ -38,14 +42,11 @@
     border-end-end-radius: $outer !important;
   }
 
-  /* 选中项按 M3 selected-inner-corner 取 50%，整颗变 pill；放在首尾之后才能覆盖内角。 */
+  /* 只改变内角，保留首尾圆弧。按下优先于选中，不能依赖调用方选择器的权重。 */
   #{$selected} {
-    border-radius: $outer !important;
-  }
-
-  /* 按下态必须按元素逐个匹配；$items 是逗号列表，直接拼 :active 只会命中最后一项。 */
-  > .b3-button:active {
-    border-radius: $pressed-inner !important;
+    &:not(:active) {
+      --group-inner: #{$outer};
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-/* 项目扩展 space-*。弃用：无。 */
+@use 'motion';
 
 :root {
   --rc-space-xs: 4px;
@@ -14,27 +14,8 @@
    * 手柄拖到末端直接盖住它，不需要另一套选中色。 */
   --slider-stop-indicator-color: var(--rc-color-primary);
 
-  /* 布局过渡的时序契约：凡是必须跟停靠栏动作同步的过渡（开合、固定/浮动、
-   * 中间区让位、页签容器 padding、圆角收拢）都读这一对，统一 300ms / standard。
-   * 名字用 layout 而不是 dock——dock 是触发源，消费方在中心区和页签容器上。
-   * 组件不直接读取 --rc-*，通过别名与插件共用时序。 */
-  --ts-layout-duration: var(--rc-motion-duration-medium2);
-  --ts-layout-easing: var(--rc-motion-easing-standard);
   --dock-radius: var(--rc-shape-corner-value-medium);
   --dock-join: color-mix(in oklab, var(--rc-color-surface-container), var(--rc-color-surface-bright));
-
-  /* 只有浮动态进出屏幕另算一档：整块飞出/飞回屏幕边缘，方向不同曲线也不同
-   * （Enter 400ms decelerate / Exit 200ms accelerate），不跟上面的 300ms。 */
-  --ts-dock-enter-duration: var(--rc-motion-duration-medium4);
-  --ts-dock-enter-easing: var(--rc-motion-easing-emphasized-decelerate);
-  --ts-dock-exit-duration: var(--rc-motion-duration-short4);
-  --ts-dock-exit-easing: var(--rc-motion-easing-emphasized-accelerate);
-  /* 菜单进出场：插件侧动画读这几个值，主题只声明时长。
-   * 退场缩放是 FastSpatial 弹簧，1% 阈值下自然收敛 271ms（比淡出长）；
-   * 淡出沿用 FastEffects 的 149ms。 */
-  --ts-menu-enter-duration: 420ms;
-  --ts-menu-exit-duration: 149ms;
-  --ts-menu-exit-scale-duration: 271ms;
 
   /* 种子色面板（theme-settings 的颜色选择浮层）的外观契约。
    * 阴影取契约层的 elevation level2，和 .b3-menu 同源；底色取 surface-container，
@@ -43,12 +24,4 @@
    * 插件读不到时各自回落到 level2 配方和 menu-background。 */
   --ts-color-panel-shadow: var(--rc-shadow-level2);
   --ts-color-panel-background: var(--rc-color-surface-container);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --ts-layout-duration: 0ms;
-    --ts-dock-enter-duration: 0ms;
-    --ts-dock-exit-duration: 0ms;
-  }
 }

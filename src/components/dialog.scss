@@ -34,10 +34,11 @@
   @apply opt:style:m3:platform:mobile:(items-end);
 
   &__scrim {
-    @apply opt:style:m3:(bg-scrim/32);
+    @apply opt:style:m3:(bg-scrim/32 [transition:opacity_var(--ts-motion-fast-effects)]);
   }
 
   &__container {
+    @apply opt:style:m3:([transition:opacity_var(--ts-motion-fast-effects),transform_var(--ts-motion-default-spatial)]);
     @apply opt:style:m3:(min-h-[140px] min-w-[280px] rounded-xl border-0 bg-surface-container-high shadow-level3 overflow-hidden);
     @apply opt:style:m3:platform:mobile:(important-w-full important-max-w-full rounded-t-xl rounded-b-none);
   }

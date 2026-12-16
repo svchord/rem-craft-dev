@@ -1,0 +1,88 @@
+@use 'sass:list';
+@use 'sass:math';
+
+$springs: (
+  fast-spatial: (
+    0.6,
+    800,
+    420,
+  ),
+  default-spatial: (
+    0.8,
+    380,
+    450,
+  ),
+  slow-spatial: (
+    0.8,
+    200,
+    610,
+  ),
+  fast-effects: (
+    1,
+    3800,
+    149,
+  ),
+  default-effects: (
+    1,
+    1600,
+    190,
+  ),
+  slow-effects: (
+    1,
+    800,
+    326,
+  ),
+);
+
+/* 每档按自身时间窗采样。复用另一时长的归一化采样会改变弹簧刚度。 */
+@function spring($damping, $stiffness, $ms) {
+  $frequency: math.sqrt($stiffness);
+  $ratio: math.sqrt(1 - $damping * $damping);
+  $intervals: 64;
+  $points: (0,);
+  @for $i from 1 to $intervals {
+    $t: math.div($i * $ms * $frequency, $intervals * 1000);
+    $response: 1 + $t;
+    @if $ratio > 0 {
+      $phase: $t * $ratio * 1rad;
+      $response: math.cos($phase) + math.div($damping, $ratio) * math.sin($phase);
+    }
+    $value: 1 - math.pow(math.$e, -$damping * $t) * $response;
+    $points: list.append($points, math.div(math.round($value * 100000), 100000));
+  }
+  @return linear(#{list.append($points, 1)});
+}
+
+:root {
+  @each $name, $params in $springs {
+    --ts-motion-#{$name}-duration: #{list.nth($params, 3)}ms;
+    --ts-motion-#{$name}-easing: #{spring($params...)};
+    --ts-motion-#{$name}: var(--ts-motion-#{$name}-duration) var(--ts-motion-#{$name}-easing);
+  }
+
+  /* 布局几何必须在同一帧到达终点，否则接缝、圆角和页签会脱离侧窗。 */
+  --ts-layout-duration: var(--ts-motion-default-spatial-duration);
+  --ts-layout-easing: var(--ts-motion-default-spatial-easing);
+  --ts-dock-enter-duration: var(--ts-layout-duration);
+  --ts-dock-enter-easing: var(--ts-layout-easing);
+  --ts-dock-exit-duration: var(--ts-motion-fast-effects-duration);
+  --ts-dock-exit-easing: var(--ts-motion-fast-effects-easing);
+
+  --ts-menu-enter-duration: var(--ts-motion-fast-spatial-duration);
+  --ts-menu-exit-scale-duration: var(--ts-menu-enter-duration);
+  --ts-menu-fade-duration: var(--ts-motion-fast-effects-duration);
+  --ts-menu-exit-duration: var(--ts-menu-fade-duration);
+
+  --ts-tab-indicator-duration: var(--ts-motion-default-spatial-duration);
+  --ts-tab-indicator-easing: var(--ts-motion-default-spatial-easing);
+  --ts-preview-zoom-duration: var(--ts-motion-default-spatial-duration);
+  --ts-preview-zoom-easing: var(--ts-motion-default-spatial-easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    @each $name, $params in $springs {
+      --ts-motion-#{$name}-duration: 0ms;
+    }
+  }
+}

@@ -38,9 +38,6 @@ importers:
       sass:
         specifier: ^1.108.2
         version: 1.108.2
-      siyuan-devtools:
-        specifier: ^0.3.0
-        version: 0.3.0
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1030,10 +1027,6 @@ packages:
   colorette@2.0.20:
     resolution: {integrity: sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==}
 
-  commander@15.1.0:
-    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
-    engines: {node: '>=22.12.0'}
-
   consola@3.4.2:
     resolution: {integrity: sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA==}
     engines: {node: ^14.18.0 || >=16.10.0}
@@ -1411,11 +1404,6 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.65.1:
-    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
-    engines: {node: '>=20'}
-    hasBin: true
-
   postcss@8.5.32:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
     engines: {node: ^10 || ^12 || >=14}
@@ -1460,11 +1448,6 @@ packages:
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
-    hasBin: true
-
-  siyuan-devtools@0.3.0:
-    resolution: {integrity: sha512-YCyAKLXTEog6xu+MiBjNQk1jP43sS6k+/OXeMJS1dxQXh1u5sxsxonM223RYdoMQ/edkE9yfTrQjRljVvbn1TA==}
-    engines: {node: '>=22.18.0'}
     hasBin: true
 
   source-map-js@1.2.2:
@@ -2414,8 +2397,6 @@ snapshots:
 
   colorette@2.0.20: {}
 
-  commander@15.1.0: {}
-
   consola@3.4.2: {}
 
   conventional-changelog-angular@9.4.0:
@@ -2743,8 +2724,6 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.65.1: {}
-
   postcss@8.5.32:
     dependencies:
       nanoid: 3.3.20
@@ -2795,12 +2774,6 @@ snapshots:
       '@parcel/watcher': 2.6.0
 
   semver@7.8.6: {}
-
-  siyuan-devtools@0.3.0:
-    dependencies:
-      commander: 15.1.0
-      playwright-core: 1.65.1
-      zod: 4.6.7
 
   source-map-js@1.2.2: {}
 

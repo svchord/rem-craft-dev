@@ -2,7 +2,7 @@
   "name": "rem-craft-theme",
   "private": true,
   "type": "module",
-  "version": "3.10.0",
+  "version": "3.11.0",
   "description": "Rem Craft theme for SiYuan Note",
   "packageManager": "pnpm@11.28.5",
   "engines": {
@@ -17,6 +17,8 @@
     "lint": "oxlint --deny-warnings src tests vite.config.ts vitest.config.ts uno.config.ts",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
+    "open": "siyuan-devtools open --frontend desktop",
+    "shot": "siyuan-devtools shot",
     "prepare": "husky",
     "commitlint": "commitlint --from origin/main --to HEAD --verbose"
   },
@@ -31,6 +33,7 @@
     "oxlint": "^1.90.0",
     "postcss": "8.5.32",
     "sass": "^1.108.2",
+    "siyuan-devtools": "^0.3.0",
     "typescript": "^7.0.2",
     "unocss": "^66.12.0",
     "vite": "^8.3.5",

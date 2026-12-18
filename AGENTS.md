@@ -4,8 +4,8 @@
 
 ## 环境
 
-- `siyuan-devtools` / `vite-plugin-siyuan` 用 npm 版本，对齐 npm latest。只有要改它们源码时才临时 `link:../<repo>`，改完 `pnpm build`，用完切回；工具缺能力就改本地仓库，别用临时绕法。
-- 动手前起三个常驻进程：主题 `pnpm dev`、插件 `pnpm dev`（cwd `../theme-settings`）、`pnpm exec siyuan-devtools open --frontend desktop --headed`。等 watcher 报 `build ready`，不要手动 reload；收尾才 `close`。
+- `vite-plugin-siyuan` 用 npm 版本，对齐 npm latest。只有要改它源码时才临时 `link:../<repo>`，改完 `pnpm build`，用完切回；工具缺能力就改本地仓库，别用临时绕法。
+- 动手前先按全局 `siyuan-devtools` skill 用 MCP 连接/启动思源客户端，再起主题 `pnpm dev`、插件 `pnpm dev`（cwd `../theme-settings`）。watch 期间保持客户端和 MCP 存活，等 watcher 报 `build ready`，不要手动 reload。
 - 改 `uno.config.ts` / `unocss/` 必须重启 watcher（`rm -rf node_modules/.vite dist` 后重开），否则 CSS 里会留未展开的 `@apply`、页面无样式但构建不报错。判断产物看 `dist/theme.css`：排除注释后数 `@apply`，`grep -c` 不可靠。
 
 ## 代码
@@ -43,10 +43,10 @@
 
 ## 验证
 
-- 改基础组件前先读对应 M3 comp token；改完用 `siyuan-devtools` 读实际计算样式逐项对照，没量过不算符合 M3。
+- 改基础组件前先读对应 M3 comp token；改完用全局 `siyuan-devtools` skill 读实际计算样式逐项对照，没量过不算符合 M3。
 - M3 comp token 是移动端触控尺寸，桌面按 `docs/architecture.md` §9.2 映射（switch 0.75、select 0.57、button 0.7、progress 1）；字体按 typescale。
 - 悬浮/点击态必须实测：默认、hover、active、focus 的计算样式都测，弹出层打开后测。
-- 不为汇报反复截图，优先 `read element` / `read tokens`。
+- 不为汇报反复截图，优先 `get_css_styles` / `take_snapshot`。
 
 ## 提交
 

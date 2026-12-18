@@ -97,6 +97,6 @@ chip 无图标侧内距从 16 收到 12，圆角从 8 收到 4。`--small` 再�
 
 ## 10. 开发和验证
 
-两仓分别运行 `pnpm dev`，主题仓运行 `pnpm exec siyuan-devtools open --frontend desktop --headed`。等 watcher 报告 ready，自动刷新后验收。更改 UnoCSS 配置后，按 [AGENTS.md](../AGENTS.md) 清理主题缓存和产物，重启 watcher。全部完成才关闭调试会话。
+两仓分别运行 `pnpm dev`；需要调试时按全局 `siyuan-devtools` skill 用 MCP 连接/启动思源客户端并保持存活。等 watcher 报告 ready，自动刷新后验收。更改 UnoCSS 配置后，按 [AGENTS.md](../AGENTS.md) 清理主题缓存和产物，重启 watcher。全部完成再关闭客户端。
 
 两仓分别运行 `pnpm check` 与 `pnpm build`。核对 `dist/theme.css`，去注释后不应残留 `@apply`。读取桌面普通、紧凑和移动端的明暗计算样式。交互控件要检查默认、悬停、按下、键盘焦点以及打开后的浮层。跨仓回归场景见[设置说明](theme-settings.md)和[动效说明](motion.md)。

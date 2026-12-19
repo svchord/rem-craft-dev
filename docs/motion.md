@@ -26,7 +26,8 @@
 
 | 交互                           | 几何                                  | 颜色或透明度                                        |
 | ------------------------------ | ------------------------------------- | --------------------------------------------------- |
-| 固定侧窗、接缝、内角和页签让位 | LayoutSpatial 450ms（自定义，零过冲） | 固定侧窗开合不淡化                                  |
+| 固定侧窗、接缝、内角和整栏让位 | LayoutSpatial 450ms（自定义，零过冲） | 固定侧窗开合不淡化                                  |
+| Chrome 文档页签开合            | Chromium EASE_OUT 200ms               | 图标和关闭按钮随槽位进度分段显隐                    |
 | 浮动侧窗和移动抽屉             | 打开 DefaultSpatial，关闭 FastEffects | 浮动侧窗独立使用 FastEffects                        |
 | 菜单、浮层、颜色面板           | 双向 FastSpatial 420ms                | 双向 FastEffects 149ms                              |
 | 普通页签和数据库指示条         | DefaultSpatial                        | 选中 DefaultEffects 190ms，取消 FastEffects         |
@@ -34,11 +35,28 @@
 | 开关与连接按钮                 | FastSpatial，开关按下时直接到位       | FastEffects                                         |
 | Chip 勾选图标                  | 展开 FastSpatial，收起 DefaultEffects | 淡入 SlowEffects 326ms，淡出 FastEffects            |
 
-文档页签宽度使用无过冲的 DefaultEffects 展开、FastEffects 收起。关闭时长以思源 200ms 移除期限的剩余时间为上限。滑块跟手，涟漪用独立的 225ms 半径扩张和匀速圆心移动。减少动态时涟漪保留静态按下状态。
+Chip 容器的内距保持不变，勾选图标按对应尺寸抵消左侧内距差和空白间隔。图标的宽度与右边距一起变化，避免文字在切换首帧向反方向跳动。
 
-插件统一解析秒、毫秒和零时长。零时长直接完成，缺失或非法值才使用兜底。减少动态时主题将各档 `-duration`（含自定义的 `layout-spatial`）归零，开关、Chip、连接按钮、输入框描边和移动阅读胶囊的过渡随之为零时长，滑块直接到位；插件 `motionTiming` 同步归零并跳过补间与退场克隆，移动抽屉立即关闭，涟漪保留静态按下状态。菜单反转时先记下当帧的缩放、透明度与锚点，再测量未缩放的布局盒。退场等待自身淡出结束，忽略子元素冒泡和缩放动画的结束事件。超时、重开及卸载也必须能清理旧节点。
+滑块跟手。涟漪半径按 FastOutSlowIn 扩张，圆心匀速移动，两者均为 225ms。透明度在 75ms 内淡入，提前松手会立刻达到目标透明度，等半径扩张完成再用 150ms 淡出。集市安装进度在 10% 至 95% 之间每秒移动一个波长，振幅进入和退出各用 500ms。减少动态时保留静态按压反馈与进度波形。
 
-弹簧参数以 [AGENTS.md](../AGENTS.md) 的 Expressive 表为准。CSS 使用采样的 `linear()`。数据库切换时宿主会替换视图头部，插件用临时 WAAPI 指示条衔接，在当前数据库内查找替换节点。几何共用 `--ts-tab-indicator-height`、`-inset`、`-min-width`，依次为 3、16、24px。其他主题缺少变量时使用插件默认值。切换结束、取消或超时都要恢复原有指示条。
+插件统一解析秒、毫秒和零时长。零时长直接完成，缺失或非法值才使用兜底。减少动态时主题将各档 `-duration`（含自定义的 `layout-spatial`）归零。插件 `motionTiming` 同步归零并跳过补间与退场克隆，移动抽屉立即关闭。
+
+菜单、子菜单、类菜单浮层和取色面板反向时先记下缩放、透明度与锚点，再测量未缩放的布局盒。使用内置 FastSpatial 时，缩放会接续当前速度。退场等待自身淡出结束，忽略子元素冒泡和缩放动画的结束事件。超时、重开及卸载也必须清理旧节点。
+
+弹簧参数以 [AGENTS.md](../AGENTS.md) 的 Expressive 表为准。CSS 使用采样的 `linear()`。数据库切换时宿主会替换视图头部，插件按数据库实例各自维护临时 WAAPI 指示条，在当前数据库内查找替换节点。几何共用 `--ts-tab-indicator-height`、`-inset`、`-min-width`，依次为 3、16、24px。其他主题缺少变量时使用插件默认值。切换结束、取消或超时都要恢复原有指示条。
+
+指示条与集市预览中途改目标时，先复制当前帧再取消旧动画。使用内置 DefaultSpatial 时，从所在采样区间的斜率估计初速度，按剩余位移重新采样。指示条的位置与宽度可分别继承速度。预览的缩放和裁剪共用进度，底色从当前颜色单调过渡。主题覆盖时长或曲线时，直接沿用主题时序。
+
+## Chrome 文档页签开合
+
+启用 Chrome 页签样式和「页签开合动画优化」时，插件 `src/features/tab-bar/tab-anim.ts` 按 Chromium 的**页签槽位**动画处理单个文档页签的宽度和间距。该曲线起步快、末端减速且无过冲。不要用 M3 弹簧或页签标题的缓动替换它。侧窗推动整个页签栏让位时使用 `layout-spatial`，普通页签与数据库选中指示条使用 `default-spatial`。
+
+以 Chromium 140.0.7339.80 为基准，[TabContainerImpl::AnimateViewTo](https://github.com/chromium/chromium/blob/140.0.7339.80/chrome/browser/ui/views/tabs/tab_container_impl.cc#L1193-L1200) 为槽位设置 200ms，[BoundsAnimator](https://github.com/chromium/chromium/blob/140.0.7339.80/ui/views/animation/bounds_animator.h#L205-L207) 默认采用 [Tween::EASE_OUT](https://github.com/chromium/chromium/blob/140.0.7339.80/ui/gfx/animation/tween.cc#L65-L66)。其进度为 `1 - (1 - t)²`，等价于控制点为 `(1/3, 2/3)`、`(2/3, 1)` 的三次贝塞尔曲线。时间过半时已完成 75% 的位移。
+
+- 展开从首个可绘制帧起播放完整的 200ms。思源关闭时会在 200ms 后移除节点，因此仅收起需要扣除等待首帧的时间。
+- 展开时以实测槽位宽度为 `max-width` 的终点，保留 flex 收缩能力。顶栏临时增加按钮时，页签可以随可用空间收窄。收起时直接从当前宽度减到零，同时消除间距。
+- 展开中提前关闭时，从当帧的宽度、间距和两侧透明度继续，不再为已关闭的页签创建编辑器。
+- 启用「减少动态」时直接完成开合，编辑器无需等待。插件回归测试 `tests/features/tab-anim.test.ts` 检查主题改写时序、快速关闭和减少动态这三种情况。
 
 ## 停靠栏过渡
 

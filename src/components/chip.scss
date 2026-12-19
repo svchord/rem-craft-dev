@@ -202,26 +202,16 @@
     }
   }
 
-  /*
-   * 选中态的勾是 leading icon，按 M3 该贴到紧凑档内距（8dp 降一档 4dp）。
-   * 勾是 ::after 伪元素，:has() 判断不到它，但选中态本身就有明确的类名/属性，
-   * 直接改内距即可，不需要 :has。未选中时内距仍是常规档。
-   */
   &--current {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0 pl-sm);
+    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0);
   }
 
-  &[aria-pressed='true'] {
-    @apply opt:style:m3:(pl-sm);
-  }
-
-  /*
-   * 未选中时宽度为 0 但仍是 flex item，会白吃一个 gap，用等于 gap 的负 margin 抵消。
-   * 桌面 gap 4dp、移动端 8dp，所以负 margin 跟随 --chip-gap 而不是写死。
-   */
+  /* 勾与普通图标共用左侧偏移。收起时抵消偏移和 gap，保持容器内距不变，
+     否则切换首帧文字会先反向跳动，再跟着勾展开。 */
   &::after {
     @apply opt:style:m3:(
-      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0 ml-[0px] mr-[calc(-1*var(--chip-gap))]
+      content-[''] order-[-1] block h-[18px] w-[0px] shrink-0
+      ml-[var(--chip-icon-inset)] mr-[calc(-1*var(--chip-gap)-var(--chip-icon-inset))]
       bg-current opacity-0
       [mask-image:var(--chip-checkmark)] [-webkit-mask-image:var(--chip-checkmark)]
       [mask-size:18px_18px] [-webkit-mask-size:18px_18px]
@@ -283,7 +273,6 @@
    * 这里不能用 opt: 变体——它自带 :root 前缀，会和外面手写的 :root 叠成两层。
    */
   @include platform.m3-mobile-only {
-    --chip-gap: 8px;
     --chip-icon-inset: -8px;
 
     @apply h-[32px] gap-sm rounded-sm px-lg text-label-large tracking-[0.00625rem];
@@ -302,13 +291,6 @@
 
     &--list {
       @apply h-[24px] w-[24px] rounded-xs px-[0px];
-    }
-
-    /* 选中态的勾是 leading icon，贴到 8dp。放在所有档位之后，
-       否则会被 --middle / --small 的内距覆盖。 */
-    &--current,
-    &[aria-pressed='true'] {
-      @apply pl-sm;
     }
   }
 

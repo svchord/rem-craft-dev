@@ -53,6 +53,14 @@ it('布局几何改用不过冲的自定义临界阻尼弹簧，浮动位移仍�
 
 it('Chip 勾选和取消的尺寸、透明度分别选用对应曲线', () => {
   const off = m3('.b3-chip::after');
+  expect(off.get('margin-left')).toBe('var(--chip-icon-inset)');
+  expect(off.get('margin-right')).toBe('calc(-1 * var(--chip-gap) - var(--chip-icon-inset))');
+  for (const rule of rules) {
+    if (rule.selectors.some((s) => /\.b3-chip(?:--current|\[aria-pressed=.+?\])$/.test(s)))
+      rule.walkDecls(/^padding(?:-left|-inline)?$/, (decl) => {
+        throw new Error('Chip 选中态不应改变容器内距 ' + decl.toString());
+      });
+  }
   expect(off.get('--chip-size-motion')).toBe('var(--ts-motion-default-effects)');
   expect(off.get('--chip-fade-motion')).toBe('var(--ts-motion-fast-effects)');
   expect(off.get('transition')).toContain('opacity var(--chip-fade-motion)');

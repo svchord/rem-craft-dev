@@ -1,14 +1,10 @@
+@use '../../mixins/platform';
 @use './common' as common;
 @use '../../mixins/button-group' as button-group;
 @use '../../mixins/list' as list;
 
 .b3-dialog[data-theme-dialog-id='data-history'] {
   @include common.panel;
-
-  /* 数据历史和设置弹窗共用设置菜单的页面底色；白卡靠 tone 分层。 */
-  > .b3-dialog__container {
-    @apply opt:style:m3:(bg-surface-container);
-  }
 
   /* 页签条和下面内容卡片对齐：卡片左右缩进 24px（.b3-list 的 margin），
      页签条补同样的 24px，第一个页签的点击区和卡片左缘对齐。 */
@@ -24,10 +20,19 @@
     @apply opt:style:m3:(m-[16px_24px_24px] box-border rounded-lg-inc important-px-[8px] important-py-[12px]);
   }
 
-  .history__repo[data-type='doc'] {
-    @include list.m3-list;
-    @apply opt:style:m3:(p-[16px_24px_24px] box-border);
+  /* 三个面板已有宿主纵向 flex 布局。 */
+  .history__repo[data-type='doc'],
+  .history__repo.history__snapshots,
+  .history__repo.history__snapshots--plugins .history__plugin-panel {
+    @include list.m3-list($axis: null);
+  }
 
+  .history__repo[data-type='doc'],
+  .history__repo.history__snapshots {
+    @apply opt:style:m3:(p-[16px_24px_24px]);
+  }
+
+  .history__repo[data-type='doc'] {
     > .history__action {
       @include list.m3-list-card;
       @include list.m3-list-card-start;
@@ -45,17 +50,19 @@
       .b3-button[data-type='jumpHistoryPage'] {
         @apply opt:style:m3:(h-[32px] min-h-[32px] min-w-[64px] rounded-sm px-md text-on-surface);
 
-        /* ripple 存在时让位给它的 ::before，否则叠成两层。 */
-        &:hover:not(:disabled):not(.theme-ripple-host) {
-          background-color: color-mix(in oklab, currentColor 8%, transparent);
-        }
+        @include platform.m3-only {
+          /* ripple 存在时让位给它的 ::before，否则叠成两层。 */
+          &:hover:not(:disabled):not(.theme-ripple-host) {
+            background-color: color-mix(in oklab, currentColor 8%, transparent);
+          }
 
-        &:focus-visible:not(:disabled) {
-          background-color: color-mix(in oklab, currentColor 10%, transparent);
-        }
+          &:focus-visible:not(:disabled) {
+            background-color: color-mix(in oklab, currentColor 10%, transparent);
+          }
 
-        &:active:not(:disabled):not(.theme-ripple-host) {
-          background-color: color-mix(in oklab, currentColor 10%, transparent);
+          &:active:not(:disabled):not(.theme-ripple-host) {
+            background-color: color-mix(in oklab, currentColor 10%, transparent);
+          }
         }
       }
 
@@ -72,30 +79,30 @@
       }
 
       .fn__space {
-        @apply hidden;
+        @apply opt:style:m3:(hidden);
       }
 
       .b3-button,
       .b3-select,
       .b3-form__icon {
-        @apply shrink-0 whitespace-nowrap;
+        @apply opt:style:m3:(shrink-0 whitespace-nowrap);
       }
 
       .b3-button {
-        @apply min-w-[64px];
+        @apply opt:style:m3:(min-w-[64px]);
       }
 
       .b3-form__icon,
       .b3-form__icon .b3-text-field {
-        @apply w-[178px];
+        @apply opt:style:m3:(w-[178px]);
       }
 
       .b3-select.fn__size200 {
-        @apply w-[140px];
+        @apply opt:style:m3:(w-[140px]);
       }
 
       .b3-select.fn__size200:first-of-type {
-        @apply w-[120px];
+        @apply opt:style:m3:(w-[120px]);
       }
     }
 
@@ -108,7 +115,7 @@
        * 右栏在 DOM 里排在热区之后、又是静态定位，会盖掉热区右侧 3px，
        * 只留 2px 能命中；抬一层把整个 5px 还给拖拽。 */
       > .history__resize {
-        @apply opt:style:m3:(relative z-1 w-[5px] ml-[-2px] mr-[-5px] shadow-none);
+        @apply opt:style:m3:(relative z-1 mr-[-5px] shadow-none);
       }
 
       /* 两栏是同一张卡片被 2dp 竖缝切成的两段：贴缝的三面都按段内 4dp，
@@ -132,8 +139,7 @@
   }
 
   .history__repo.history__snapshots {
-    @include list.m3-list;
-    @apply opt:style:m3:(box-border p-[16px_24px_24px] overflow-hidden important-h-auto min-h-[0px] self-stretch);
+    @apply opt:style:m3:(overflow-hidden important-h-auto self-stretch);
 
     > .history__snapshot-toolbar:first-child {
       @include list.m3-list-card;
@@ -180,20 +186,22 @@
     }
 
     .history__snapshot-toolbar[data-role='date-range'] {
-      @include button-group.connected-group(
-        $items:
-          "> button[data-action='normal'], > button[data-action='tagged'], > button[data-action='plugin-snapshots']",
-        $first: "> button[data-action='normal']",
-        $last: "> button[data-action='plugin-snapshots']",
-        $selected: "> button[data-action][aria-pressed='true']"
-      );
+      @include platform.m3-only {
+        @include button-group.connected-group(
+          $items:
+            "> button[data-action='normal'], > button[data-action='tagged'], > button[data-action='plugin-snapshots']",
+          $first: "> button[data-action='normal']",
+          $last: "> button[data-action='plugin-snapshots']",
+          $selected: "> button[data-action][aria-pressed='true']"
+        );
 
-      > button[data-action][aria-pressed='true'] {
-        @apply bg-primary text-on-primary;
-      }
+        > button[data-action][aria-pressed='true'] {
+          @apply bg-primary text-on-primary;
+        }
 
-      > button[data-action][aria-pressed='false'] {
-        @apply bg-surface-container text-on-surface-variant;
+        > button[data-action][aria-pressed='false'] {
+          @apply bg-surface-container text-on-surface-variant;
+        }
       }
     }
 
@@ -201,7 +209,7 @@
     .history__snapshot-heading,
     .history__action,
     .history__snapshot-footer {
-      border-width: 0 !important;
+      @apply opt:style:m3:(important-border-0);
     }
 
     .history__snapshot-heading {
@@ -211,11 +219,6 @@
   }
 
   .history__repo.history__snapshots--plugins {
-    .history__plugin-panel {
-      @include list.m3-list;
-      @apply opt:style:m3:(min-h-[0px]);
-    }
-
     .history__plugin-panel > .history__snapshot-toolbar:first-child {
       @include list.m3-list-card;
       @include list.m3-list-item-padding($important: true);
@@ -226,7 +229,7 @@
       @include list.m3-list-card;
       @include list.m3-list-item-padding($important: true);
       @include list.m3-list-card-end($important: true);
-      @apply opt:style:m3:(flex flex-col min-h-[0px]);
+      @apply opt:style:m3:(flex-col);
     }
   }
 }

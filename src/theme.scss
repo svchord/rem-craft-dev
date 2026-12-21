@@ -1,20 +1,15 @@
 /* 唯一入口：@use 顺序即层级，不得调整。 */
 
 @use 'foundation/un-baseline';
-@use 'tokens/material';
-@use 'tokens/derived';
-@use 'tokens/extend';
-@use 'tokens/bridge';
-@use 'tokens/host';
-
+@use 'tokens/m3';
 @use 'tokens/fluent';
 @use 'tokens/shadcn';
+@use 'bridge';
 
 @use 'components/menu';
 @use 'components/dialog' as dialog;
 @use 'components/card';
 @use 'components/dock';
-@use 'components/app-background';
 @use 'components/toolbar';
 @use 'components/tab-bar';
 @use 'components/mobile';

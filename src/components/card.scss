@@ -6,13 +6,8 @@
  */
 .config__tab-container[data-name='bazaar'],
 .config__tab-container[data-name='assets'] {
-  .b3-card {
-    /* list item 卡：白卡靠页面底色分层，不要边框和阴影。 */
-    @apply opt:style:m3:(rounded-xs bg-surface-bright shadow-none);
-
-    &:focus-visible {
-      @apply opt:style:m3:(outline outline-[3px] outline-offset-[2px] outline-secondary);
-    }
+  .b3-card:focus-visible {
+    @apply opt:style:m3:(outline outline-[3px] outline-offset-[2px] outline-secondary);
   }
 
   .b3-card__img {
@@ -20,7 +15,7 @@
 
     img,
     span {
-      @apply opt:style:m3:(h-full w-full rounded-sm object-contain);
+      @apply opt:style:m3:(h-full w-full object-contain);
     }
   }
 
@@ -33,8 +28,7 @@
   }
 
   .b3-card__desc {
-    @apply opt:style:m3:(text-body-medium font-regular text-on-surface-variant mt-xs max-h-[40px]);
-    -webkit-line-clamp: 2;
+    @apply opt:style:m3:(text-body-medium font-regular mt-xs max-h-[40px] [-webkit-line-clamp:2]);
   }
 
   .b3-card__actions {
@@ -43,16 +37,16 @@
     /* 宿主在按钮之间插了 4/8px 占位；间距统一交给 gap，否则点赞和弃用 chip 会多出一段。 */
     > .fn__space,
     > .fn__space--small {
-      @apply hidden;
+      @apply opt:style:m3:(hidden);
     }
   }
 
   /* 已下载卡片的动作行：左侧操作、右侧开关，避免所有图标挤在右下角。 */
   .b3-card__actions--right {
-    @apply opt:style:m3:(justify-start p-[8px_16px_16px_10px]);
+    @apply opt:style:m3:(justify-start);
 
     .b3-switch {
-      @apply ml-auto;
+      @apply opt:style:m3:(ml-auto);
     }
   }
 
@@ -69,10 +63,9 @@
   }
 
   .b3-card--current {
-    @apply opt:style:m3:(rounded-lg bg-secondary-container text-on-secondary-container);
+    @apply opt:style:m3:(text-on-secondary-container);
 
     .b3-card__info,
-    .b3-card__desc,
     .b3-card__actions {
       @apply opt:style:m3:(text-on-secondary-container);
     }

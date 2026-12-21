@@ -2,7 +2,7 @@ import { readFileSync, globSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, presetIcons, presetWind3, transformerDirectives, transformerVariantGroup } from 'unocss';
 import { theme } from './unocss/theme';
-import { options } from './unocss/options';
+import { options, optionSelector, styleNames } from './unocss/options';
 import { dimensionVariant } from './unocss/variants';
 
 /* UnoCSS 构建期生成器：theme key 全部来自 --rc-* 契约。 */
@@ -30,10 +30,14 @@ export default defineConfig({
 // UnoCSS 会静默忽略无法识别的变体，必须在编译前报告路径。
 for (const file of globSync('src/**/*.{scss,css}')) {
   const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-  for (const [, chain] of source.matchAll(/opt:((?:[a-z0-9-]+:[a-z0-9-]+:)+)/g)) {
-    for (const [, name] of chain.matchAll(/([a-z0-9-]+):[a-z0-9-]+:/g)) {
+  for (const [, chain] of source.matchAll(/opt:((?:[a-z0-9-]+:[a-z0-9+-]+:)+)/g)) {
+    for (const [, name, value] of chain.matchAll(/([a-z0-9-]+):([a-z0-9+-]+):/g)) {
       if (name === 'body' || name === 'platform') break;
-      if (!Object.hasOwn(options, name)) throw new Error(file + ' 中的 opt:' + name + ' 未登记');
+      try {
+        optionSelector(name, value);
+      } catch (error) {
+        throw new Error(file + ' 中的 opt:' + chain + ' 无效', { cause: error });
+      }
     }
   }
 }
@@ -59,6 +63,11 @@ function assertConfigAgrees(): void {
         const name = rule['name'].replace(/^data-rc-/, '');
         if (!rule['name'].startsWith('data-rc-')) continue;
         if (options[name]?.attribute !== rule['name']) throw new Error('未登记主题属性 ' + rule['name']);
+        if (name === 'style' && Array.isArray(item.options)) {
+          for (const choice of item.options) {
+            if (!styleNames.includes(choice.value)) throw new Error('未登记主题风格 ' + choice.value);
+          }
+        }
         const value = item['type'] === 'switch' ? (item['default'] ? 'on' : 'off') : item['default'];
         if (value !== options[name].absent) {
           throw new Error(

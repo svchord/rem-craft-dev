@@ -1,3 +1,5 @@
 .rc-fixture {
   @apply bg-surface text-on-surface shadow-level1 rounded-md p-md text-body-large hover:bg-surface-container;
+  @apply opt:style:m3+fluent:(flex text-primary);
+  @apply opt:style:m3+fluent+shadcn:side-merge:on:platform:mobile:body:merged:(gap-[8px] p-[16px]);
 }

@@ -1,0 +1,214 @@
+# 思源 3.9.0。已声明的 --b3-* 和 --sidebar-width 由审计器单独检查。
+# root / local 为宿主声明位置，ref 仅在宿主静态 CSS 的 var() 中引用。
+# direct 为主题值，mirror 为显式保留的宿主映射，input 由宿主数据、系统或运行时控制。
+
+# 仅引用 · 编辑、排版与拖放
+ref direct --agent-code-pad
+ref direct --b3-font-size-small
+ref direct --tabs-border-left-width
+ref direct --tabs-border-right-width
+ref direct --tabs-border-top-width
+ref input --agent-session-viewport-height
+ref input --ai-editor-keyboard-offset
+ref input --b3-font-weight-editor-code
+ref input --b3-table-frame-clip
+ref input --b3-table-frame-height
+ref input --b3-table-frame-left
+ref input --b3-table-frame-top
+ref input --b3-table-frame-width
+ref input --b3-width-protyle-wysiwyg
+ref input --drag-base-bg
+ref input --drag-guides
+ref input --drag-indent
+ref input --drag-line-bg
+ref input --drag-line-left
+ref input --file-tree-depth
+ref input --mindmap-grid-dot
+ref input --mindmap-grid-half-step
+ref input --mindmap-grid-stroke
+ref input --mindmap-grid-x
+ref input --mindmap-grid-y
+ref input --mindmap-palette-columns
+ref input --mindmap-toolbar-columns
+ref input --mindmap-view-print-height
+ref input --protyle-image-font-size
+ref mirror --b3-font-family-editor-code
+ref mirror --b3-font-family-emoji-file-tree
+ref mirror --mindmap-node-line-color
+ref mirror --tabs-border-top-left-radius
+ref mirror --tabs-border-top-right-radius
+
+# 仅引用 · 加载与进度
+ref direct --b3-loading-color
+ref direct --b3-loading-duration
+ref direct --b3-loading-width
+ref input --b3-loading-size
+ref input --b3-progress
+
+# 仅引用 · 平台、窗口与菜单
+ref direct --b3-body-background-gradient
+ref input --android-navigation-bar-height
+ref input --b3-dock-background-y
+ref input --b3-dock-right-width
+ref input --b3-menu-items-max-height
+ref input --b3-menu-sheet-bottom
+ref input --b3-toolbar-drag-left
+ref input --b3-toolbar-drag-right
+ref input --harmony-window-controls-bottom
+ref input --harmony-window-controls-inset
+ref input --ios-window-controls-height
+ref input --ios-window-controls-left
+ref input --ios-window-controls-right
+ref input --ios-window-safe-bottom
+ref input --ios-window-safe-top
+ref input --mobile-bar-opacity
+ref input --mobile-bar-translate-y
+ref input --mobile-video-max-height
+ref input --nav-gap
+ref input --nav-opacity
+ref input --nav-scale
+ref direct --b3-phone-window-edge-color
+ref mirror --settings-window-title-inset
+
+# 仅引用 · 闪卡
+ref input --card-bar
+ref input --card-calendar-width
+ref input --card-image-height
+ref input --card-image-tools-width
+ref input --card-progress
+ref input --flashcard-column-difficulty
+ref input --flashcard-column-due
+ref input --flashcard-column-flag
+ref input --flashcard-column-front
+ref input --flashcard-column-interval
+ref input --flashcard-column-kind
+ref input --flashcard-column-priority
+ref input --flashcard-column-reps
+ref input --flashcard-column-stability
+ref input --flashcard-column-status
+ref input --flashcard-column-tags
+ref input --flashcard-management-columns
+ref input --flashcard-management-width
+
+# 仅引用 · 数据库
+ref input --av-automation-max-height
+ref input --av-calendar-saturday
+ref input --av-calendar-sunday
+ref input --av-field-order
+ref input --av-fixed-scroll-left
+ref input --b3-av-card-aspect-ratio
+ref input --b3-av-item-opacity
+ref input --b3-av-kanban-background
+ref input --b3-av-kanban-drag-height
+ref input --b3-database-attr-column-flow
+ref input --b3-database-attr-columns
+ref mirror --b3-av-calendar-background
+ref mirror --b3-av-calendar-weekend-background
+ref mirror --b3-av-cell-background
+ref mirror --b3-av-item-background
+
+# 仅引用 · PDF 阅读器与批注
+ref direct --loading-icon
+ref direct --main-color
+ref input --comb-offset
+ref input --pdf-maximized-top
+ref input --progressBar-percent
+ref input --thumbnail-height
+ref input --thumbnail-width
+
+# 已声明 · 编辑器和任务标记
+local direct --protyle-resize-bottom-height
+local direct --protyle-resize-corner-size
+local direct --protyle-resize-side-length
+local direct --protyle-video-resize-gutter
+local input --task-character
+local input --task-character-offset
+local input --task-icon
+local input --task-marker
+local mirror --protyle-ref-line-color
+local mirror --protyle-resize-side-height
+
+# 已声明 · 表情和密码强度
+local mirror --emojis-background
+local mirror --password-strength-color
+
+# 已声明 · 闪卡
+local direct --card-compact-sidebar
+local direct --card-image-dialog-height
+local direct --card-image-dialog-width
+local direct --card-inline-padding-left
+local direct --card-inline-padding-right
+local mirror --card-management-prompt-height
+local mirror --card-state-color
+local mirror --card-status-color
+local mirror --flashcard-management-surface
+
+# 已声明 · 数据库
+local direct --av-attribute-line-height
+local direct --av-calendar-week-width
+
+# 已声明 · 思维导图
+local direct --mindmap-node-semantic-color
+local direct --mindmap-node-text-color
+local direct --mindmap-view-height
+
+# 已声明 · 文档树
+local direct --file-tree-indent
+local direct --file-tree-toggle-padding
+local direct --file-tree-toggle-size
+local mirror --file-action-offset
+local mirror --file-toggle-width
+local mirror --file-tree-toggle-left
+
+# 已声明 · 移动端和窗口
+local direct --android-navigation-overlay
+local direct --mobile-bottom-bar-gap
+local direct --mobile-bottom-bar-height
+local direct --mobile-breadcrumb-height
+local direct --mobile-status-height
+local direct --mobile-top-safe-area
+local direct --mobile-topbar-height
+local mirror --harmony-window-top-row-height
+local mirror --mobile-bottom-bar-bottom
+local mirror --mobile-bottom-bar-offset
+local mirror --mobile-bottom-bar-safe-area
+
+# 已声明 · PDF 阅读器与批注
+local direct --annotation-unfocused-field-background
+local direct --annotation-unfocused-field-filter
+local direct --highlight-bg-color
+local direct --highlight-selected-bg-color
+local direct --input-disabled-border-color
+local direct --input-focus-border-color
+local direct --input-focus-outline
+local direct --input-hover-border-color
+local direct --input-unfocused-border-color
+local direct --link-outline
+local direct --scale-select-width
+local input --comb-width
+local input --font-height
+local input --hcm-highlight-filter
+local input --hcm-highlight-selected-filter
+local input --min-font-size
+local input --page-bg-color
+local input --rotate
+local input --scale-factor
+local input --scale-round-x
+local input --scale-round-y
+local input --scale-x
+local input --user-unit
+local mirror --comb-letter-spacing
+local mirror --highlight-backdrop-filter
+local mirror --highlight-selected-backdrop-filter
+local mirror --min-font-size-inv
+local mirror --pdf-annotation-color
+local mirror --text-scale-factor
+local mirror --total-scale-factor
+root direct --loading-icon-delay
+root direct --page-border
+root direct --page-margin
+root direct --pdfViewer-padding-bottom
+root direct --spreadHorizontalWrapped-margin-LR
+root direct --xfa-focus-outline
+root direct --xfa-unfocused-field-background
+root input --viewer-container-height

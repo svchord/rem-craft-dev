@@ -1,6 +1,6 @@
 @use '../mixins/platform' as platform;
 
-:root {
+@include platform.m3-only {
   --ts-tab-indicator-height: 3px;
   --ts-tab-indicator-inset: 16px;
   --ts-tab-indicator-min-width: 24px;
@@ -34,14 +34,8 @@
 #layouts .layout__center .layout-tab-bar:not(.protyle *) .item--focus {
   @apply opt:style:m3:body:not-merged:(outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]);
 
-  /* 宿主的 .item 是 transition: var(--b3-transition)，而 --b3-transition 的值是
-   * "all .2s ..."——transition-property 为 all，outline-width 和 outline-style
-   * 也会跟着渐变。选中切换时 0px none → 1px solid 要插值，中途渲染出半透明的
-   * 描边，看起来就是点一下闪一圈黑。把 outline 从过渡里摘掉，让它瞬间到位。
-   * 保留 background-color / color：状态层的渐变是想要的。
-   * max-width 必须留在列表里：宿主的关闭动画就是它，漏掉的话关掉插件动画后
-   * 「关闭当前聚焦的页签」会变成瞬断，其它页签却还有挤压。 */
-  transition-property: background-color, color, max-width;
+  /* 宿主默认过渡所有属性，选中时轮廓渐变会闪黑。保留 max-width 供原生关闭动画收拢页签。 */
+  @apply opt:style:m3:([transition-property:background-color,color,max-width]);
 }
 
 /*
@@ -63,20 +57,25 @@
 .layout-tab-bar:not(#layouts .layout-tab-bar),
 .protyle .layout-tab-bar {
   /* M3 tabs 容器不留水平内边距，16dp 在 tab 自己身上。 */
-  @apply opt:style:m3:(box-border mx-[0px] my-[0px] flex h-[49px] items-end bg-transparent px-[0px] py-[0px] border-b border-outline-variant relative justify-start);
+  @apply opt:style:m3:(box-border mr-[0px] my-[0px] flex h-[49px] items-end bg-transparent px-[0px] py-[0px] justify-start);
+
+  &:not(.layout-tab-bar--readonly) {
+    @apply opt:style:m3:(ml-[0px]);
+  }
+
   /* anchor-* 只能写原生：任意值语法会把 --tab-active 改写成 var(--tab-active)，指向一个不存在的变量。
    * 底部指示器用 anchor positioning 锚定当前 tab，作用域收在条子内。 */
-  anchor-scope: --tab-active;
+  @include platform.m3-only {
+    anchor-scope: --tab-active;
+  }
 
   /* M3 primary tab comp token：容器 48、左右 padding 16、label title-small 14/20 500。 */
   .item {
-    @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
-
     /* 内容（图标 + 标签）整体居中：M3 的 tab 标签在页签里居中，不是靠左。
        页签按内容撑开，指示条才能真正等于内容宽；宿主有些弹窗会给 .item 写内联
        min-width（数据历史就是 160px），会把页签撑宽、指示条跟着变长，这里用
        !important 压掉——内联样式只有 !important 能盖。 */
-    @apply opt:style:m3:(mx-[0px] my-[0px] h-[48px] min-h-[48px] rounded-none bg-transparent px-[var(--ts-tab-indicator-inset)] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] max-w-[264px] justify-center important-min-w-[0px]);
+    @apply opt:style:m3:(h-[48px] bg-transparent px-[var(--ts-tab-indicator-inset)] text-title-small font-medium text-on-surface-variant flex-[0_0_auto] max-w-[264px] justify-center important-min-w-[0px]);
 
     /*
      * 状态层：未选中 hover 是 on-surface 8%，pressed 是 primary 12%。
@@ -97,9 +96,11 @@
 
     /* 选中态：primary 文字；状态层用 primary（hover 8% / pressed 12%），并清掉宿主的底色和内描边。 */
     &--focus {
-      @apply opt:style:m3:(bg-transparent text-primary shadow-none [transition:color_var(--ts-motion-default-effects),background-color_var(--ts-motion-fast-effects)]);
+      @apply opt:style:m3:(bg-transparent text-primary shadow-none);
       /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
-      anchor-name: --tab-active;
+      @include platform.m3-only {
+        anchor-name: --tab-active;
+      }
 
       &:not(.theme-ripple-host):hover {
         @apply opt:style:m3:(bg-primary/8);
@@ -111,7 +112,7 @@
     }
 
     &__text {
-      @apply opt:style:m3:(px-[0px] text-center text-title-small font-medium leading-[20px]);
+      @apply opt:style:m3:(text-center text-title-small font-medium leading-[20px]);
       /* 前缀 + 标准必须分两条 @apply：同一条里 UnoCSS 合成一条规则、只留 -webkit。 */
       @apply opt:style:m3:([-webkit-mask-image:none]);
       @apply opt:style:m3:([mask-image:none]);
@@ -125,10 +126,12 @@
   &::after {
     @apply opt:style:m3:(absolute bottom-0 z-[2] h-[var(--ts-tab-indicator-height)] rounded-[var(--ts-tab-indicator-height)] bg-primary content-[''] pointer-events-none left-[calc(anchor(left)+var(--ts-tab-indicator-inset))] w-[calc(anchor-size(width)-2*var(--ts-tab-indicator-inset))] min-w-[var(--ts-tab-indicator-min-width)]);
     /* 同 anchor-scope：原生声明，任意值会被改写成 var()。 */
-    position-anchor: --tab-active;
-    transition:
-      left var(--ts-tab-indicator-duration) var(--ts-tab-indicator-easing),
-      width var(--ts-tab-indicator-duration) var(--ts-tab-indicator-easing);
+    @include platform.m3-only {
+      position-anchor: --tab-active;
+      transition:
+        left var(--ts-tab-indicator-duration) var(--ts-tab-indicator-easing),
+        width var(--ts-tab-indicator-duration) var(--ts-tab-indicator-easing);
+    }
   }
 
   /* 系统要求减少动态时，指示器直接跳位，不做滑动。 */
@@ -163,7 +166,7 @@
   }
 
   .item__graphic {
-    @apply opt:style:m3:(w-[1em] h-[1em] shrink-0 p-[0px] m-[0px]);
+    @apply opt:style:m3:(w-[1em] h-[1em] p-[0px] m-[0px]);
     @apply opt:style:m3:platform:mobile:(w-[24px] h-[24px]);
   }
 }
@@ -211,21 +214,18 @@
 
   /* 融合关闭时这条底线露出来，颜色跟分割线（.layout__resize）保持一致。 */
   @apply opt:style:m3:body:not-merged:(border-surface-container);
-}
-
-#layouts .layout__center .layout-tab-bar:not(.protyle *) {
-  @apply opt:style:m3:tab-style:classic:(items-center gap-[8px]);
+  @apply opt:style:m3:tab-style:classic:(gap-[8px]);
 
   .item:not(.item--readonly) {
-    @apply opt:style:m3:tab-style:classic:(m-[0px] h-[30px] min-h-[30px]);
+    @apply opt:style:m3:tab-style:classic:(h-[30px]);
   }
 
   .item--focus {
-    @apply opt:style:m3:tab-style:classic:(rounded-[6px] bg-surface-bright text-on-surface shadow-none);
+    @apply opt:style:m3:tab-style:classic:(bg-surface-bright text-on-surface shadow-none);
   }
 
   .item:not(.item--focus):not(.item--readonly):hover {
-    @apply opt:style:m3:tab-style:classic:(rounded-[6px] bg-on-surface/8 text-on-surface);
+    @apply opt:style:m3:tab-style:classic:(bg-on-surface/8 text-on-surface);
   }
 
   /* 右侧「+ / ˅」按钮条和页签条是兄弟节点，不是子节点。
@@ -233,11 +233,7 @@
    * 两个按钮分居两端是思源本来的排布。 */
   & + .layout-tab-bar--readonly {
     /* 右侧留出间距：页签切换按钮本来贴着条子右边缘，和 chrome 模式对齐。 */
-    @apply opt:style:m3:tab-style:classic:(ml-[0px] pr-[8px]);
-
-    .item--readonly {
-      @apply opt:style:m3:tab-style:classic:(mx-[0px] w-auto max-w-none gap-[0px]);
-    }
+    @apply opt:style:m3:tab-style:classic:(pr-[8px]);
 
     /* 按钮在 .item--readonly 里继承的是 on-surface-variant（偏灰），叠在品牌色底上
      * 发脏。原生 .block__icon:hover 用 on-surface，这里把前景色对齐过去。

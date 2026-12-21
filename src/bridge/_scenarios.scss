@@ -1,0 +1,89 @@
+@use 'metrics';
+
+/* 标题编辑器挂载完成前也会短暂使用正文的响应式宽度。 */
+@mixin rename-editor {
+  .b3-dialog[data-theme-dialog-id='rename']
+    .document-title-dialog__editor
+    .protyle-content[data-padding-mode='responsive']
+    > .protyle-wysiwyg {
+    --b3-protyle-padding-left: 0px;
+    --b3-protyle-padding-right: 0px;
+  }
+}
+
+/* 调用方提供风格和目标节点。插件会省略取默认值的属性。 */
+@mixin app-background {
+  &[data-theme-mode='light']:not([data-rc-app-background]) {
+    --b3-body-background: var(--rc-color-primary-container);
+
+    /* 这两种配色的主容器可能过暗，会淹没半透明的顶栏图标。 */
+    &[data-rc-color-scheme='fidelity'] {
+      --b3-body-background: var(--rc-color-primary-fixed);
+    }
+
+    &[data-rc-color-scheme='monochrome'] {
+      --b3-body-background: var(--rc-color-secondary-container);
+    }
+  }
+}
+
+/* 经典页签由 flex gap 提供间隔，Chrome 几何由插件接管。 */
+@mixin classic-tabs {
+  &[data-ts-tab-style='classic'] {
+    --b3-ui-tab-min-height: 30px;
+    --b3-ui-tab-margin: 0;
+    --b3-ui-tab-actions-margin-left: 0;
+
+    #layouts .layout__center .layout-tab-bar:not(.protyle *) {
+      .item--focus,
+      .item:not(.item--focus):not(.item--readonly):hover {
+        --b3-border-radius: 6px;
+      }
+    }
+  }
+}
+
+@mixin side-dividers {
+  &:not([data-rc-side-merge]) {
+    :is(.layout__dockl, .layout__center) + .layout__resize--lr {
+      --b3-layout-space: #{metrics.$divider-width};
+      --b3-layout-space-margin: 0px;
+    }
+  }
+}
+
+/* surface 直接读取根映射。其他模式的底色不能传到面板内的控件和文档。 */
+@mixin side-background {
+  &:not([data-rc-side-background]) :is(.layout__dockl, .layout__dockr) {
+    --b3-theme-background: var(--rc-color-surface-container);
+  }
+
+  &[data-rc-side-background='transparent'] :is(.layout__dockl, .layout__dockr) {
+    --b3-theme-background: transparent;
+  }
+
+  :where(.layout__dockl, .layout__dockr) > * {
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+}
+
+@mixin enhanced-slider {
+  .b3-slider.theme-slider--enhanced {
+    --b3-border-radius: 0px;
+  }
+}
+
+/* 水波纹接管指针反馈，宿主仍会切换次级按钮的两个底色。 */
+@mixin secondary-ripple {
+  &.theme-ripple-host {
+    --b3-list-hover: var(--b3-theme-surface-lighter);
+    --b3-list-icon-hover: var(--b3-theme-surface-lighter);
+  }
+}
+
+/* 插件已给该按钮挂载水波纹时，悬停和按下由它绘制，键盘焦点仍需状态层。 */
+@mixin overlay-ripple {
+  &.theme-ripple-host:not(:focus-visible) {
+    --b3-button-overlay-tint: transparent;
+  }
+}

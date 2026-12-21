@@ -5,24 +5,48 @@
  * 第三方插件自建抽屉时沿用同一套宿主类名即可，不要求它挂在 #model 下。
  */
 @use '../mixins/list' as list;
+@use '../mixins/style';
+@use '@material/web/tokens/versions/latest/sass/md-comp-app-bar-small' as app-bar;
+
+/* 两份基础 CSS 对 .toolbar 的定义不同，桌面前端也能挂载插件抽屉。 */
+@include style.only(m3) {
+  /* 非融合顶栏的高度和行高共用一个变量。行高仍跟随桌面窗口度量。 */
+  body:not(.body--toolbar-hide) :is(#menu, .side-panel--all) > .toolbar {
+    @apply h-[#{app-bar.$container-height}];
+  }
+
+  /* Windows、Linux 和移动端的宿主内距写死为 5px。 */
+  body:not(.body--mac) :is(#menu, .side-panel--all) > .toolbar {
+    @apply pl-[var(--b3-toolbar-left-mac)];
+  }
+
+  &:not([data-frontend='mobile'], [data-frontend='browser-mobile']) :is(#menu, .side-panel--all) > .toolbar {
+    @apply [background-color:var(--b3-theme-background)];
+
+    .toolbar__icon,
+    .toolbar__button {
+      @apply [border-radius:var(--b3-border-radius)];
+    }
+  }
+}
 
 #menu > .toolbar,
 .side-panel--all > .toolbar {
-  @apply opt:style:m3:(h-[64px] bg-surface-container text-on-surface border-b-0 py-[0px] pl-[max(4px,env(safe-area-inset-left))] pr-[max(4px,env(safe-area-inset-right))]);
+  @apply opt:style:m3:(text-on-surface border-b-0 py-[0px] pr-[max(4px,env(safe-area-inset-right))]);
 
   .toolbar__text {
     @apply opt:style:m3:(text-title-large font-normal text-on-surface important-pl-[16px]);
   }
 
   .toolbar__icon {
-    @apply opt:style:m3:(h-[24px] w-[24px] p-[8px] m-[4px] rounded-full text-on-surface) box-content;
+    @apply opt:style:m3:(h-[24px] w-[24px] p-[8px] m-[4px] box-content);
   }
 
   .toolbar__button {
-    @apply opt:style:m3:(h-[40px] w-[40px] m-[4px] rounded-full text-on-surface);
+    @apply opt:style:m3:(h-[40px] w-[40px] m-[4px]);
 
     svg {
-      @apply h-[24px] w-[24px];
+      @apply opt:style:m3:(h-[24px] w-[24px]);
     }
   }
 
@@ -33,37 +57,33 @@
 
     /* 放大镜走 Material Symbols（presetIcons mask 模式），颜色由 currentColor 决定。 */
     &::before {
-      @apply content-[''] absolute left-[16px] inset-y-0 my-auto h-[24px] w-[24px] pointer-events-none i-material-symbols:search text-on-surface-variant;
+      @apply opt:style:m3:(content-[''] absolute left-[16px] inset-y-0 my-auto h-[24px] w-[24px] pointer-events-none i-material-symbols:search text-on-surface-variant);
     }
 
     .b3-text-field {
-      @apply opt:style:m3:(h-[56px] w-full rounded-full bg-transparent pl-[56px] pr-lg text-body-large text-on-surface shadow-none outline-none border-0) box-border;
+      @apply opt:style:m3:(h-[56px] w-full pl-[56px] pr-lg text-body-large shadow-none outline-none);
 
       &:hover,
       &:focus {
-        @apply opt:style:m3:(bg-transparent shadow-none outline-none);
-      }
-
-      &::placeholder {
-        @apply opt:style:m3:(text-on-surface-variant);
+        @apply opt:style:m3:(shadow-none outline-none);
       }
     }
   }
 
   .toolbar__icon,
   .toolbar__button {
-    @apply [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)];
+    @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
 
     &:hover {
-      @apply bg-on-surface/8;
+      @apply opt:style:m3:(bg-on-surface/8);
     }
 
     &:active {
-      @apply bg-on-surface/10;
+      @apply opt:style:m3:(bg-on-surface/10);
     }
 
     &:focus-visible {
-      @apply outline-none ring-[3px] ring-secondary ring-offset-2;
+      @apply opt:style:m3:(outline-none ring-[3px] ring-secondary ring-offset-2);
     }
   }
 }

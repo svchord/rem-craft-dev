@@ -1,0 +1,133 @@
+@use '../mixins/style';
+
+@include style.only(m3) {
+  .config__panel,
+  .config__tab-wrap,
+  body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view {
+    --b3-theme-background: var(--rc-color-surface-container);
+  }
+
+  body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view .item__header {
+    --b3-theme-on-background: var(--rc-color-primary);
+  }
+
+  .b3-dialog__container {
+    --b3-border-radius-b: var(--rc-shape-corner-value-extra-large);
+    --b3-theme-surface: var(--rc-color-surface-container-high);
+
+    /* 这两个容器在宿主中改读 background，普通弹窗则读取 surface。 */
+    &--theme,
+    &--database-row {
+      --b3-theme-background: var(--b3-theme-surface);
+    }
+  }
+
+  .b3-dialog[data-theme-dialog-id='data-history'] > .b3-dialog__container {
+    --b3-theme-surface: var(--rc-color-surface-container);
+  }
+
+  :is([data-key='dialog-emojis'], .date-picker-dialog) .b3-dialog__container {
+    --b3-theme-surface: var(--rc-color-surface-container-low);
+    --b3-border-radius-b: var(--rc-shape-corner-value-medium);
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-dialog__container {
+    --b3-border-radius-b: var(--rc-shape-corner-extra-large-top);
+  }
+
+  .counter,
+  .protyle-attr--refcount {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-background: var(--rc-color-on-surface);
+  }
+
+  .counter,
+  .config-bazaar__update-count,
+  .av__group-counter {
+    --b3-theme-on-surface-light: var(--rc-color-on-surface);
+  }
+
+  /* 计数底色本身已包含状态层，悬停时仍要使用同一层。 */
+  .counter,
+  .protyle-attr--refcount,
+  .config-bazaar__update-count {
+    --b3-theme-surface: color-mix(
+      in oklab,
+      var(--rc-color-on-surface) calc(var(--rc-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+  }
+
+  .counter {
+    --b3-theme-background: var(--b3-theme-surface);
+    --b3-theme-background-light: var(--b3-theme-surface);
+    --b3-list-icon-hover: var(--b3-theme-surface);
+  }
+
+  .protyle-attr--refcount {
+    --b3-theme-surface-lighter: var(--b3-theme-surface);
+  }
+
+  /* 动作行上方已有 16px，正文再留 8px。 */
+  .b3-dialog[data-theme-dialog-actions='present'] .b3-dialog__content {
+    --b3-ui-dialog-content-padding: var(--rc-space-sm) var(--rc-space-xl);
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-dialog__action {
+    --b3-ui-dialog-action-padding: var(--rc-space-lg) var(--rc-space-xl)
+      max(var(--rc-space-xl), env(safe-area-inset-bottom));
+  }
+
+  .b3-dialog__progress {
+    --b3-theme-surface-lighter: var(--rc-color-surface-container);
+  }
+
+  .config__tab-container:is([data-name='bazaar'], [data-name='assets']) {
+    .b3-card {
+      /* 宿主在值后面拼接 inset，直接填 none 会使整条声明失效。 */
+      --b3-point-shadow: 0 0 transparent;
+      --b3-border-radius: var(--b3-border-radius-s);
+      --b3-theme-surface: var(--rc-color-surface-bright);
+      --b3-list-hover: var(--b3-theme-surface);
+
+      &--current {
+        --b3-border-radius: var(--rc-shape-corner-value-large);
+        --b3-theme-primary-lightest: var(--rc-color-secondary-container);
+        --b3-list-hover: var(--b3-theme-primary-lightest);
+      }
+    }
+
+    .b3-card__desc {
+      --b3-theme-on-surface: var(--rc-color-on-surface-variant);
+    }
+
+    .b3-card--current .b3-card__desc {
+      --b3-theme-on-surface: var(--rc-color-on-secondary-container);
+    }
+  }
+
+  /* 容器的映射只能影响自身。恢复规则用低特异性，让子控件的局部映射优先。 */
+  :where(.b3-dialog__container > *) {
+    --b3-border-radius-b: var(--rc-shape-corner-value-medium);
+    --b3-theme-surface: var(--rc-color-surface-container-low);
+  }
+
+  :where(
+      .b3-dialog__container--theme,
+      .b3-dialog__container--database-row,
+      .config__panel,
+      .config__tab-wrap,
+      .config-bazaar__readme.config__view
+    )
+    > * {
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  :where(.config__tab-container:is([data-name='bazaar'], [data-name='assets']) .b3-card > *) {
+    --b3-point-shadow: var(--rc-shadow-level1);
+    --b3-border-radius: var(--rc-shape-corner-value-small);
+    --b3-theme-surface: var(--rc-color-surface-container-low);
+    --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+    --b3-theme-primary-lightest: color-mix(in oklab, var(--rc-color-primary) 12%, transparent);
+  }
+}

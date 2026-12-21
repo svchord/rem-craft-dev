@@ -12,8 +12,7 @@
   /* 4 个 KPI 大数块：最高一档，圆角也取卡片档。 */
   .card__stats-kpis > div {
     @apply opt:style:m3:(
-      box-border min-h-[112px] gap-xs rounded-md border-0 p-lg
-      bg-surface-container text-on-surface
+      box-border min-h-[112px] gap-xs border-0 p-lg text-on-surface
     );
 
     dt {

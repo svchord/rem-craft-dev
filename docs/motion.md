@@ -16,9 +16,13 @@
 
 分屏嵌套方向会改变 DOM 层级。插件根据窗格顶边、容器左右边和底边与中心区边界的重合关系标记 tl、tr、bl、br。尺寸变化复用已发现的窗格，结构变化才重查。编辑器内容区的普通修改不应触发重新测量。
 
+## 加载指示器
+
+思源用同一个 `--b3-loading-duration` 控制圆环和不定进度条。[M3 默认值](../src/bridge/_m3.scss)取 Material Web 圆环的匀速旋转周期 `calc(1333ms * 360 / 306)`，约 1.568 秒。[控件映射](../src/bridge/_controls.scss)在不定进度条上改用 2 秒。两者沿用思源的循环关键帧。圆环粗细默认取进度组件令牌的 4px，小号圆环为 2px。
+
 ## 时间与曲线
 
-[主题动效变量](../src/tokens/_motion.scss) 和配套插件的 `src/features/motion.ts` 按 [2025 年 ExpressiveMotionTokens](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt) 生成六档官方弹簧，另加一档自定义的 `layout-spatial`。每档用 64 个等长区间采样，起点为 0，终点为 1。阻尼比和刚度来自 Compose，采样时长由项目选定。CSS 与 WAAPI 共用 `--ts-motion-<档位>-duration` 和 `-easing`，过渡简写可用 `--ts-motion-<档位>`。插件的低特异性默认值可由主题覆盖。两仓并排时，插件测试会逐点比对编译后的主题 CSS。
+[主题动效变量](../src/tokens/m3/_motion.scss) 和配套插件的 `src/features/motion.ts` 按 [2025 年 ExpressiveMotionTokens](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt) 生成六档官方弹簧，另加一档自定义的 `layout-spatial`。每档用 64 个等长区间采样，起点为 0，终点为 1。阻尼比和刚度来自 Compose，采样时长由项目选定。CSS 与 WAAPI 共用 `--ts-motion-<档位>-duration` 和 `-easing`，过渡简写可用 `--ts-motion-<档位>`。插件的低特异性默认值可由主题覆盖。两仓并排时，插件测试会逐点比对编译后的主题 CSS。
 
 采样窗口结束时弹簧通常还没走到 1（临界阻尼 450ms 只到 0.9985），所以每档先取窗口末端的真实值，再把整条曲线按它归一化，让末点连续为 1；不能把末点硬补成 1，否则最后 1/64 段速度突增数倍，收尾会有可见的小跳。
 

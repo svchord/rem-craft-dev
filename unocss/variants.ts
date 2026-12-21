@@ -1,4 +1,4 @@
-import { options } from './options';
+import { options, optionSelector } from './options';
 
 const platforms: Record<string, string[]> = {
   desktop: ['windows', 'linux', 'mac'],
@@ -10,7 +10,7 @@ const states: Record<string, string[]> = {
   touch: ['touch-input'],
 };
 
-const rootPrefix = new RegExp('^opt:((?:(?:' + Object.keys(options).join('|') + '):[a-z0-9-]+:)+)');
+const rootPrefix = new RegExp('^opt:((?:(?:' + Object.keys(options).join('|') + '):[a-z0-9+-]+:)+)');
 const bodyPrefix = /^(platform|body):(not-)?([a-z][a-z0-9-]*):/;
 
 // html 上的属性条件必须拼在同一个 :root 上，平台和窗口状态同属一个 body。
@@ -19,9 +19,11 @@ export function dimensionVariant(matcher: string) {
   let prefix = '';
   if (root) {
     prefix = ':root';
-    for (const [, name, value] of root[1].matchAll(/([a-z0-9-]+):([a-z0-9-]+):/g)) {
-      const { attribute, absent } = options[name];
-      prefix += absent === value ? `:not([${attribute}])` : `[${attribute}="${value}"]`;
+    const seen = new Set<string>();
+    for (const [, name, value] of root[1].matchAll(/([a-z0-9-]+):([a-z0-9+-]+):/g)) {
+      if (seen.has(name)) throw new Error('重复的选项 ' + name);
+      seen.add(name);
+      prefix += optionSelector(name, value);
     }
     matcher = matcher.slice(root[0].length);
   }

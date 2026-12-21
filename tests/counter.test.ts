@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rules } from './theme-css';
+import { rules, properties } from './theme-css';
+import { m3, shared } from './style-scope';
 
 const PREFIX = ':root:not([data-rc-style]) ';
 
@@ -51,7 +52,10 @@ describe('components / 计数徽标：叠在父底色上的透明 state layer + 
       const props = new Map([...base, ...declarations(marker)]);
       const radius =
         name === '集市更新角标' ? 'var(--rc-shape-corner-full)' : 'var(--rc-shape-corner-value-extra-small)';
-      expect(props.get('border-radius'), name).toBe(radius);
+      const actual = props.get('border-radius') ?? props.get('--b3-border-radius');
+      expect(actual === 'var(--b3-border-radius-s)' ? properties(m3).get('--b3-border-radius-s') : actual, name).toBe(
+        radius
+      );
       expect(props.get('font-size'), name).toBe('var(--rc-typescale-label-small-size)');
       expect(props.get('font-weight'), name).toBe('var(--rc-typescale-label-large-weight)');
     }
@@ -68,11 +72,15 @@ describe('components / 计数徽标：叠在父底色上的透明 state layer + 
     const base = declarations('.counter');
     for (const { name, marker } of scenes) {
       const props = new Map([...base, ...declarations(marker)]);
-      const bg = props.get('background-color') ?? '';
+      const bg = props.get('background-color') ?? props.get('--b3-theme-surface') ?? '';
       expect(bg, name).toContain('--rc-state-hover-state-layer-opacity');
-      expect(bg, name).toMatch(/transparent\)$/);
+      expect(bg, name).toMatch(/transparent\s*\)$/);
       expect(bg, name).not.toContain('--rc-color-surface-container');
-      expect(props.get('color'), name).toContain('var(--rc-color-on-surface)');
+      const ink =
+        marker === '.protyle-attr--refcount'
+          ? properties(shared).get('--b3-theme-on-surface')
+          : props.get('--b3-theme-on-surface-light');
+      expect(ink, name).toBe('var(--rc-color-on-surface)');
     }
   });
 
@@ -93,9 +101,8 @@ describe('components / 计数徽标：叠在父底色上的透明 state layer + 
       expect(declarations(marker).size, marker).toBe(0);
     }
 
-    // 宿主给列表项里的计数块另设了悬停底色，这里必须用同一条透明 state layer 盖回去。
-    const listHover = declarations('.b3-list-item .counter:hover').get('background-color') ?? '';
-    expect(listHover).toContain('--rc-state-hover-state-layer-opacity');
-    expect(listHover).toMatch(/transparent\)$/);
+    expect(declarations('.b3-list-item .counter:hover').has('background-color')).toBe(false);
+    expect(declarations('.counter').get('--b3-list-icon-hover')).toBe('var(--b3-theme-surface)');
+    expect(declarations('.protyle-attr--refcount').get('--b3-theme-surface-lighter')).toBe('var(--b3-theme-surface)');
   });
 });

@@ -21,7 +21,7 @@
 
   /* 装饰节点尚未就绪或被卸载时，保留宿主轨道、手柄和键盘焦点。 */
   &.theme-slider--enhanced {
-    @apply rounded-none bg-transparent p-[0px] [-webkit-appearance:none];
+    @apply p-[0px];
 
     /* 原生轨道让位、原生 thumb 隐藏：视觉全部由插件注入的两段元素承担。 */
     &::-webkit-slider-runnable-track {
@@ -30,9 +30,9 @@
 
     &::-webkit-slider-thumb {
       @if $vertical {
-        @apply h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] ml-[-#{$thumb-offset}];
+        @apply h-[#{$thumb-length}] w-[#{$thumb-thickness}] border-0 opacity-0 ml-[-#{$thumb-offset}];
       } @else {
-        @apply h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0 [-webkit-appearance:none] mt-[-#{$thumb-offset}];
+        @apply h-[#{$thumb-thickness}] w-[#{$thumb-length}] border-0 opacity-0 mt-[-#{$thumb-offset}];
       }
     }
 
@@ -46,9 +46,9 @@
 
     &::-moz-range-thumb {
       @if $vertical {
-        @apply h-[#{$thumb-length}] w-[#{$thumb-thickness}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0;
+        @apply h-[#{$thumb-length}] w-[#{$thumb-thickness}] opacity-0;
       } @else {
-        @apply h-[#{$thumb-thickness}] w-[#{$thumb-length}] rounded-full border-0 bg-primary shadow-none transform-none opacity-0;
+        @apply h-[#{$thumb-thickness}] w-[#{$thumb-length}] opacity-0;
       }
     }
 
@@ -70,150 +70,150 @@
   }
 }
 
-/* 两段轨道画成真实元素，才能给出 M3 的非对称圆角：外端 full、贴缝端 4dp。
- * 两段之间的空档就是手柄留白。
- * 几何全部由这里算：插件只写测量值（--slider-along / --slider-across /
- * --slider-ratio），留白、尺寸、朝向都归主题，插件不含视觉假设。
- * 变量挂在 input 的父级上，两段轨道是 input 的兄弟元素，直接继承。 */
-.b3-slider {
-  /* 沿轴几何只算一次，两段轨道和视觉 thumb 共用：插件给 --slider-along
-   * （轨道总长）和 --slider-ratio（0~1），手柄沿轴占 --slider-thumb-length，
-   * 两侧再各让 --slider-gap。用 max/min 夹住两端，避免手柄拖到尽头时算出
-   * 负宽度。定义在 input 的兄弟层而不是某一段轨道上，否则只有那一段能读到。 */
-  & ~ .theme-slider-track,
-  & ~ .theme-slider-thumb-visual {
-    --slider-center: calc((var(--slider-along, 100%) - var(--slider-thumb-length, 4px)) * var(--slider-ratio, 0));
-    --slider-seam-start: max(0px, calc(var(--slider-center) - var(--slider-gap, 0px)));
-    --slider-seam-end: min(
-      var(--slider-along, 100%),
-      calc(var(--slider-center) + var(--slider-thumb-length, 4px) + var(--slider-gap, 0px))
-    );
-  }
-
-  & ~ .theme-slider-track {
-    @apply pointer-events-none absolute;
-
-    height: var(--slider-track-height, 12px);
-
-    /* 外端用真实半高而不是 9999px。CSS 规定同一条边上两个圆角之和超过边长时，
-     * 所有圆角要乘以同一个系数；9999px 会把系数压到 ~0.0006，贴缝端的 2dp
-     * 一起被压成 0，看起来仍是直角。用半高时 6 + 6 = 12 正好等于高度，
-     * 系数为 1，2dp 才保得住。 */
-    border-radius: calc(var(--slider-track-height, 12px) / 2);
-
-    /* 贴缝端收 2dp（active-track.inner-corner-corner-size: 0 2px 2px 0）。
-     * 用物理角，避免书写方向映射歧义。纵向时贴缝端在下方。 */
-    &--active {
-      @apply bg-primary;
-
-      /* 横向：active 从 0 起，到 seam-start 止。 */
-      left: var(--slider-x, 0px);
-      top: calc(var(--slider-y, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 12px)) / 2);
-      width: var(--slider-seam-start);
-      height: var(--slider-track-height, 12px);
-
-      border-top-right-radius: 2px;
-      border-bottom-right-radius: 2px;
-    }
-
-    /* 贴缝端同样收 2dp：手柄两侧的留白是对称的，只圆一边会显得缺口偏斜。 */
-    &--inactive {
-      @apply bg-secondary-container;
-
-      /* 横向：inactive 从 seam-end 起，到轨道末端止。 */
-      left: calc(var(--slider-x, 0px) + var(--slider-seam-end));
-      top: calc(var(--slider-y, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 12px)) / 2);
-      width: max(0px, calc(var(--slider-along, 100%) - var(--slider-seam-end)));
-      height: var(--slider-track-height, 12px);
-
-      border-top-left-radius: 2px;
-      border-bottom-left-radius: 2px;
-
-      /* M3 stop-indicator：4dp 圆点，右边缘距轨道末端 4px。
-       * 移动端按 M3 原始尺寸另算，见下方 body--* 的覆盖。
-       * 画在 inactive 段上而不是独立一层：手柄拖到末端时这一段收窄到 0，
-       * 圆点跟着被裁掉，正好是「手柄盖住圆点」的效果。 */
-      background-image: radial-gradient(
-        circle closest-side,
-        var(--slider-stop-indicator-color) 0 100%,
-        transparent 100%
+@include platform.m3-only {
+  /* 两段轨道画成真实元素，才能给出 M3 的非对称圆角：外端 full、贴缝端 4dp。
+   * 两段之间的空档就是手柄留白。
+   * 几何全部由这里算：插件只写测量值（--slider-along / --slider-across /
+   * --slider-ratio），留白、尺寸、朝向都归主题，插件不含视觉假设。
+   * 变量挂在 input 的父级上，两段轨道是 input 的兄弟元素，直接继承。 */
+  .b3-slider {
+    /* 沿轴几何只算一次，两段轨道和视觉 thumb 共用：插件给 --slider-along
+     * （轨道总长）和 --slider-ratio（0~1），手柄沿轴占 --slider-thumb-length，
+     * 两侧再各让 --slider-gap。用 max/min 夹住两端，避免手柄拖到尽头时算出
+     * 负宽度。定义在 input 的兄弟层而不是某一段轨道上，否则只有那一段能读到。 */
+    & ~ .theme-slider-track,
+    & ~ .theme-slider-thumb-visual {
+      --slider-center: calc((var(--slider-along, 100%) - var(--slider-thumb-length, 4px)) * var(--slider-ratio, 0));
+      --slider-seam-start: max(0px, calc(var(--slider-center) - var(--slider-gap, 0px)));
+      --slider-seam-end: min(
+        var(--slider-along, 100%),
+        calc(var(--slider-center) + var(--slider-thumb-length, 4px) + var(--slider-gap, 0px))
       );
-      background-size: 4px 4px;
-      background-position: right 4px center;
-      background-repeat: no-repeat;
+    }
+
+    & ~ .theme-slider-track {
+      @apply pointer-events-none absolute;
+
+      height: var(--slider-track-height, 12px);
+
+      /* 外端用真实半高而不是 9999px。CSS 规定同一条边上两个圆角之和超过边长时，
+       * 所有圆角要乘以同一个系数；9999px 会把系数压到 ~0.0006，贴缝端的 2dp
+       * 一起被压成 0，看起来仍是直角。用半高时 6 + 6 = 12 正好等于高度，
+       * 系数为 1，2dp 才保得住。 */
+      border-radius: calc(var(--slider-track-height, 12px) / 2);
+
+      /* 贴缝端收 2dp（active-track.inner-corner-corner-size: 0 2px 2px 0）。
+       * 用物理角，避免书写方向映射歧义。纵向时贴缝端在下方。 */
+      &--active {
+        @apply bg-primary;
+
+        /* 横向：active 从 0 起，到 seam-start 止。 */
+        left: var(--slider-x, 0px);
+        top: calc(var(--slider-y, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 12px)) / 2);
+        width: var(--slider-seam-start);
+
+        border-top-right-radius: 2px;
+        border-bottom-right-radius: 2px;
+      }
+
+      /* 贴缝端同样收 2dp：手柄两侧的留白是对称的，只圆一边会显得缺口偏斜。 */
+      &--inactive {
+        @apply bg-secondary-container;
+
+        /* 横向：inactive 从 seam-end 起，到轨道末端止。 */
+        left: calc(var(--slider-x, 0px) + var(--slider-seam-end));
+        top: calc(var(--slider-y, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 12px)) / 2);
+        width: max(0px, calc(var(--slider-along, 100%) - var(--slider-seam-end)));
+
+        border-top-left-radius: 2px;
+        border-bottom-left-radius: 2px;
+
+        /* M3 stop-indicator：4dp 圆点，右边缘距轨道末端 4px。
+         * 移动端按 M3 原始尺寸另算，见下方 body--* 的覆盖。
+         * 画在 inactive 段上而不是独立一层：手柄拖到末端时这一段收窄到 0，
+         * 圆点跟着被裁掉，正好是「手柄盖住圆点」的效果。 */
+        background-image: radial-gradient(
+          circle closest-side,
+          var(--slider-stop-indicator-color) 0 100%,
+          transparent 100%
+        );
+        background-size: 4px 4px;
+        background-position: right 4px center;
+        background-repeat: no-repeat;
+      }
     }
   }
-}
 
-/* 动态滚动条是纵向的（两端同一套）：值往下增长，active 段从顶部起、inactive 段
- * 到底部止，所以两段的贴缝端方向相反——
- * active 外端在上、贴缝端在下；inactive 贴缝端在上、外端在下。
- * 横向那套是 active 贴缝端在右、inactive 在左，同样相反。
- * 纵向时沿轴变成 y：宽度取跨轴的 track-height，高度取沿轴算出的区间。 */
-.protyle-scroll__bar .b3-slider ~ .theme-slider-track {
-  &--active {
-    left: calc(var(--slider-x, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 16px)) / 2);
-    top: var(--slider-y, 0px);
-    width: var(--slider-track-height, 16px);
-    height: var(--slider-seam-start);
+  /* 动态滚动条是纵向的（两端同一套）：值往下增长，active 段从顶部起、inactive 段
+   * 到底部止，所以两段的贴缝端方向相反——
+   * active 外端在上、贴缝端在下；inactive 贴缝端在上、外端在下。
+   * 横向那套是 active 贴缝端在右、inactive 在左，同样相反。
+   * 纵向时沿轴变成 y：宽度取跨轴的 track-height，高度取沿轴算出的区间。 */
+  .protyle-scroll__bar .b3-slider ~ .theme-slider-track {
+    &--active {
+      left: calc(var(--slider-x, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 16px)) / 2);
+      top: var(--slider-y, 0px);
+      width: var(--slider-track-height, 16px);
+      height: var(--slider-seam-start);
 
-    border-radius: 2px;
-    border-top-left-radius: calc(var(--slider-track-height, 16px) / 2);
-    border-top-right-radius: calc(var(--slider-track-height, 16px) / 2);
+      border-radius: 2px;
+      border-top-left-radius: calc(var(--slider-track-height, 16px) / 2);
+      border-top-right-radius: calc(var(--slider-track-height, 16px) / 2);
+    }
+
+    &--inactive {
+      left: calc(var(--slider-x, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 16px)) / 2);
+      top: calc(var(--slider-y, 0px) + var(--slider-seam-end));
+      width: var(--slider-track-height, 16px);
+      height: max(0px, calc(var(--slider-along, 100%) - var(--slider-seam-end)));
+
+      border-radius: 2px;
+      border-bottom-left-radius: calc(var(--slider-track-height, 16px) / 2);
+      border-bottom-right-radius: calc(var(--slider-track-height, 16px) / 2);
+    }
   }
 
-  &--inactive {
-    left: calc(var(--slider-x, 0px) + (var(--slider-across, 0px) - var(--slider-track-height, 16px)) / 2);
-    top: calc(var(--slider-y, 0px) + var(--slider-seam-end));
-    width: var(--slider-track-height, 16px);
-    height: max(0px, calc(var(--slider-along, 100%) - var(--slider-seam-end)));
+  /* M3：按下和键盘聚焦时手柄宽度从 4dp 缩到 2dp（pressed-handle-width）。
+   * 只缩视觉层，拖动命中区不变。
+   * 横向滑块的手柄是 4 宽 44 高，宽度走 x 轴 → scaleX；
+   * 纵向滑块的手柄是 44 宽 4 高，宽度走 y 轴 → scaleY。 */
+  .b3-slider ~ .theme-slider-thumb-visual {
+    /* 形状和颜色由主题给：插件只内联布局属性，第三方想改直接覆盖这两条即可，
+     * 不需要 !important。--slider-color 是插件按 input 的 color 镜像到父级的。 */
+    border-radius: 9999px;
+    background-color: var(--slider-color, currentColor);
 
-    border-radius: 2px;
-    border-bottom-left-radius: calc(var(--slider-track-height, 16px) / 2);
-    border-bottom-right-radius: calc(var(--slider-track-height, 16px) / 2);
+    /* 手柄几何与两段轨道同一套公式，只是跨轴占满 thumb-thickness 而不是
+     * track-height。 */
+    left: calc(var(--slider-x, 0px) + var(--slider-center));
+    top: calc(var(--slider-y, 0px) + (var(--slider-across, 0px) - var(--slider-thumb-thickness, 44px)) / 2);
+    width: var(--slider-thumb-length, 4px);
+    height: var(--slider-thumb-thickness, 44px);
   }
-}
 
-/* M3：按下和键盘聚焦时手柄宽度从 4dp 缩到 2dp（pressed-handle-width）。
- * 只缩视觉层，拖动命中区不变。
- * 横向滑块的手柄是 4 宽 44 高，宽度走 x 轴 → scaleX；
- * 纵向滑块的手柄是 44 宽 4 高，宽度走 y 轴 → scaleY。 */
-.b3-slider ~ .theme-slider-thumb-visual {
-  /* 形状和颜色由主题给：插件只内联布局属性，第三方想改直接覆盖这两条即可，
-   * 不需要 !important。--slider-color 是插件按 input 的 color 镜像到父级的。 */
-  border-radius: 9999px;
-  background-color: var(--slider-color, currentColor);
+  /* 纵向滑块的手柄：沿轴是 y，跨轴是 x。 */
+  .protyle-scroll__bar .b3-slider ~ .theme-slider-thumb-visual {
+    left: calc(var(--slider-x, 0px) + (var(--slider-across, 0px) - var(--slider-thumb-thickness, 44px)) / 2);
+    top: calc(var(--slider-y, 0px) + var(--slider-center));
+    width: var(--slider-thumb-thickness, 44px);
+    height: var(--slider-thumb-length, 4px);
+  }
 
-  /* 手柄几何与两段轨道同一套公式，只是跨轴占满 thumb-thickness 而不是
-   * track-height。 */
-  left: calc(var(--slider-x, 0px) + var(--slider-center));
-  top: calc(var(--slider-y, 0px) + (var(--slider-across, 0px) - var(--slider-thumb-thickness, 44px)) / 2);
-  width: var(--slider-thumb-length, 4px);
-  height: var(--slider-thumb-thickness, 44px);
-}
+  /* 按住期间用插件挂的类名而不是 :active：触屏拖动时 :active 不可靠，
+   * 收窄会滞后或残留（松手后手柄停在 2dp）。 */
+  .b3-slider.theme-slider--dragging ~ .theme-slider-thumb-visual,
+  .b3-slider:active ~ .theme-slider-thumb-visual,
+  .b3-slider:focus-visible ~ .theme-slider-thumb-visual {
+    @apply [transform:scaleX(0.5)];
+  }
 
-/* 纵向滑块的手柄：沿轴是 y，跨轴是 x。 */
-.protyle-scroll__bar .b3-slider ~ .theme-slider-thumb-visual {
-  left: calc(var(--slider-x, 0px) + (var(--slider-across, 0px) - var(--slider-thumb-thickness, 44px)) / 2);
-  top: calc(var(--slider-y, 0px) + var(--slider-center));
-  width: var(--slider-thumb-thickness, 44px);
-  height: var(--slider-thumb-length, 4px);
-}
-
-/* 按住期间用插件挂的类名而不是 :active：触屏拖动时 :active 不可靠，
- * 收窄会滞后或残留（松手后手柄停在 2dp）。 */
-.b3-slider.theme-slider--dragging ~ .theme-slider-thumb-visual,
-.b3-slider:active ~ .theme-slider-thumb-visual,
-.b3-slider:focus-visible ~ .theme-slider-thumb-visual {
-  @apply [transform:scaleX(0.5)];
-}
-
-/* 动态滚动条没有旋转，手柄是 44 宽 4 高，收窄走 y 轴。
- * 普通滑块仍是 4 宽 44 高，走 x 轴，见上方 scaleX 那条。 */
-.protyle-scroll__bar .b3-slider.theme-slider--dragging ~ .theme-slider-thumb-visual,
-.protyle-scroll__bar .b3-slider:active ~ .theme-slider-thumb-visual,
-.protyle-scroll__bar .b3-slider:focus-visible ~ .theme-slider-thumb-visual {
-  @apply [transform:scaleY(0.5)];
+  /* 动态滚动条没有旋转，手柄是 44 宽 4 高，收窄走 y 轴。
+   * 普通滑块仍是 4 宽 44 高，走 x 轴，见上方 scaleX 那条。 */
+  .protyle-scroll__bar .b3-slider.theme-slider--dragging ~ .theme-slider-thumb-visual,
+  .protyle-scroll__bar .b3-slider:active ~ .theme-slider-thumb-visual,
+  .protyle-scroll__bar .b3-slider:focus-visible ~ .theme-slider-thumb-visual {
+    @apply [transform:scaleY(0.5)];
+  }
 }
 
 .b3-slider:not(.protyle-scroll__bar .b3-slider) {

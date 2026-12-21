@@ -1,0 +1,220 @@
+@use '../mixins/style';
+@use '../mixins/platform';
+@use 'metrics';
+@use 'scenarios';
+
+@include style.only(m3) {
+  /* 行内加粗和倾斜默认跟随正文，链接内应改为跟随链接色。 */
+  a[data-type] {
+    --b3-protyle-inline-strong-color: var(--b3-protyle-inline-link-color);
+    --b3-protyle-inline-em-color: var(--b3-protyle-inline-link-color);
+  }
+
+  .protyle-wysiwyg,
+  .b3-typography {
+    @each $group in metrics.$shared, metrics.$m3 {
+      @each $name, $value in $group {
+        --b3-ui-#{$name}: inherit;
+      }
+    }
+  }
+
+  .protyle-wysiwyg,
+  .mindmap-view {
+    --b3-task-completed-color: var(--rc-color-on-surface-variant);
+  }
+
+  .mindmap-view__node--colored {
+    --mindmap-node-semantic-color: currentColor;
+    --b3-task-completed-color: var(--mindmap-node-text-color, var(--rc-color-on-surface-variant));
+  }
+
+  .mindmap-view {
+    /* 嵌套的脑图不能继承外层节点的着色。 */
+    --mindmap-node-semantic-color: initial;
+    --mindmap-node-text-color: initial;
+
+    &--nested {
+      --mindmap-view-height: 260px;
+    }
+
+    &__node[data-mindmap-shape] {
+      --mindmap-node-line-color: var(--b3-border-color, currentColor);
+    }
+  }
+
+  /* 宿主测量完成后会在页签头内联实际边框和圆角。 */
+  :is(.protyle-wysiwyg, .b3-typography) .tabs[data-tabs-ready='true'] > .tabs-header {
+    --tabs-border-top-width: 1px;
+    --tabs-border-left-width: 1px;
+    --tabs-border-right-width: 1px;
+    --tabs-border-top-left-radius: var(--b3-border-radius);
+    --tabs-border-top-right-radius: var(--b3-border-radius);
+  }
+
+  .agent-chat__body--mirror pre {
+    --agent-code-pad: var(--rc-space-sm);
+  }
+
+  :is(.protyle-wysiwyg, .table__cell-rich) :is([data-node-id], [data-table-cell-node]),
+  .mindmap-view__content,
+  .b3-typography:is(.outline-document-title, .document-title-preview) {
+    span[data-type~='block-ref']:not(.av__celltext) {
+      --protyle-ref-line-color: var(--b3-protyle-inline-blockref-color);
+    }
+
+    span[data-type~='file-annotation-ref'] {
+      --protyle-ref-line-color: var(--b3-protyle-inline-fileref-color);
+    }
+  }
+
+  .protyle-block-resize {
+    --protyle-resize-bottom-height: var(--rc-space-md);
+    --protyle-resize-side-length: 40px;
+    --protyle-resize-corner-size: 20px;
+
+    &[data-resize-axis='width'] {
+      --protyle-resize-side-height: max(
+        0px,
+        min(var(--protyle-resize-side-length), 50%, 100% - var(--protyle-resize-corner-size))
+      );
+    }
+
+    @media (any-pointer: coarse) {
+      --protyle-resize-bottom-height: 20px;
+      --protyle-resize-side-length: 48px;
+      --protyle-resize-corner-size: 32px;
+    }
+  }
+
+  .protyle-wysiwyg [data-subtype='mermaid'] > .protyle-block-resize {
+    --protyle-resize-side-height: min(var(--protyle-resize-side-length), 50%);
+  }
+
+  :where(.protyle-wysiwyg[data-readonly='false'] [data-type='NodeVideo']:not(.mindmap-view__preview-block))
+    > .protyle-video-resize {
+    @media screen {
+      --protyle-video-resize-gutter: var(--rc-space-md);
+    }
+
+    @media (any-pointer: coarse) {
+      --protyle-video-resize-gutter: 20px;
+    }
+  }
+
+  @media screen {
+    .protyle-wysiwyg [data-type='NodeVideo'] > .iframe-content > .protyle-block-resize[data-resize-axis='width'] {
+      --protyle-resize-side-height: min(
+        var(--protyle-resize-side-length),
+        (100% - var(--protyle-resize-bottom-height)) / 2
+      );
+    }
+  }
+
+  /* 只改变预览里的字号，正文的字号由编辑器设置决定。 */
+  .card__manage-drawer-scroll > [data-card-source-preview-body] {
+    --b3-font-size-editor: var(--rc-typescale-body-medium-size);
+  }
+
+  .protyle-scroll {
+    --b3-dynamicscroll-width: 200px;
+  }
+
+  .protyle--page-scroll {
+    --b3-protyle-page-scroll-gutter: 64px;
+
+    @media (pointer: coarse) {
+      --b3-protyle-page-scroll-gutter: 88px;
+    }
+  }
+
+  .block__popover {
+    --b3-protyle-min-padding-left: 64px;
+  }
+
+  /* 左边要给块标让位。宽屏沿用编辑器的 760px 正文宽度，预览和编辑共用断点。 */
+  .protyle-content[data-padding-mode='responsive'],
+  .protyle-preview[data-padding-mode='responsive'][data-device='desktop'] {
+    > :is(.protyle-top, .protyle-wysiwyg, .sy__backlink--bottom, .b3-typography) {
+      --b3-protyle-padding-left: var(--rc-space-xl);
+      --b3-protyle-padding-right: var(--rc-space-lg);
+
+      @container protyle-padding (width > 760px) {
+        --b3-protyle-padding-left: calc(4 * var(--rc-space-xl));
+        --b3-protyle-padding-right: var(--b3-protyle-padding-left);
+      }
+    }
+
+    &:not([data-fullwidth]) > :is(.protyle-top, .protyle-wysiwyg, .sy__backlink--bottom, .b3-typography) {
+      @container protyle-padding (width > 952px) {
+        --b3-protyle-padding-left: calc((100cqi - 760px) / 2);
+      }
+
+      @container protyle-padding (width > 2280px) {
+        --b3-protyle-padding-left: calc(100cqi * 0.382 / 1.382);
+      }
+    }
+  }
+
+  @include scenarios.rename-editor;
+
+  :is(.protyle-wysiwyg, .table__cell-rich) .table:is([data-node-id], [data-table-cell-node]) {
+    /* 预览和手调高度由脚本内联到同一个节点，解除时回到固定表头或自然高度。 */
+    > div:first-child {
+      --b3-table-default-max-height: none;
+      --b3-table-max-height: var(--b3-table-default-max-height);
+      --b3-table-preview-max-height: var(--b3-table-max-height);
+    }
+
+    &[custom-pinthead='true'] > div:first-child {
+      --b3-table-default-max-height: 50dvh;
+    }
+
+    &[custom-sy-table-pin-column='true'] {
+      --b3-table-pinned-column-background: transparent;
+      --b3-table-pinned-column-header-background: var(--b3-table-even-background);
+
+      &[custom-sy-table-header-row='false'] {
+        --b3-table-pinned-column-header-background: transparent;
+      }
+
+      &[custom-sy-table-header-column='true'] {
+        --b3-table-pinned-column-background: var(--b3-table-even-background);
+        --b3-table-pinned-column-header-background: var(--b3-table-even-background);
+      }
+
+      > div:first-child > table[data-table-pinned-column-active] > thead {
+        --b3-table-pinned-column-background: var(--b3-table-pinned-column-header-background);
+      }
+    }
+  }
+
+  .protyle-wysiwyg :is(td, th) {
+    &[style*='text-align: center'],
+    &[style*='text-align: right'] {
+      --b3-table-cell-list-start: auto;
+      --b3-table-cell-list-end: auto;
+      --b3-table-cell-list-inset: 0px;
+    }
+
+    &[style*='text-align: right'] {
+      --b3-table-cell-list-end: 0;
+    }
+  }
+
+  .table[custom-pinthead='true'] table + .protyle-action__table::before {
+    --b3-table-frame-radius: var(--b3-border-radius-s);
+  }
+
+  :is(.b3-typography, .protyle-wysiwyg, .table__cell-rich, .mindmap-view__content) table {
+    @each $corner in top-left, top-right, bottom-left, bottom-right {
+      --b3-table-border-radius-#{$corner}: var(--b3-border-radius-s);
+    }
+  }
+}
+
+.protyle--page-scroll {
+  @include platform.m3-mobile-only {
+    --b3-protyle-page-scroll-gutter: 0px;
+  }
+}

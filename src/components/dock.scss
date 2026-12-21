@@ -1,14 +1,6 @@
-@use '../tokens/host';
+@use '../bridge/metrics';
 @use '../mixins/dock-side' as dock-side;
 @use '../mixins/platform' as platform;
-
-/* 侧边窗口底色：surface-container（#f0f4f9），和编辑区白色形成层级。 */
-.layout__dockl,
-.layout__dockr {
-  @apply opt:style:m3:(bg-surface-container);
-  @apply opt:style:m3:side-background:transparent:(bg-transparent);
-  @apply opt:style:m3:side-background:surface:(bg-surface-bright);
-}
 
 /* 宿主在收起开始时就隐藏面板，插件保留的面板要等宽度动画结束才能一起隐藏。 */
 .layout__dockl:not(.layout--float):not(:has(> .fn__flex-1:not(.fn__none))):not(:has(> .layout__dock-panel--kept)),
@@ -47,48 +39,28 @@
   }
 }
 
-.layout--float.layout__dockb {
-  @include platform.m3-dock-anim-only {
-    @apply rounded-md;
-  }
-}
-
 /* 停靠栏：M3 square icon button，32dp 容器 / 18dp 图标。 */
 .dock {
-  @apply opt:style:m3:(flex w-[44px] flex-col gap-md pb-xs);
+  @apply opt:style:m3:(gap-md pb-xs);
 
   &__items {
     @apply opt:style:m3:(flex flex-col gap-md);
   }
 
   &__item {
-    @apply opt:style:m3:(mx-auto my-[0px] flex h-[32px] w-[32px] items-center justify-center rounded-sm p-[0px] relative overflow-hidden [-webkit-tap-highlight-color:transparent]);
+    @apply opt:style:m3:(h-[32px] w-[32px] items-center justify-center relative overflow-hidden [-webkit-tap-highlight-color:transparent]);
 
     svg {
       @apply opt:style:m3:(h-[18px] w-[18px]);
     }
 
-    &--active,
-    &--activefocus {
-      @apply opt:style:m3:(bg-surface-bright text-on-surface);
-    }
-
     &:focus-visible {
-      @apply outline-none ring-2 ring-primary ring-offset-2;
+      @apply opt:style:m3:(outline-none ring-2 ring-primary ring-offset-2);
     }
   }
 }
 
-/*
- * 侧边窗口与内容页合并：默认开（side-merge=on）。
- * 外轮廓由 dock 与内容页拼成，接缝交给 2px 的 resize 条填色。
- */
-body.body--toolbar-hide .layout__dockl:not(.layout--float),
-body.body--toolbar-hide .layout__dockr:not(.layout--float) {
-  @apply opt:style:m3:side-merge:on:(mt-[#{host.$toolbar-height}]);
-}
-
-/* 顶栏高度由 tokens/host.scss 的 --b3-ui-* 决定，这里只做垂直居中。
+/* 顶栏高度由 bridge/_metrics.scss 的 --b3-ui-* 决定，这里只做垂直居中。
  *
  * 不要在组件层写 --b3-ui-*：宿主的 JS 只从 documentElement 读那两个变量去设
  * Electron 标题栏按钮高度，写在 #toolbar 上它读不到，原生按钮会按 32 算。 */
@@ -101,16 +73,16 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 /* 页签条定到 42：融合态要和 dock 顶部（同为 42）对齐，避免内容页顶边短 2px；
  * 非融合态保持同一个高度，顶栏不随融合开关变高矮。 */
 #layouts .layout__center .layout-tab-bar:not(.protyle *) {
-  @apply opt:style:m3:side-merge:on:(h-[#{host.$toolbar-height}]);
+  @apply opt:style:m3:side-merge:on:(h-[#{metrics.$toolbar-height}]);
 }
 
 /* 收起中的侧窗仍占宽度，外侧保留圆角，内侧和分隔条贴合。 */
 @include dock-side.dock-side-open('l') {
-  @apply opt:style:m3:side-merge:on:(important-mr-[0px] rounded-md rounded-r-none);
+  @apply opt:style:m3:side-merge:on:(important-mr-[0px] rounded-r-none);
 }
 
 @include dock-side.dock-side-open('r') {
-  @apply opt:style:m3:side-merge:on:(important-ml-[0px] rounded-md rounded-l-none);
+  @apply opt:style:m3:side-merge:on:(important-ml-[0px] rounded-l-none);
 }
 
 /* 中心区圆角无条件生效。
@@ -199,7 +171,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
   }
 
   &::before {
-    @apply opt:style:m3:side-merge:on:body:merged:(top-[#{host.$toolbar-height}]);
+    @apply opt:style:m3:side-merge:on:body:merged:(top-[#{metrics.$toolbar-height}]);
   }
 }
 
@@ -230,7 +202,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 .layout__dockl.layout__dock--resizing:not(.layout--float):has(> .fn__flex-1) + .layout__resize--lr,
 .layout__resize--lr:has(+ .layout__dockr:not(.layout--float) > .fn__flex-1:not(.fn__none)),
 .layout__resize--lr:has(+ .layout__dockr.layout__dock--resizing:not(.layout--float) > .fn__flex-1) {
-  @apply important-block;
+  @apply opt:style:m3:(important-block);
 }
 
 /* 避免快速切换时被宿主的延迟展开回调重新显示。 */
@@ -239,7 +211,7 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 .layout__resize--lr:not(:has(+ .layout__dockr > .fn__flex-1:not(.fn__none))):has(
     + .layout__dockr:not(.layout--float):not(.layout__dock--resizing)
   ) {
-  @apply important-hidden;
+  @apply opt:style:m3:(important-hidden);
 }
 
 /* 上下分屏的分割线：宿主画的是 0.5px 的 --b3-border-color，和左右分割线
@@ -247,21 +219,26 @@ body.body--toolbar-hide .layout__dockr:not(.layout--float) {
 /* 粗细也要和纵向接缝一致：那条是 2px（.layout__resize--lr 的 w-[2px]），
  * 宿主的横向分割线只有 0.5px。高度提到 2px 并重新居中（6px 的拖拽条里 top 2px）。 */
 .layout__resize:not(.layout__resize--lr)::after {
-  @apply opt:style:m3:(bg-surface-container h-[2px] top-[2px]);
+  @apply opt:style:m3:(h-[2px] top-[2px]);
 }
 
 /* 视觉缝收到 2px；左右各外扩 3px 保留 8px 拖拽热区。 */
-$divider-width: 2px;
+$divider-width: metrics.$divider-width;
 
 .layout__resize--lr {
   /* 默认整条实色：顶栏融合关闭时页签条是工具栏下面独立的一行，接缝应该一直画到顶。 */
-  @apply opt:style:m3:side-merge:on:(w-[#{$divider-width}] ml-[0px] mr-[0px] text-surface-container bg-current);
+  @apply opt:style:m3:side-merge:on:(text-surface-container bg-current);
+
+  /* 分屏等不紧邻侧窗和中心区的分隔条不读布局变量。 */
+  &:not(:is(.layout__dockl, .layout__center) + *) {
+    @apply opt:style:m3:side-merge:on:(w-[#{$divider-width}] ml-[0px] mr-[0px]);
+  }
 
   /* 融合开启时顶部那 42px 是合并后的标题行，接缝要让开——否则会在标题行里
      画出一条竖线。这个让位窗口的高度是按融合态定的，不能无条件套用，
      否则关掉融合后它会盖住整条页签栏、透出全局底色（浅蓝短竖线）。 */
   @include platform.m3-side-merge-merged {
-    @apply bg-transparent bg-[linear-gradient(to_bottom,transparent_0_#{host.$toolbar-height},currentColor_#{host.$toolbar-height})];
+    @apply bg-transparent bg-[linear-gradient(to_bottom,transparent_0_#{metrics.$toolbar-height},currentColor_#{metrics.$toolbar-height})];
   }
   @apply opt:style:m3:side-merge:on:side-background:transparent:(text-transparent);
 
@@ -278,29 +255,23 @@ $divider-width: 2px;
 }
 
 /* 渐隐、接缝与内角共用过渡色。默认侧窗和编辑区的底色不同，取中间色保留弧线。 */
-:root {
+@include platform.m3-only {
   --ts-dock-edge: var(--b3-theme-background);
+
+  &[data-rc-side-background='transparent'] {
+    --ts-dock-edge: transparent;
+  }
+
+  /* 插件只设置底色，渐变使尾缘自然过渡到接缝。 */
+  @each $side, $edge in (l: right, r: left, b: bottom) {
+    #layouts .layout__dock#{$side}.layout__dock--resizing::after {
+      @apply bg-[linear-gradient(to_#{$edge},transparent,var(--ts-dock-edge))];
+    }
+  }
 }
 
 #layouts > .fn__flex {
   @apply opt:style:m3:side-merge:on:side-background:surface-container:([--ts-dock-edge:var(--dock-join)]);
-}
-
-:root[data-rc-side-background='transparent'] {
-  --ts-dock-edge: transparent;
-}
-
-/* 插件只设置了渐隐的 background-color，叠加渐变使尾缘自然过渡到接缝。 */
-:root #layouts .layout__dockl.layout__dock--resizing::after {
-  background-image: linear-gradient(to right, transparent, var(--ts-dock-edge));
-}
-
-:root #layouts .layout__dockr.layout__dock--resizing::after {
-  background-image: linear-gradient(to left, transparent, var(--ts-dock-edge));
-}
-
-:root #layouts .layout__dockb.layout__dock--resizing::after {
-  background-image: linear-gradient(to bottom, transparent, var(--ts-dock-edge));
 }
 
 /* 页面底色下两侧同色，分隔线要保留。用侧窗当前宽度与展开宽度的比值，
@@ -316,7 +287,7 @@ $divider-width: 2px;
 
 .layout__dockl.layout__dock--resizing + .layout__resize--lr,
 .layout__resize--lr:has(+ .layout__dockr.layout__dock--resizing) {
-  :root:not([data-rc-side-background='surface']) & {
+  #{platform.$m3}:not([data-rc-side-background='surface']) & {
     color: var(--ts-dock-edge) !important;
   }
 

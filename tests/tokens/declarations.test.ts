@@ -1,3 +1,4 @@
+import { m3 } from '../style-scope';
 import { list } from 'postcss';
 import { expect, it } from 'vitest';
 import { declarations } from './helpers';
@@ -5,7 +6,7 @@ import { declarations } from './helpers';
 it('明暗角色和派生色引用的色阶都在基础调色板中定义', () => {
   const palette = new Set(
     declarations
-      .filter(({ selector, name }) => selector === ':root' && name.startsWith('--md-ref-palette-'))
+      .filter(({ selector, name }) => selector === m3 && name.startsWith('--md-ref-palette-'))
       .map(({ name }) => name)
   );
   const missing = declarations.flatMap(({ name, value }) =>

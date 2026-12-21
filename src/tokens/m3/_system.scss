@@ -10,6 +10,7 @@
 
 @use 'sass:list';
 @use 'sass:meta';
+@use '../../mixins/style';
 
 @use './palette' as ref-palette;
 @use '@material/web/tokens/versions/latest/sass/md-ref-typeface' as ref-typeface;
@@ -34,12 +35,10 @@ $deprecated:
   }
 }
 
-:root {
+@include style.only(m3) {
   @include emit('ref-palette', 'md-ref-palette');
   @include emit('ref-typeface', 'md-ref-typeface');
-}
 
-:root {
   @each $name, $palette in sys-color.$light {
     --rc-color-#{$name}: var(--md-sys-color-#{$name}, var(--md-ref-palette-#{$palette}));
   }
@@ -50,12 +49,10 @@ $deprecated:
   @include emit('sys-focus', 'rc-state-focus-indicator');
   @include emit('typescale', 'rc-typescale');
   @include emit('typescale-emphasized', 'rc-typescale-emphasized');
-}
 
-/* 暗色只换 sys-color；ref-palette / shape / elevation / motion / typescale 与明暗无关。
- * 选择器必须写全 :root[attr]：B4 守护测试按源码文本校验，嵌套的 &[attr] 不算。 */
-:root[data-theme-mode='dark'] {
-  @each $name, $palette in sys-color.$dark {
-    --rc-color-#{$name}: var(--md-sys-color-#{$name}, var(--md-ref-palette-#{$palette}));
+  &[data-theme-mode='dark'] {
+    @each $name, $palette in sys-color.$dark {
+      --rc-color-#{$name}: var(--md-sys-color-#{$name}, var(--md-ref-palette-#{$palette}));
+    }
   }
 }

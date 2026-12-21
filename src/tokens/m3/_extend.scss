@@ -1,6 +1,6 @@
-@use 'motion';
+@use '../../mixins/style';
 
-:root {
+@include style.only(m3) {
   --rc-space-xs: 4px;
   --rc-space-sm: 8px;
   --rc-space-md: 12px;

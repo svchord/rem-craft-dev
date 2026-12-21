@@ -1,6 +1,6 @@
 # 令牌与颜色桥接
 
-[返回架构总览](architecture.md) · [Material 入口](../src/tokens/material/_index.scss) · [颜色测试](../tests/tokens/colors.test.ts)
+[返回架构总览](architecture.md) · [Material 入口](../src/tokens/m3/_index.scss) · [颜色测试](../tests/tokens/colors.test.ts)
 
 ## 3. 令牌来源
 
@@ -8,14 +8,14 @@
 
 主题锁定 `@material/web@2.5.0`，基准为该包 `tokens/versions/latest/sass` 下的 34.0.21 版设计令牌。颜色由本地调色板和语义映射维护。其余设计模块直接引用包内 Sass。组件尺寸另查对应的 `md-comp-*`。
 
-| 来源                                               | 声明      | 用途                           |
-| -------------------------------------------------- | --------- | ------------------------------ |
-| [静态调色板](../src/tokens/material/_palette.scss) | 239       | 动态色族与静态标注色的原始色阶 |
-| `md-ref-typeface`                                  | 5         | 字体引用                       |
-| [颜色映射](../src/tokens/material/_sys-color.scss) | 48 × 2    | 浅色和深色共用角色名           |
-| shape、elevation、motion                           | 24、6、45 | 形状、高度、动效               |
-| state、focus indicator                             | 5、3      | 状态层透明度和焦点环           |
-| typescale、typescale-emphasized                    | 210、210  | 常规与强调排版                 |
+| 来源                                         | 声明      | 用途                           |
+| -------------------------------------------- | --------- | ------------------------------ |
+| [静态调色板](../src/tokens/m3/_palette.scss) | 239       | 动态色族与静态标注色的原始色阶 |
+| `md-ref-typeface`                            | 5         | 字体引用                       |
+| [颜色映射](../src/tokens/m3/_sys-color.scss) | 48 × 2    | 浅色和深色共用角色名           |
+| shape、elevation、motion                     | 24、6、45 | 形状、高度、动效               |
+| state、focus indicator                       | 5、3      | 状态层透明度和焦点环           |
+| typescale、typescale-emphasized              | 210、210  | 常规与强调排版                 |
 
 合计 843 条声明、795 个不同名字。明暗模式各声明一遍颜色角色。升级依赖时先比对 [模块测试](../tests/tokens/modules.test.ts) 和 [声明测试](../tests/tokens/declarations.test.ts)，再检查平台尺寸。
 
@@ -33,27 +33,74 @@
 
 ### 4.2 Sass 输出
 
-普通模块通过 `meta.module-variables()` 枚举，跳过已弃用的 surface tint、旧标签大小写与 prominent 字重。弃用项有 6 处、5 个不同名称，具体名单由 Sass 入口和测试核对。颜色遍历本地 light、dark 两张表，以 `var(--md-sys-color-primary, var(--md-ref-palette-primary40))` 的形式优先读取插件生成的角色。浅色落在 `:root`，深色覆盖落在 `:root[data-theme-mode='dark']`。不能用嵌套的两个根节点。
+普通模块通过 `meta.module-variables()` 枚举，跳过已弃用的 surface tint、旧标签大小写与 prominent 字重。弃用项有 6 处、5 个不同名称，具体名单由 Sass 入口和测试核对。颜色遍历本地 light、dark 两张表，以 `var(--md-sys-color-primary, var(--md-ref-palette-primary40))` 的形式优先读取插件生成的角色。M3 的缺省值在 `:root:not([data-rc-style])`，深色在同一节点追加 `&[data-theme-mode='dark']`。Fluent 独立提供浅色和深色的 48 个角色，切换时无需清除 M3 的主题 CSS。
 
 ### 4.3 主题变量
 
-当前共有 592 个不同的 `--rc-*` 名称。令牌层不设置全局控件尺寸系列。间距由 [扩展表](../src/tokens/_extend.scss) 提供 xs、sm、md、lg、xl，依次为 4、8、12、16、24px。六档官方动效弹簧、自定义的零过冲 `layout-spatial` 及布局、浮层的共享时间变量由 [动效变量](../src/tokens/_motion.scss) 定义。
+M3 当前有 592 个不同的 `--rc-*` 名称。令牌层不设置全局控件尺寸系列。间距由 [扩展表](../src/tokens/m3/_extend.scss) 提供 xs、sm、md、lg、xl，依次为 4、8、12、16、24px。六档官方动效弹簧、自定义的零过冲 `layout-spatial` 及布局、浮层的共享时间变量由 [动效变量](../src/tokens/m3/_motion.scss) 定义。
 
 ### 4.4 派生色与阴影
 
-[derived.scss](../src/tokens/derived.scss) 提供 success、warning、info，每组含前景、背景、容器及容器前景，亮暗各 12 条。静态标注色有 18 个不同名字，PDF 与图表共享部分色阶。它们使用固定色族，不跟随用户种子色。六级阴影配方独立于 elevation 的长度值。
+[派生令牌](../src/tokens/m3/_derived.scss) 提供 success、warning、info，每组含前景、背景、容器及容器前景，亮暗各 12 条。静态标注色有 18 个不同名字，PDF 与图表共享部分色阶。它们使用固定色族，不跟随用户种子色。六级阴影配方独立于 elevation 的长度值。
 
-## 5. 桥接宿主颜色
+## 5. 宿主变量桥接
 
 ### 5.1 基准
 
-内置 daylight 与 midnight 在 `/appearance/themes/<名称>/theme.css` 定义同名变量。颜色集合取直接色值、颜色引用和颜色关键字，排除字体、阴影、尺寸、过渡、URL 与未组合的颜色通道。基准见 [颜色槽位清单](../tests/fixtures/siyuan-color-slots.txt)。
+思源 3.9.0 的内置主题 `daylight` 和 `midnight` 各声明相同的 186 个自定义属性。合并两份 `appearance/themes/<名称>/theme.css` 和 `stage/build/{app,desktop,mobile}/base*.css` 后，按名称去重。只有 `var()` 引用、没有静态声明的名字单列。统计不包含第三方主题、插件或只出现在脚本中的名字。
 
-### 5.2 映射
+| 思源中的来源 | 名称数 | M3 直接赋值 | M3 显式复制宿主映射 | 宿主输入 | 未适配 |
+| ------------ | -----: | ----------: | ------------------: | -------: | -----: |
+| 根节点声明   |    227 |         226 |                   0 |        1 |      0 |
+| 仅局部声明   |    117 |          79 |                  22 |       16 |      0 |
+| 仅引用       |    102 |          12 |                  10 |       80 |      0 |
+| 合计         |    446 |         317 |                  32 |       97 |      0 |
 
-[bridge.scss](../src/tokens/bridge.scss) 覆盖 147 个颜色槽位中的 137 个。思维导图的 6 个 `initial` 与行内格式的 4 个 `inherit` 保留宿主语义。额外的 `--b3-body-background-gradient` 单独计数。桥接只在 `:root` 转发主题变量，带透明度的槽位用 `color-mix()`。
+M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `--b3-*`，根节点 218 个，局部 44 个，全部已覆盖。内置主题的 185 个 `--b3-*` 和 PDF 侧栏宽度 `--sidebar-width` 都包含在内。另有 33 个 `--b3-*` 只被引用，M3 为其中 12 个提供默认值，21 个由宿主提供输入。
 
-宿主升级后，分别提取两个内置主题的颜色名并比较集合，再检查新增和删除的语义。更新快照时同步检查关键字排除表和映射目标。[桥接测试](../tests/bridge.test.ts) 按名称比对，等量的增删也能被识别。
+上面的 44 个只统计宿主仅在局部声明的变量。已在根节点映射、又在特定节点重新赋值或恢复继承的 `--b3-*` 另计，M3 有 87 个，Fluent 有 3 个。这两组都已包含在各风格的根映射数中。
+
+[共享映射](../src/bridge/_shared.scss)的 51 个颜色变量和 3 个度量同时适用于 M3 和 Fluent。两个风格还在提示框、消息条和树形列表的链接上局部调整了三个已有的颜色角色，按变量名计数时只计一次。Fluent 的[专属映射](../src/bridge/_fluent.scss)另提供窗口底色与遮罩，共覆盖 56 个已声明的 `--b3-*`，其余 206 个尚未实现。shadcn 暂无映射。
+
+[扩展清单](../tests/fixtures/siyuan-host-extra.txt)按功能列出上述 262 个名字和 `--sidebar-width` 之外的 183 个名字。查找变量时先看来源 `root`、`local` 或 `ref`，再看 M3 如何处理它。
+
+- `direct` 由主题定义。值可以来自设计令牌、另一个变量或固定的布局约束。
+- `mirror` 在 bridge 里显式写出宿主的映射，保留 `var()`、嵌套回退、计算式和不同状态的分支。即使上游令牌已让颜色自动跟随，仍可在这里找到并单独修改。改用主题自选的配方时，把清单中相应一项改为 `direct`，并补上预期值测试。
+- `input` 由文档内容、用户操作、设备或渲染器决定。17 个有静态声明的输入包括 4 个任务标记变量和 13 个 PDF.js 排版、缩放与高对比度输入。其余 80 个只在 CSS 中引用，例如文档树层级、数据库列序、窗口实测宽度与进度。主题消费这些值，避免用固定值覆盖。
+- `missing` 表示缺少需要的声明，`conflict` 表示主题抢占输入。两种情况都会让审计失败。
+
+### 5.2 默认值与局部覆写
+
+局部映射和根映射使用相同的风格条件。多个风格共用一个选择器时，可在节点内按声明分别限定风格，见[局部映射如何隔离和复用](architecture.md#52-局部映射如何隔离和复用)。
+
+[M3 专属映射](../src/bridge/_m3.scss)与共享映射一起提供全部 147 个[颜色槽位](../tests/fixtures/siyuan-color-slots.txt)及其余 38 个内置 `--b3-*`。小号文字使用 body-small。代码字体和文档树表情字体在 `:where()` 中声明缺省映射，思源为用户设置的 `:root` 字体优先。文字强调用 `currentColor` 跟随链接或标记内的实际文字颜色。思源脚本会用 `Number` 或 `parseFloat` 读取脑图线宽和布局间距，这些值要能直接转换为数字。
+
+[度量表](../src/bridge/_metrics.scss)维护 31 个度量。共享映射输出其中 3 个，M3 专属映射再输出 28 个。编辑区恢复同一组度量的继承。菜单项、弹窗内容与动作行、窄屏导航、非文档页签在实际消费节点调整局部度量。新增局部度量时同步检查[度量测试](../tests/tokens/contract.test.ts)和[宿主属性测试](../tests/bridge.test.ts)。
+
+| 修改位置                               | 在此维护的映射                                                                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [控件](../src/bridge/_controls.scss)   | 弹窗默认阴影 level3，菜单和下拉面板局部改为 level2。大、小加载环与不定进度条分开设置。密码强度和表情面板保留各状态对应的语义色。   |
+| [面板](../src/bridge/_panels.scss)     | 普通对话框、菜单式弹窗、底部抽屉、进度条、计数徽标和集市卡片的形状及颜色。对子控件恢复通用角色，避免容器值向下传播。               |
+| [窗口](../src/bridge/_window.scss)     | 文档树按层级计算开关和操作区位置。窗口控件、移动安全区、键盘和顶栏融合分别在对应平台与状态下生效。                                 |
+| [编辑器](../src/bridge/_editor.scss)   | 块引用和文件引用分别取对应行内色。正文页签圆角跟随边框圆角，宿主测量后写入的值优先。表格高度按临时预览、用户设置、默认值依次回退。 |
+| [数据库](../src/bridge/_database.scss) | 周末背景跟随表面色。单元格先取自身条件色，再取行色，最后取主题背景。普通画廊与有背景的看板使用各自的底色。                         |
+| [闪卡](../src/bridge/_flashcard.scss)  | 侧栏和列表复用四个学习状态到语义色的映射。窄面板提示行高按容器、密度和指针类型计算。                                               |
+| [PDF](../src/bridge/_pdf.scss)         | 阅读器可独立切换明暗。批注跟随 PDF 标注色，搜索高亮和表单跟随 M3。强制颜色模式使用系统颜色与 PDF.js 的高对比度滤镜。               |
+
+### 5.3 插件场景
+
+[场景文件](../src/bridge/_scenarios.scss) 为每个选项或条件组合提供一个 mixin。涉及根属性时从风格或共享映射调用，涉及插件挂载的局部类时从控件映射调用。场景用 `&` 接续调用方选择器，无需再判断风格。插件省略默认属性，新增选项时核对[根属性约定](architecture.md#71-根属性)。新增风格需要显式参与场景，切换风格本身不在此文件中处理。
+
+- `app-background` 影响 `body` 和停靠栏背板。M3 窗口底色默认取 `surface-container`，浅色品牌底取 `primary-container`。Fidelity 和 Monochrome 分别取 `primary-fixed`、`secondary-container`。
+- M3 默认将 `--b3-body-background-gradient` 设为 `none`，保持纯色。若某种窗口状态需要高光，可在对应的 `body` 节点将此变量设为 `initial`，并指定 `--b3-body-background-hl` 和非零的 `--b3-body-background-hl-opacity`，启用宿主的径向渐变公式。
+- `classic-tabs` 在经典页签模式下设置 30px 最小高度、零外边距和零操作区偏移。Chrome 页签的几何由插件接管。
+- `overlay-ripple` 在插件挂载水波纹后清除按钮的悬停和按下色层，避免重复着色。键盘焦点继续使用状态层。
+
+### 5.4 宿主升级复查
+
+运行 `pnpm build` 后执行 `node tests/audit-host.ts "<思源安装目录>/resources" --details`。省略 `--details` 可只看汇总。[审计脚本](../tests/audit-host.ts)核对生产 CSS，分风格列出已声明的 `--b3-*` 覆盖情况，并核对 M3 的全部声明和仅引用名称。宿主扩展有增删、来源改变、缺少映射表达式或主题抢占输入时，按输出的变量名复查。
+
+[宿主变量测试](../tests/host-variables.test.ts)和 [bridge 测试](../tests/bridge.test.ts)会在 `pnpm check` 时检查关键选择器、状态和风格隔离。最后在思源中实测明暗、紧凑、移动和浮层。尤其要验证动态输入写入后生效、撤销后恢复默认映射。
 
 ## 6. 动态种子色
 

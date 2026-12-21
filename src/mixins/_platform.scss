@@ -1,9 +1,10 @@
-/* 与 opt:style:m3: 一致，默认属性由插件省略。仅在整块规则或裸声明需要条件时使用。 */
-$m3: ':root:not([data-rc-style])';
+@use 'style';
+
+$m3: style.root(m3);
 $side-merge: '#{$m3}:not([data-rc-side-merge])';
 
 @mixin m3-only {
-  #{$m3} & {
+  @include style.only(m3) {
     @content;
   }
 }

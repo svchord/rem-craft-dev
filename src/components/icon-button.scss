@@ -6,7 +6,13 @@
  */
 .block__icon {
   @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
-  @apply opt:style:m3:(box-border inline-flex h-[28px] min-h-[28px] w-[28px] min-w-[28px] items-center justify-center rounded-xs bg-transparent px-[6px] py-[0px] text-on-surface-variant);
+  @apply opt:style:m3:(box-border inline-flex h-[28px] min-h-[28px] w-[28px] min-w-[28px] justify-center bg-transparent px-[6px] py-[0px]);
+
+  /* inset 的宿主圆角还叠加了图标内缩量。 */
+  &--inset,
+  .av__views--mobile > & {
+    @apply opt:style:m3:(rounded-xs);
+  }
 
   svg {
     @apply opt:style:m3:(h-[16px] w-[16px]);
@@ -40,19 +46,23 @@
 
 /* 输入框尾部图标按钮：24dp 容器 / 14dp 图标，垂直居中于 32dp field。 */
 :is(.b3-form__icona-icon, .b3-form__icon-clear, .search__rmpath) {
-  @apply opt:style:m3:(absolute right-[2px] inset-y-0 my-auto box-border inline-flex h-[24px] w-[24px] items-center justify-center rounded-full p-[5px] text-on-surface-variant opacity-100 cursor-pointer [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
+  @apply opt:style:m3:(right-[2px] inset-y-0 my-auto box-border inline-flex h-[24px] w-[24px] items-center justify-center rounded-full p-[5px] text-on-surface-variant opacity-100 cursor-pointer);
 
   &:focus-visible {
-    @apply outline-none ring-[3px] ring-secondary ring-offset-2;
+    @apply opt:style:m3:(outline-none ring-[3px] ring-secondary ring-offset-2);
   }
+}
+
+.b3-form__icona-icon {
+  @apply opt:style:m3:([transition:var(--b3-color-transition),var(--b3-background-transition)]);
 }
 
 .b3-form__icona-icon:hover,
 :is(.b3-form__icon-clear, .search__rmpath):hover:not([disabled]) {
-  @apply bg-on-surface-variant/8 text-on-surface-variant;
+  @apply opt:style:m3:(bg-on-surface-variant/8 text-on-surface-variant);
 }
 
 .b3-form__icona-icon:active,
 :is(.b3-form__icon-clear, .search__rmpath):active:not([disabled]) {
-  @apply bg-on-surface-variant/10 text-on-surface-variant;
+  @apply opt:style:m3:(bg-on-surface-variant/10 text-on-surface-variant);
 }

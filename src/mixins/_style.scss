@@ -1,0 +1,36 @@
+@use 'sass:list';
+
+/* :is() 保持与单风格相同的优先级，插件在默认风格下移除属性。 */
+@function root($first, $others...) {
+  $selectors: ();
+  @each $name in list.join(($first,), $others) {
+    @if not list.index((m3, fluent, shadcn), $name) {
+      @error '未登记的风格 #{$name}';
+    }
+    $selector: '[data-rc-style="#{$name}"]';
+    @if $name == m3 {
+      $selector: ':not([data-rc-style])';
+    }
+    @if list.index($selectors, $selector) {
+      @error '重复的风格 #{$name}';
+    }
+    $selectors: list.append($selectors, $selector, comma);
+  }
+  @if list.length($selectors) == 1 {
+    @return ':root#{$selectors}';
+  }
+  @return ':root:is(#{$selectors})';
+}
+
+@mixin only($styles...) {
+  $root: root($styles...);
+  @if & {
+    #{$root} & {
+      @content;
+    }
+  } @else {
+    #{$root} {
+      @content;
+    }
+  }
+}

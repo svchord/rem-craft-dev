@@ -10,12 +10,12 @@
  * 所以轴向由调用方声明，不靠子元素 margin 手工造缝。
  */
 @mixin m3-list($axis: 'col') {
-  @apply opt:style:m3:(flex gap-[2px] bg-transparent);
+  @apply opt:style:m3:(gap-[2px] bg-transparent);
 
   @if $axis == 'row' {
-    @apply opt:style:m3:(flex-row);
-  } @else {
-    @apply opt:style:m3:(flex-col);
+    @apply opt:style:m3:(flex flex-row);
+  } @else if $axis == 'col' {
+    @apply opt:style:m3:(flex flex-col);
   }
 }
 
@@ -48,9 +48,11 @@
 }
 
 /* $important 只抬内距与左右外边距：底色保持普通权重，选中/悬浮态才能覆盖。 */
-@mixin m3-list-item($important: false) {
-  @include m3-list-card;
-  @include m3-list-item-padding($important);
+@mixin m3-list-item($important: false, $host-menu: false) {
+  @if not $host-menu {
+    @include m3-list-card;
+    @include m3-list-item-padding($important);
+  }
   @apply opt:style:m3:(min-h-[56px] rounded-xs border-0);
 
   /* 宿主 #model / #menu 的 ID 规则给 item 加了 16px 左右 margin，移动端要再抬一次特异性。

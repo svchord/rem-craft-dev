@@ -1,0 +1,258 @@
+@use '../mixins/style';
+@use 'scenarios';
+@use '@material/web/tokens/versions/latest/sass/md-comp-app-bar-small' as app-bar;
+
+@include style.only(m3) {
+  @include scenarios.side-dividers;
+  @include scenarios.side-background;
+
+  .layout__resize:not(.layout__resize--lr) {
+    --b3-border-color: var(--rc-color-surface-container);
+    --b3-scroll-color: var(--b3-border-color);
+  }
+
+  .dock__item--active {
+    --b3-toolbar-hover: var(--rc-color-surface-bright);
+    --b3-theme-on-surface-light: var(--rc-color-on-surface);
+  }
+
+  .dock__item--activefocus {
+    --b3-theme-primary: var(--rc-color-surface-bright);
+    --b3-theme-on-primary: var(--rc-color-on-surface);
+  }
+
+  #menu > .toolbar,
+  .side-panel--all > .toolbar {
+    --b3-theme-background: var(--rc-color-surface-container);
+    --b3-ui-panel-height: #{app-bar.$container-height};
+    --b3-toolbar-left-mac: max(4px, env(safe-area-inset-left));
+
+    .toolbar__icon,
+    .toolbar__button {
+      --b3-border-radius: var(--rc-shape-corner-full);
+    }
+
+    .mobile-main-menu__search .b3-text-field {
+      --b3-empty-color: var(--rc-color-on-surface-variant);
+    }
+  }
+
+  :where(:is(#menu, .side-panel--all) > .toolbar > *) {
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  #toolbar .toolbar__item:not(.toolbar__item--win, .toolbar__item--close) {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-transition: var(--b3-color-transition), var(--b3-background-transition);
+
+    /* 窗口控制组用不同的槽位绘制同一层悬停反馈。 */
+    &:is(:hover, :active) {
+      --b3-toolbar-hover: transparent;
+      --b3-theme-background-light: transparent;
+    }
+  }
+
+  /* 文档栏的度量由页签插件负责。弹窗及编辑器内的页签走独立的宿主度量。 */
+  .layout-tab-bar:not(#layouts .layout-tab-bar),
+  .protyle .layout-tab-bar {
+    --b3-ui-tab-actions-margin-left: 0;
+    --b3-theme-background-light: var(--rc-color-outline-variant);
+
+    .item {
+      --b3-ui-tab-margin: 0;
+      --b3-ui-tab-min-height: 48px;
+      --b3-border-radius: 0px;
+      --b3-transition: var(--b3-color-transition), var(--b3-background-transition);
+
+      &--focus {
+        --b3-transition: color var(--ts-motion-default-effects), var(--b3-background-transition);
+      }
+    }
+
+    .item__text {
+      --b3-ui-tab-text-padding: 0;
+    }
+  }
+
+  /* 只读页签内还有图标按钮，恢复继承时不能压过子控件自身的映射。 */
+  :where(.layout-tab-bar:not(#layouts .layout-tab-bar) .item > *, .protyle .layout-tab-bar .item > *) {
+    --b3-transition: var(--ts-motion-default-effects);
+    --b3-border-radius: var(--rc-shape-corner-value-small);
+    --b3-theme-background-light: var(--rc-color-surface-variant);
+  }
+
+  @media (max-width: 750px) {
+    .config__panel > .config__side .b3-list-item {
+      --b3-ui-config-nav-margin: 0 auto;
+    }
+  }
+
+  .config__panel > .config__side {
+    --b3-ui-config-padding: var(--rc-space-md);
+  }
+
+  :is(#model, #menu, .side-panel--all) .config--mobile .config-title {
+    --b3-ui-config-title-margin: 0;
+  }
+
+  &.window-controls-overlay {
+    --b3-window-controls-width: calc(100vw - env(titlebar-area-width, 100vw) - env(titlebar-area-x, 0px));
+    --b3-window-controls-height: env(titlebar-area-height, 0px);
+    --b3-window-controls-top-height: max(var(--b3-ui-panel-height), var(--b3-window-controls-height));
+
+    &.window-controls-overlay--hidden {
+      --b3-window-controls-width: 0px;
+      --b3-window-controls-height: 0px;
+    }
+  }
+
+  &[data-harmony-window-controls] .body--harmony {
+    --b3-window-controls-height: var(--harmony-window-controls-bottom, 0px);
+
+    &.body--toolbar-hide {
+      --harmony-window-top-row-height: max(var(--b3-ui-panel-height, 42px), var(--harmony-window-controls-bottom));
+    }
+  }
+
+  /* 深度由宿主逐行写入，拖放指示线和操作区必须使用同一缩进。 */
+  .file-tree__row {
+    --file-tree-indent: var(--rc-space-lg);
+    --file-tree-toggle-size: 22px;
+    --file-tree-toggle-padding: var(--rc-space-xs);
+    --file-tree-toggle-left: calc(var(--file-tree-depth) * var(--file-tree-indent) + var(--file-tree-toggle-padding));
+    --file-toggle-width: calc(var(--file-tree-depth) * var(--file-tree-indent) + var(--file-tree-toggle-size));
+    --file-action-offset: var(--file-toggle-width);
+  }
+
+  .file-tree__pins,
+  .b3-list,
+  .av__template-list {
+    --file-toggle-width: 0px;
+  }
+
+  .file-tree__pins [data-pin-heading] {
+    --file-toggle-width: 22px;
+  }
+
+  body {
+    /* M3 默认纯色。局部将 gradient 设为 initial 时，仍能单独调整高光色和强度。 */
+    --b3-window-background-accent: var(
+      --b3-body-background-gradient,
+      radial-gradient(
+        ellipse 45% 20% at 0% 0%,
+        hsla(var(--b3-body-background-hl), calc(var(--b3-body-background-hl-opacity) * 0.5)) 0%,
+        transparent 100%
+      )
+    );
+    --b3-window-background-image: var(--b3-window-background-accent);
+    --b3-snackbar-gap: var(--rc-space-sm);
+    --b3-snackbar-top-bar-height: var(--b3-ui-toolbar-height);
+    --b3-snackbar-top: calc(
+      max(var(--b3-snackbar-top-bar-height), var(--b3-window-controls-height, 0px)) + var(--b3-snackbar-gap)
+    );
+    --b3-snackbar-right: calc(var(--b3-dock-right-width, 0px) + var(--b3-snackbar-gap));
+
+    &.body--blur {
+      --b3-body-background-hl-opacity: 0;
+    }
+
+    &.body--windows,
+    &.body--linux {
+      --b3-toolbar-left-mac: var(--rc-space-sm);
+      /* 三枚 16px 图标，非融合态的左右内距分别为 13、13、15。 */
+      --b3-fullscreen-controls-width: 130px;
+
+      &.body--toolbar-hide {
+        --b3-fullscreen-controls-width: calc(48px + 6 * var(--b3-ui-window-control-padding));
+      }
+    }
+
+    &.body--fullscreen {
+      --b3-toolbar-left-mac: var(--rc-space-xs);
+    }
+
+    &.body--toolbar-hide,
+    &.body--window {
+      --b3-snackbar-top-bar-height: var(--b3-ui-panel-height);
+    }
+  }
+
+  &[data-frontend='browser-desktop'] body:not(.body--toolbar-hide):not(.body--window) {
+    --b3-snackbar-top-bar-height: calc(env(titlebar-area-height, var(--b3-ui-browser-titlebar-height)) + 1px);
+  }
+
+  .b3-dialog--window .toolbar--settings {
+    --settings-window-title-inset: var(--b3-toolbar-left-mac);
+  }
+
+  &[data-native-phone-desktop] {
+    --b3-phone-window-edge-color: var(--b3-border-color);
+
+    body {
+      --b3-window-background-image:
+        linear-gradient(
+          to bottom,
+          var(--b3-phone-window-edge-color) 1px,
+          transparent var(--rc-space-xl),
+          transparent calc(100% - var(--rc-space-xl)),
+          var(--b3-phone-window-edge-color) calc(100% - 1px)
+        ),
+        var(--b3-window-background-accent);
+    }
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) {
+    --b3-snackbar-gap: var(--rc-space-lg);
+    --b3-snackbar-right: var(--b3-snackbar-gap);
+    --b3-snackbar-top: calc(var(--b3-window-controls-height, 0px) + var(--b3-snackbar-gap));
+
+    .fullscreen {
+      --b3-toolbar-left-mac: calc(var(--ios-window-controls-left, 0px) + var(--rc-space-sm));
+    }
+
+    .b3-snackbars {
+      --b3-snackbar-top: calc(
+        var(--mobile-top-safe-area, 0px) + var(--mobile-topbar-height, 48px) + var(--b3-snackbar-gap)
+      );
+      --b3-snackbar-right: var(--b3-snackbar-gap);
+    }
+  }
+
+  &[data-frontend='mobile'],
+  &[data-frontend='browser-mobile'] {
+    .b3-list--mobile .file-tree__row {
+      --file-tree-indent: 22px;
+      --file-tree-toggle-size: 32px;
+      --file-tree-toggle-padding: var(--rc-space-sm);
+    }
+
+    body {
+      --mobile-top-safe-area: env(safe-area-inset-top);
+      --mobile-topbar-height: 48px;
+      --mobile-breadcrumb-height: 42px;
+      --mobile-bottom-bar-height: 48px;
+      --mobile-bottom-bar-gap: var(--rc-space-sm);
+      --mobile-status-height: 24px;
+      --mobile-bottom-bar-safe-area: env(safe-area-inset-bottom);
+      --mobile-bottom-bar-bottom: calc(
+        max(var(--mobile-status-height), var(--mobile-bottom-bar-safe-area)) + var(--mobile-bottom-bar-gap)
+      );
+      --mobile-bottom-bar-offset: calc(var(--mobile-bottom-bar-height) + var(--mobile-bottom-bar-bottom));
+
+      &.mobile-keyboard--open {
+        --mobile-bottom-bar-offset: 0px;
+      }
+
+      &.mobile-topbar--merged {
+        --mobile-topbar-height: 0px;
+      }
+    }
+  }
+
+  /* Android 原生窗口由宿主报告导航条高度，浏览器预览继续使用 env()。 */
+  &[data-frontend='mobile'] body.body--android {
+    --android-navigation-overlay: 1;
+    --mobile-top-safe-area: 0px;
+    --mobile-bottom-bar-safe-area: var(--android-navigation-bar-height, 0px);
+  }
+}

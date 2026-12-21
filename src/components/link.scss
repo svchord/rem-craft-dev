@@ -1,13 +1,14 @@
-/* 链接：M3 用 primary 色，不继承宿主全局 a 的默认下划线。 */
 a {
-  @apply text-primary no-underline;
+  @apply opt:style:m3+fluent:(no-underline);
 
-  &:hover {
-    @apply text-primary no-underline;
+  /* XFA 直接使用蓝色。链接按钮的悬停态还要压过按钮本身的文字色。 */
+  :where(.xfaLayer) &,
+  &:where([href^='pdf-outline'], .b3-button),
+  &:where(.b3-button, .b3-chip):hover {
+    @apply opt:style:m3+fluent:(text-primary);
   }
-}
 
-.b3-snackbar__content a,
-.tooltip a:hover {
-  @apply no-underline;
+  &:where(.b3-chip, [data-type]) {
+    @apply opt:style:fluent:(text-primary);
+  }
 }

@@ -18,20 +18,34 @@
  * 这里用 mask 复用同一份 path，避免依赖宿主的 #iconCheck 符号是否存在。
  */
 .b3-chip {
-  --chip-gap: 8px;
-  /* 图标侧要贴到 8dp，父级内距 12dp，差额由负 margin 补（12-8=4）。
-     移动端内距 16dp、图标仍是 8dp，所以 inset 为 -8；--small 内距 8dp 时是 0。 */
-  --chip-icon-inset: -4px;
-  --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
+  @include platform.m3-only {
+    --chip-gap: 8px;
+    /* 图标侧要贴到 8dp，父级内距 12dp，差额由负 margin 补（12-8=4）。
+       移动端内距 16dp、图标仍是 8dp，所以 inset 为 -8；--small 内距 8dp 时是 0。 */
+    --chip-icon-inset: -4px;
+    --chip-checkmark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M6.75012 12.1274L3.62262 8.99988L2.55762 10.0574L6.75012 14.2499L15.7501 5.24988L14.6926 4.19238L6.75012 12.1274Z'/></svg>");
+  }
 
   @apply opt:style:m3:(
-    [transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]
-    relative isolate box-border inline-flex h-[28px] items-center justify-center gap-sm
-    rounded-xs bg-transparent px-md py-[0px]
-    font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] whitespace-nowrap no-underline
-    text-on-surface-variant
+    relative isolate inline-flex h-[28px] justify-center gap-sm
+    px-md py-[0px]
+    text-label-large font-medium tracking-[0.00625rem] whitespace-nowrap
     outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
   );
+
+  &:not(:where(button, .b3-chip--list)) {
+    @apply opt:style:m3:([font-family:var(--b3-font-family)]);
+  }
+
+  &--primary,
+  &--info,
+  &--warning,
+  &--error,
+  &--success,
+  &--current,
+  &--secondary {
+    @apply opt:style:m3:(outline-0);
+  }
 
   /* M3 状态层叠在容器内，color 取标签色（currentColor）即可覆盖所有变体与宿主内联色。 */
   &::before {
@@ -70,7 +84,11 @@
 
   &:disabled,
   &[aria-disabled='true'] {
-    @apply opt:style:m3:(cursor-not-allowed text-on-surface/38 outline-on-surface/12);
+    @apply opt:style:m3:(cursor-not-allowed outline-on-surface/12);
+
+    &:not(:where(.b3-chip--error, .b3-chip--warning, .b3-chip--info, .b3-chip--success)) {
+      @apply opt:style:m3:(text-on-surface/38);
+    }
   }
 
   /* M3 的 chip 图标是固定 18dp token，不随 density 缩放；28dp 容器仍放得下。 */
@@ -106,8 +124,7 @@
    */
   &__close {
     @apply opt:style:m3:(
-      relative box-border h-[18px] w-[18px] shrink-0 rounded-full p-[0px] m-[0px]
-      opacity-[0.68] [transition:opacity_var(--ts-motion-fast-effects)]
+      relative box-border h-[18px] w-[18px] p-[0px] m-[0px]
     );
 
     &::after {
@@ -119,7 +136,7 @@
 
     /* 宿主给 :hover 铺了 --b3-list-icon-hover 底色，会和 M3 状态层叠成两层；状态只留 ::after 一层。 */
     &:hover:not([disabled]) {
-      @apply opt:style:m3:(bg-transparent opacity-100 shadow-none);
+      @apply opt:style:m3:(opacity-100 shadow-none);
     }
 
     &:hover:not([disabled])::after {
@@ -142,10 +159,6 @@
     &:focus-visible:not([disabled])::after {
       @apply opt:style:m3:(opacity-[0.1]);
     }
-
-    &[disabled] {
-      @apply opt:style:m3:(cursor-not-allowed opacity-[0.38]);
-    }
   }
 
   /*
@@ -156,19 +169,10 @@
     @apply opt:style:m3:(outline-[3px] outline-offset-[2px] outline-secondary);
   }
 
-  /* 宿主用 --hover / --pointer 标记可点击的 chip；状态层已统一处理，这里只补光标与去掉宿主阴影。 */
+  /* 避免宿主透明度与状态层相乘。 */
   &--hover,
   &--pointer {
-    @apply opt:style:m3:(cursor-pointer opacity-100);
-  }
-
-  &--hover:hover:not(:disabled) {
-    @apply opt:style:m3:(shadow-none);
-  }
-
-  /* 宿主给 --middle 加了 4px/6px 的紧凑内距，这里拉回基类几何。 */
-  &--middle {
-    @apply opt:style:m3:(h-[28px] px-md py-[0px] text-label-large tracking-[0.00625rem]);
+    @apply opt:style:m3:(opacity-100);
   }
 
   /*
@@ -178,10 +182,10 @@
    */
   &--small {
     /* 内距 8dp、图标 8dp，不需要负 margin。 */
-    --chip-icon-inset: 0px;
+    @apply opt:style:m3:([--chip-icon-inset:0px]);
 
     @apply opt:style:m3:(
-      h-[24px] rounded-xs px-sm py-[0px]
+      h-[24px] px-sm
       text-label-medium tracking-[0.03125rem]
     );
   }
@@ -191,7 +195,7 @@
    * 做成 24dp 圆角方块，并且不带状态层和 ripple。
    */
   &--list {
-    @apply opt:style:m3:(h-[24px] w-[24px] shrink-0 rounded-xs px-[0px] py-[0px] font-mono);
+    @apply opt:style:m3:(h-[24px] w-[24px] shrink-0 px-[0px]);
 
     &::before {
       @apply opt:style:m3:(hidden);
@@ -200,10 +204,6 @@
     > .theme-ripple-surface {
       @apply opt:style:m3:(hidden);
     }
-  }
-
-  &--current {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0);
   }
 
   /* 勾与普通图标共用左侧偏移。收起时抵消偏移和 gap，保持容器内距不变，
@@ -233,33 +233,9 @@
     );
   }
 
-  &--primary {
-    @apply opt:style:m3:(bg-primary text-on-primary outline-0);
-  }
-
-  &--secondary {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container outline-0);
-  }
-
   /* 宿主把 format 操作固定标成粉色，用静态标注色保持粉而不是跟随当前配色的 tertiary。 */
   &--pink {
-    @apply opt:style:m3:(bg-static-pink-90 text-static-pink-40 outline-0);
-  }
-
-  &--info {
-    @apply opt:style:m3:(bg-info-container text-on-info-container outline-0);
-  }
-
-  &--warning {
-    @apply opt:style:m3:(bg-warning-container text-on-warning-container outline-0);
-  }
-
-  &--error {
-    @apply opt:style:m3:(bg-error-container text-on-error-container outline-0);
-  }
-
-  &--success {
-    @apply opt:style:m3:(bg-success-container text-on-success-container outline-0);
+    @apply opt:style:m3:(bg-static-pink-90 outline-0);
   }
 
   /* M3 dragged chip 抬到 level4。 */
@@ -275,44 +251,37 @@
   @include platform.m3-mobile-only {
     --chip-icon-inset: -8px;
 
-    @apply h-[32px] gap-sm rounded-sm px-lg text-label-large tracking-[0.00625rem];
-
-    /* 宿主的 --middle 自带紧凑内距，这里拉回基类几何。 */
-    &--middle {
-      @apply h-[32px] px-lg text-label-large tracking-[0.00625rem];
-    }
+    @apply h-[32px] px-lg;
 
     /* 移动端同样比基类再降一档：32→28、16→12、8→4、label-large→label-medium；圆角同样不低于 4dp。 */
     &--small {
       --chip-icon-inset: -4px;
 
-      @apply h-[28px] rounded-xs px-md text-label-medium tracking-[0.03125rem];
+      @apply h-[28px] px-md;
     }
 
     &--list {
-      @apply h-[24px] w-[24px] rounded-xs px-[0px];
+      @apply h-[24px] px-[0px];
     }
   }
 
   /* ripple 的 surface 是绝对定位的装饰层，压到内容下面。 */
   > .theme-ripple-surface {
-    @apply -z-1;
+    @apply opt:style:m3:(-z-1);
   }
 }
 
 /* M3 chip set 的 8dp 间距由容器 gap 提供，单个 chip 不再自带 margin。 */
 .b3-chips {
-  @apply opt:style:m3:(flex flex-wrap gap-sm p-[0px]);
+  @apply opt:style:m3:(gap-sm p-[0px]);
 
   .b3-chip {
+    /* 组内宿主把颜色过渡替换成了 transform。 */
+    @apply opt:style:m3:([transition:var(--b3-color-transition),var(--b3-background-transition)]);
     @apply opt:style:m3:(m-[0px]);
   }
 }
 
-.b3-chips__doctag {
-  @apply opt:style:m3:(p-[0px]);
-
-  .b3-chip {
-    @apply opt:style:m3:(m-[0px]);
-  }
+.b3-chips__doctag .b3-chip {
+  @apply opt:style:m3:(m-[0px]);
 }

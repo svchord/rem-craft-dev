@@ -1,13 +1,6 @@
-/* 复杂弹窗场景样式：大型面板、最近文档、重命名。 */
 @use '../../mixins/list' as list;
 
-/* 大型面板由 dialog-id 直接定位，避免 :has 的父级反查开销。 */
-/* 大型面板按 Obsidian settings modal 的 90vw/85vh + 1100/1000 上限统一。 */
 .b3-dialog[data-theme-dialog-id='recent-docs'] {
-  .b3-dialog__header {
-    @apply opt:style:m3:(pb-lg);
-  }
-
   .switch-doc > .fn__flex {
     @apply opt:style:m3:(px-xl);
   }

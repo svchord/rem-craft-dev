@@ -11,7 +11,9 @@
 /* 动态滚动条是纵向的，圆点在轨道末端也就是下边缘：同样内缩
  * 轨道半高 - 圆点半径，桌面 6 - 2 = 4px、移动端 8 - 2 = 6px。 */
 .protyle-scroll__bar .b3-slider ~ .theme-slider-track--inactive {
-  background-position: center bottom calc(var(--slider-track-height, 16px) / 2 - 2px);
+  @include platform.m3-only {
+    background-position: center bottom calc(var(--slider-track-height, 16px) / 2 - 2px);
+  }
 }
 
 /* 动态滚动条的按钮：两端只差容器尺寸和图标尺寸，几何全在这里，
@@ -93,8 +95,8 @@ $dsk-lift: math.div($dsk-tail, 2);
     /* 翻页按钮单独一个胶囊，挂在主胶囊下方——和移动端同一套排法。 */
     &__page {
       @apply opt:style:m3:(
-        absolute left-[0px] right-[0px] top-[calc(100%+#{$dsk-page-gap})] bottom-auto
-        flex flex-col items-center gap-[0px] rounded-full
+        left-[0px] right-[0px] top-[calc(100%+#{$dsk-page-gap})] bottom-auto
+        items-center gap-[0px] rounded-full
         bg-surface-container-high px-[4px] py-[#{$dsk-pad-y}] [transform:none]
       );
 
@@ -160,7 +162,7 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
    * 挂在下方会让整组偏下半个尾巴，再补一个 -$scroll-lift 就回到整组居中。
    * 声明必须写在 @apply 里：UnoCSS 会丢弃 @apply 之后同规则的裸声明。 */
   @apply opt:style:m3:platform:mobile:(
-    box-border absolute right-[24px] top-[50%] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[0px]
+    box-border right-[24px] top-[50%] bottom-auto z-[1] flex w-[64px] flex-col items-center gap-[0px]
     rounded-full bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}]
     [translate:0_calc(-50%-#{$scroll-lift})]
     [transition:transform_var(--ts-motion-default-spatial),opacity_var(--ts-motion-fast-effects)]
@@ -202,8 +204,8 @@ $scroll-lift: math.div($scroll-tail, 2); // 上移量：让整组而不是主胶
      * 内边距跟主胶囊一致，否则两个胶囊的边缘留白对不上。
      * 按钮之间不留间距——两个热区自带留白，和主胶囊里按钮的排法一致。 */
     @apply opt:style:m3:platform:mobile:(
-      absolute left-[0px] right-[0px] top-[calc(100%+#{$scroll-page-gap})] bottom-auto
-      flex flex-col items-center gap-[0px] rounded-full
+      left-[0px] right-[0px] top-[calc(100%+#{$scroll-page-gap})] bottom-auto
+      items-center gap-[0px] rounded-full
       bg-surface-container-high px-[4px] py-[#{$scroll-pad-y}] [transform:none]
     );
 

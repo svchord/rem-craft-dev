@@ -1,0 +1,204 @@
+@use '../mixins/style';
+@use '@material/web/tokens/versions/latest/sass/md-comp-progress-indicator' as progress;
+@use 'metrics';
+@use 'scenarios';
+
+/* 宿主用一次 background 同时绘制箭头和底色，禁用态只换底色。 */
+@mixin select-background($surface) {
+  --b3-select-background: conic-gradient(
+      from 315deg at 50% 100%,
+      var(--rc-color-on-surface-variant) 90deg,
+      transparent 0
+    )
+    right 8px center / 10px 5px no-repeat #{$surface};
+}
+
+/* 思源把用户的代码字体写到 :root。零特异性的缺省值允许用户设置优先。 */
+:where(#{style.root(m3)}) {
+  --b3-font-family-editor-code: var(--b3-font-family-code);
+  --b3-font-family-emoji-file-tree: 'Emojis File Tree', var(--b3-font-family-emoji);
+}
+
+@include style.only(m3) {
+  --b3-theme-success: var(--rc-success);
+
+  --b3-card-warning-color: var(--rc-on-warning-container);
+  --b3-card-warning-background: var(--rc-warning-container);
+  --b3-card-info-color: var(--rc-on-info-container);
+  --b3-card-info-background: var(--rc-info-container);
+  --b3-card-success-color: var(--rc-on-success-container);
+  --b3-card-success-background: var(--rc-success-container);
+
+  --b3-callout-important: var(--rc-info);
+  --b3-callout-warning: var(--rc-warning-container);
+
+  --b3-font-color9: var(--rc-static-pink-40);
+  --b3-font-color10: var(--rc-static-cyan-40);
+  --b3-font-color11: var(--rc-static-green-40);
+  --b3-font-color12: var(--rc-static-yellow-40);
+
+  --b3-font-background6: var(--rc-static-blue-90);
+  --b3-font-background7: var(--rc-static-orange-90);
+  --b3-font-background8: var(--rc-static-red-90);
+  --b3-font-background9: var(--rc-static-pink-90);
+  --b3-font-background10: var(--rc-static-cyan-90);
+  --b3-font-background11: var(--rc-static-green-90);
+  --b3-font-background12: var(--rc-static-yellow-90);
+
+  --b3-pdf-selection: var(--rc-static-green-90);
+  --b3-pdf-selection-dark: var(--rc-static-green-30);
+  --b3-pdf-background1-light: var(--rc-static-red-40);
+  --b3-pdf-background1-dark: var(--rc-static-red-40);
+  --b3-pdf-background2-light: var(--rc-static-orange-40);
+  --b3-pdf-background2-dark: var(--rc-static-orange-40);
+  --b3-pdf-background3-light: var(--rc-static-yellow-40);
+  --b3-pdf-background3-dark: var(--rc-static-yellow-40);
+  --b3-pdf-background4-light: var(--rc-static-green-40);
+  --b3-pdf-background4-dark: var(--rc-static-green-40);
+  --b3-pdf-background5-light: var(--rc-static-pink-40);
+  --b3-pdf-background5-dark: var(--rc-static-pink-40);
+  --b3-pdf-background6-light: var(--rc-static-blue-40);
+  --b3-pdf-background6-dark: var(--rc-static-blue-40);
+  --b3-pdf-background7-light: var(--rc-static-purple-40);
+  --b3-pdf-background7-dark: var(--rc-static-purple-40);
+
+  --b3-graph-p-point: var(--rc-static-cyan-40);
+  --b3-graph-heading-point: var(--rc-static-purple-40);
+  --b3-graph-math-point: var(--rc-static-green-40);
+  --b3-graph-code-point: var(--rc-static-cyan-40);
+  --b3-graph-table-point: var(--rc-static-blue-40);
+  --b3-graph-list-point: var(--rc-static-pink-40);
+  --b3-graph-todo-point: var(--rc-static-yellow-40);
+  --b3-graph-olist-point: var(--rc-static-red-40);
+  --b3-graph-listitem-point: var(--rc-static-orange-40);
+  --b3-graph-bq-point: var(--rc-static-purple-40);
+  --b3-graph-super-point: var(--rc-static-purple-40);
+  --b3-graph-tag-point: var(--rc-static-yellow-40);
+  --b3-graph-asset-point: var(--rc-static-green-40);
+  --b3-graph-ref-line: var(--rc-static-red-40);
+  --b3-graph-tag-line: var(--rc-static-yellow-40);
+  --b3-graph-tag-tag-line: var(--rc-static-yellow-40);
+  --b3-graph-asset-line: var(--rc-static-green-40);
+  --b3-graph-hl-point: var(--rc-static-orange-40);
+  --b3-graph-hl-line: var(--rc-static-red-40);
+
+  --b3-highlight-color: var(--rc-static-yellow-40);
+  --b3-highlight-background: var(--rc-static-yellow-90);
+  --b3-highlight-current-background: var(--rc-static-yellow-80);
+
+  --b3-protyle-inline-mark-background: var(--rc-static-yellow-90);
+  --b3-protyle-inline-mark-color: var(--rc-static-yellow-40);
+  --b3-protyle-inline-blockref-color: var(--rc-static-purple-40);
+  --b3-protyle-inline-fileref-color: var(--rc-static-green-40);
+
+  --b3-body-background-gradient: none;
+
+  /* 图标、公式和代码有专用字形。界面和正文才从 Material 字体栈起步。 */
+  --b3-font-family-emoji-reset: 'Emojis Additional', 'Emojis Reset';
+  --b3-font-family-emoji: 'Emojis Additional', 'Emojis Icon', emojis, 'Noto Color Emoji';
+  --b3-font-family-default:
+    var(--b3-font-family-emoji-reset), var(--md-ref-typeface-plain), system-ui, sans-serif, emojis;
+  --b3-font-family: var(--b3-font-family-default);
+  --b3-font-family-protyle: var(--b3-font-family);
+  --b3-font-family-code:
+    var(--b3-font-family-emoji-reset), 'Roboto Mono', 'JetBrainsMono-Regular', ui-monospace, monospace;
+  --b3-font-family-kbd: var(--b3-font-family-code);
+  --b3-font-family-graph: var(--md-ref-typeface-plain), sans-serif;
+  --b3-font-family-math: KaTeX_Math, math;
+  --b3-font-size: var(--rc-typescale-body-medium-size);
+  --b3-font-size-small: var(--rc-typescale-body-small-size);
+
+  --b3-border-radius-s: var(--rc-shape-corner-value-extra-small);
+  --b3-border-radius: var(--rc-shape-corner-value-small);
+  --b3-border-radius-b: var(--rc-shape-corner-value-medium);
+
+  --b3-dialog-shadow: var(--rc-shadow-level3);
+  --b3-button-shadow: var(--rc-shadow-level1);
+  --b3-button-active-shadow: var(--rc-shadow-level0);
+  --b3-point-shadow: var(--rc-shadow-level1);
+  --b3-tooltips-shadow: var(--rc-shadow-level0);
+
+  /* 有的消费者自行在前面拼接 width，通用过渡不能再指定 all。 */
+  --b3-transition: var(--ts-motion-default-effects);
+  --b3-width-transition: width var(--ts-motion-layout-spatial);
+  --b3-color-transition: color var(--ts-motion-fast-effects);
+  --b3-background-transition: background-color var(--ts-motion-fast-effects);
+
+  /* 布局脚本直接 parseFloat，正向间距必须能解析为像素。 */
+  --b3-layout-space: var(--rc-space-xs);
+  --b3-layout-space-margin: calc(-1 * var(--b3-layout-space));
+  --b3-toolbar-left-mac: 80px;
+  --b3-toolbar-color: var(--rc-color-on-surface-variant);
+  --sidebar-width: 240px;
+  --b3-pdf-offset: 0px;
+
+  --b3-callout-note: var(--rc-color-primary);
+  --b3-callout-tip: var(--rc-success);
+  --b3-callout-caution: var(--rc-color-error);
+  --b3-graph-callout-point: var(--rc-success);
+
+  @each $index, $role in (1: error, 2: warning, 3: info, 4: success) {
+    --b3-font-color#{$index}: var(--b3-card-#{$role}-color);
+    --b3-font-background#{$index}: var(--b3-card-#{$role}-background);
+  }
+  --b3-font-color5: var(--rc-color-on-surface);
+  --b3-font-color6: var(--rc-color-primary);
+  --b3-font-color7: var(--rc-color-secondary);
+  --b3-font-color8: var(--rc-color-error);
+  --b3-font-background13: var(--rc-color-on-background);
+
+  /* 行内强调可以嵌在链接、标记及用户着色的文本中。 */
+  @each $format in strong, em, u, s {
+    --b3-protyle-inline-#{$format}-color: currentColor;
+  }
+
+  /* 画布从自定义属性读取缩放前的数字，不能传 calc()。 */
+  @each $kind, $role in (line: outline-variant, relation: primary, summary: outline) {
+    --b3-mindmap-#{$kind}-color: var(--rc-color-#{$role});
+    --b3-mindmap-#{$kind}-width: 1.5;
+    --b3-mindmap-#{$kind}-hover-color: var(--rc-color-on-surface-variant);
+    --b3-mindmap-#{$kind}-hover-width: 2;
+    --b3-mindmap-#{$kind}-selected-color: var(--rc-color-primary);
+    --b3-mindmap-#{$kind}-selected-width: 3;
+  }
+
+  /* 渐变绘制的箭头可以随动态色切换，SVG 数据 URL 不能读取外层变量。 */
+  @include select-background(var(--rc-color-surface-container));
+  --b3-switch-border: var(--rc-color-outline);
+  --b3-mask-background: color-mix(in oklab, var(--rc-color-scrim) 32%, transparent);
+  --b3-loading-color: var(--rc-color-primary);
+  --b3-loading-width: #{progress.$active-indicator-thickness};
+  /* Material Web 圆环的弧长在 1333ms 内变化 306°，宿主只提供匀速旋转。 */
+  --b3-loading-duration: calc(1333ms * 360 / 306);
+
+  /* 旧版浏览器用 var() 回退与空串选择用户指定的亮暗色。 */
+  --b3-legacy-light-color: initial;
+  --b3-legacy-dark-color: #{' '};
+
+  &[data-theme-mode='dark'] {
+    --b3-legacy-light-color: #{' '};
+    --b3-legacy-dark-color: initial;
+  }
+
+  /* 思源会在根节点内联随机色相，M3 的窗口使用纯色表面。 */
+  --b3-body-background-hl: 0, 0%, 0% !important;
+  --b3-body-background-hl-opacity: 0;
+
+  /* 暗色和浅色的 surface 选项共用中性底板，避免暗色顶栏整片变蓝。 */
+  --b3-body-background: var(--rc-color-surface-container);
+  @include scenarios.app-background;
+
+  @each $name, $value in metrics.$m3 {
+    --b3-ui-#{$name}: #{$value};
+  }
+
+  @include scenarios.classic-tabs;
+
+  &[data-ui-density='compact'] {
+    --b3-ui-list-height: 28px;
+    --b3-ui-status-height: 28px;
+    --b3-ui-config-padding: var(--rc-space-lg);
+    --b3-ui-config-title-margin: var(--rc-space-lg) var(--rc-space-md) var(--rc-space-md);
+    --b3-ui-config-row-padding: var(--rc-space-md) 0;
+  }
+}

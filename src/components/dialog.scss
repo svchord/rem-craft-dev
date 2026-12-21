@@ -1,3 +1,4 @@
+@use '../mixins/platform';
 /*
  * 设置弹窗：按 Google Account 设置页的容器层级——浅灰蓝页面、独立白色 item 卡片、无分割线。
  * 左侧导航按 M3 navigation rail 做两种形态：宽屏展开态、≤750px 折叠态。
@@ -5,7 +6,7 @@
 @use '../mixins/list' as list;
 
 /* 内容可滚动时，用滚动时间线在正文上下边显示分隔线：到顶隐藏上边、到底隐藏下边。 */
-@keyframes dialog-scroll-top {
+@keyframes rc-m3-dialog-scroll-top {
   from {
     border-top-color: transparent;
   }
@@ -14,7 +15,7 @@
   }
 }
 
-@keyframes dialog-scroll-bottom {
+@keyframes rc-m3-dialog-scroll-bottom {
   0%,
   90% {
     border-bottom-color: var(--dialog-divider-color);
@@ -34,13 +35,23 @@
   @apply opt:style:m3:platform:mobile:(items-end);
 
   &__scrim {
-    @apply opt:style:m3:(bg-scrim/32 [transition:opacity_var(--ts-motion-fast-effects)]);
+    @apply opt:style:m3:([transition:opacity_var(--ts-motion-fast-effects)]);
   }
 
   &__container {
     @apply opt:style:m3:([transition:opacity_var(--ts-motion-fast-effects),transform_var(--ts-motion-default-spatial)]);
-    @apply opt:style:m3:(min-h-[140px] min-w-[280px] rounded-xl border-0 bg-surface-container-high shadow-level3 overflow-hidden);
-    @apply opt:style:m3:platform:mobile:(important-w-full important-max-w-full rounded-t-xl rounded-b-none);
+    @apply opt:style:m3:(min-h-[140px] min-w-[280px] border-0 overflow-hidden);
+    @apply opt:style:m3:platform:mobile:(important-w-full important-max-w-full);
+
+    /* 独立窗口和移动数据库行直接把圆角设为 0，跳过宿主变量。 */
+    .b3-dialog--window > & {
+      @apply opt:style:m3:platform:desktop:(rounded-xl);
+    }
+
+    .b3-dialog--window > &,
+    &--database-row {
+      @apply opt:style:m3:platform:mobile:(rounded-xl-top);
+    }
   }
 
   /*
@@ -49,7 +60,7 @@
    * 一旦依赖正文内边距，标题就会紧贴内容。
    */
   &__header {
-    @apply opt:style:m3:(border-b-0 px-xl pt-xl pb-lg text-title-large font-regular text-on-surface);
+    @apply opt:style:m3:(border-b-0 text-title-large font-regular text-on-surface);
   }
 
   /* 纵向 flex 默认 min-height:auto 会拒绝收缩，长正文会把动作行挤出弹窗。 */
@@ -59,14 +70,16 @@
 
   /* 标题已带 16dp 下边距，正文只留剩余的 8dp（M3 dialogPadding 24 = 16 + 8）。 */
   &__content {
-    @apply opt:style:m3:(min-h-[0px] border-y border-solid border-transparent px-xl pt-[8px] pb-xl text-body-medium text-on-surface-variant);
-    animation:
-      dialog-scroll-top linear both,
-      dialog-scroll-bottom linear both;
-    animation-timeline: scroll(self), scroll(self);
-    animation-range:
-      0 1px,
-      0% 100%;
+    @include platform.m3-only {
+      @apply min-h-[0px] border-y border-solid border-transparent text-body-medium text-on-surface-variant;
+      animation:
+        rc-m3-dialog-scroll-top linear both,
+        rc-m3-dialog-scroll-bottom linear both;
+      animation-timeline: scroll(self), scroll(self);
+      animation-range:
+        0 1px,
+        0% 100%;
+    }
   }
 
   /*
@@ -94,29 +107,19 @@
     @apply opt:style:m3:(text-body-medium);
   }
 
-  /* 有动作行时正文底部只留 8dp，与动作行的 16dp 顶部内边距合成 24dp。 */
-  &[data-theme-dialog-actions='present'] .b3-dialog__content {
-    @apply opt:style:m3:(pb-sm);
-  }
-
   /*
    * 纯文本通知：没有控件、只有文字和行内标记，宽度按内容收紧（M3 basic dialog 的 fit-content）。
    * 上限 560dp = M3 DialogMaxWidth；有动作行时正文底部同步收紧。
    */
   &[data-theme-dialog-notice='true'] {
     .b3-dialog__container {
-      @apply opt:style:m3:(important-w-[fit-content] min-w-[280px] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
+      @apply opt:style:m3:(important-w-[fit-content] max-w-[min(560px,calc(100%_-_48px))] max-h-[min(560px,calc(100%_-_48px))]);
       @apply opt:style:m3:platform:mobile:(important-w-full);
-    }
-
-    &[data-theme-dialog-actions='present'] .b3-dialog__content {
-      @apply opt:style:m3:(pb-sm);
     }
   }
 
   &__action {
-    @apply opt:style:m3:(gap-sm border-t-0 px-xl pt-lg pb-xl);
-    @apply opt:style:m3:platform:mobile:(pb-[max(24px,env(safe-area-inset-bottom))]);
+    @apply opt:style:m3:(gap-sm border-t-0);
   }
 
   /* 宿主在按钮之间插 8dp 占位；动作行已用 gap 统一间距。 */

@@ -6,7 +6,7 @@
  * 与 main 各占左右一栏；外圈四角 20px、贴缝角 4px。桌面生效，移动端保留宿主布局。
  */
 .config-bazaar__readme.config__view {
-  @apply opt:style:m3:platform:desktop:(flex flex-row gap-[2px] box-border bg-surface-container p-[16px_24px_24px]);
+  @apply opt:style:m3:platform:desktop:(flex flex-row gap-[2px] box-border p-[16px_24px_24px]);
 
   .item__side {
     @apply opt:style:m3:platform:desktop:(
@@ -32,14 +32,13 @@
   }
 
   /* 顶部返回按 text button（.b3-button--text）的几何和状态层：32 高、12/4 内距、6 间距、16 图标。
-     图标左缘要和下面内容区左缘对齐：内容缩进 16，text button 自身左内距 12，所以 margin-left 4；
-     上外边距同样取 4。图标取 .block__icon 的 16px 一档。 */
+     上、左外边距对齐下外边距 8；图标取 .block__icon 的 16px 一档。 */
   .item__header {
     @apply opt:style:m3:platform:desktop:(
       relative isolate inline-flex box-border h-[32px] min-w-[45px] self-start items-center justify-center
       gap-[6px] overflow-hidden rounded-full bg-transparent px-md py-[4px] shadow-none
       font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] text-primary
-      mx-[4px] mt-[4px] mb-[8px]
+      my-[8px] ml-[8px] mr-[4px]
     );
 
     .b3-list-item__graphic {
@@ -47,7 +46,7 @@
     }
 
     .b3-list-item__text {
-      @apply opt:style:m3:platform:desktop:(leading-[20px] text-primary);
+      @apply opt:style:m3:platform:desktop:(leading-[20px]);
     }
 
     &:hover:not(.theme-ripple-host) {

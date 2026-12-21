@@ -1,6 +1,8 @@
-/* Fluent 占位风格：与 material 相同的 --rc-color-* 契约，值使用思源原生主题色。 */
+@use '../../mixins/style';
 
-:root[data-rc-style='fluent'] {
+/* 目前只实现颜色角色。保持独立的明暗值，避免从 M3 读取动态色。 */
+
+@include style.only(fluent) {
   --rc-color-background: #ebecf0;
   --rc-color-on-background: #222;
   --rc-color-surface: #fff;
@@ -49,55 +51,55 @@
   --rc-color-on-error: #fff;
   --rc-color-error-container: #fce8e6;
   --rc-color-on-error-container: #a50e0e;
-}
 
-:root[data-rc-style='fluent'][data-theme-mode='dark'] {
-  --rc-color-background: #2e3236;
-  --rc-color-on-background: #dadada;
-  --rc-color-surface: #1e1e1e;
-  --rc-color-on-surface: #9aa0a6;
-  --rc-color-surface-variant: #2c2c2c;
-  --rc-color-on-surface-variant: #bababa;
-  --rc-color-surface-dim: #1e1e1e;
-  --rc-color-surface-bright: #2c2c2c;
-  --rc-color-surface-container-lowest: #121212;
-  --rc-color-surface-container-low: #2c2c2c;
-  --rc-color-surface-container: #2c2c2c;
-  --rc-color-surface-container-high: #333538;
-  --rc-color-surface-container-highest: #3c4043;
-  --rc-color-inverse-surface: #dadada;
-  --rc-color-inverse-on-surface: #1e1e1e;
-  --rc-color-outline: #545454;
-  --rc-color-outline-variant: #545454;
-  --rc-color-shadow: #000;
-  --rc-color-scrim: #000;
-  --rc-color-primary: #8ab4f8;
-  --rc-color-on-primary: #202124;
-  --rc-color-primary-container: #004a77;
-  --rc-color-on-primary-container: #c2e7ff;
-  --rc-color-inverse-primary: #005ac1;
-  --rc-color-primary-fixed: #004a77;
-  --rc-color-primary-fixed-dim: #79a8f2;
-  --rc-color-on-primary-fixed: #c2e7ff;
-  --rc-color-on-primary-fixed-variant: #aac7ff;
-  --rc-color-secondary: #ffb74d;
-  --rc-color-on-secondary: #1e1e1e;
-  --rc-color-secondary-container: #633b00;
-  --rc-color-on-secondary-container: #ffddb0;
-  --rc-color-secondary-fixed: #633b00;
-  --rc-color-secondary-fixed-dim: #ffb74d;
-  --rc-color-on-secondary-fixed: #ffddb0;
-  --rc-color-on-secondary-fixed-variant: #ffddb0;
-  --rc-color-tertiary: #86d993;
-  --rc-color-on-tertiary: #1e1e1e;
-  --rc-color-tertiary-container: #00531b;
-  --rc-color-on-tertiary-container: #a1f4ac;
-  --rc-color-tertiary-fixed: #00531b;
-  --rc-color-tertiary-fixed-dim: #86d993;
-  --rc-color-on-tertiary-fixed: #a1f4ac;
-  --rc-color-on-tertiary-fixed-variant: #86d993;
-  --rc-color-error: #f28b82;
-  --rc-color-on-error: #1e1e1e;
-  --rc-color-error-container: #8c1d18;
-  --rc-color-on-error-container: #f9dedc;
+  &[data-theme-mode='dark'] {
+    --rc-color-background: #2e3236;
+    --rc-color-on-background: #dadada;
+    --rc-color-surface: #1e1e1e;
+    --rc-color-on-surface: #9aa0a6;
+    --rc-color-surface-variant: #2c2c2c;
+    --rc-color-on-surface-variant: #bababa;
+    --rc-color-surface-dim: #1e1e1e;
+    --rc-color-surface-bright: #2c2c2c;
+    --rc-color-surface-container-lowest: #121212;
+    --rc-color-surface-container-low: #2c2c2c;
+    --rc-color-surface-container: #2c2c2c;
+    --rc-color-surface-container-high: #333538;
+    --rc-color-surface-container-highest: #3c4043;
+    --rc-color-inverse-surface: #dadada;
+    --rc-color-inverse-on-surface: #1e1e1e;
+    --rc-color-outline: #545454;
+    --rc-color-outline-variant: #545454;
+    --rc-color-shadow: #000;
+    --rc-color-scrim: #000;
+    --rc-color-primary: #8ab4f8;
+    --rc-color-on-primary: #202124;
+    --rc-color-primary-container: #004a77;
+    --rc-color-on-primary-container: #c2e7ff;
+    --rc-color-inverse-primary: #005ac1;
+    --rc-color-primary-fixed: #004a77;
+    --rc-color-primary-fixed-dim: #79a8f2;
+    --rc-color-on-primary-fixed: #c2e7ff;
+    --rc-color-on-primary-fixed-variant: #aac7ff;
+    --rc-color-secondary: #ffb74d;
+    --rc-color-on-secondary: #1e1e1e;
+    --rc-color-secondary-container: #633b00;
+    --rc-color-on-secondary-container: #ffddb0;
+    --rc-color-secondary-fixed: #633b00;
+    --rc-color-secondary-fixed-dim: #ffb74d;
+    --rc-color-on-secondary-fixed: #ffddb0;
+    --rc-color-on-secondary-fixed-variant: #ffddb0;
+    --rc-color-tertiary: #86d993;
+    --rc-color-on-tertiary: #1e1e1e;
+    --rc-color-tertiary-container: #00531b;
+    --rc-color-on-tertiary-container: #a1f4ac;
+    --rc-color-tertiary-fixed: #00531b;
+    --rc-color-tertiary-fixed-dim: #86d993;
+    --rc-color-on-tertiary-fixed: #a1f4ac;
+    --rc-color-on-tertiary-fixed-variant: #86d993;
+    --rc-color-error: #f28b82;
+    --rc-color-on-error: #1e1e1e;
+    --rc-color-error-container: #8c1d18;
+    --rc-color-on-error-container: #f9dedc;
+  }
 }

@@ -1,10 +1,11 @@
+import { m3 } from '../style-scope';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { properties } from '../theme-css';
 import { dark, tokensDir, stripComments } from './helpers';
 
-const base = properties(':root');
+const base = properties(m3);
 const modes = [base, new Map([...base, ...properties(dark)])];
 
 it('明暗各 48 个角色优先使用对应的动态色，插件未覆盖时回退到 GM3', () => {
@@ -59,8 +60,8 @@ it('固定色及其前景在明暗模式中保持相同色阶', () => {
   }
 });
 
-describe('token layer / B12 derived.scss color sourcing', () => {
-  const derived = stripComments(readFileSync(join(tokensDir, 'derived.scss'), 'utf8'));
+describe('token layer / B12 m3/_derived.scss color sourcing', () => {
+  const derived = stripComments(readFileSync(join(tokensDir, 'm3/_derived.scss'), 'utf8'));
   const references = [...derived.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1]);
 
   it('only references the --md-ref-palette-* raw layer', () => {

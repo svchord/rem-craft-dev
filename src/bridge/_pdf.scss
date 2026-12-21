@@ -1,0 +1,113 @@
+@use '../mixins/style';
+
+@include style.only(m3) {
+  /* PDF.js 的边框与负边距共同决定分页位置，横向双页也要同步。 */
+  --pdfViewer-padding-bottom: 0;
+  --page-margin: 1px auto -8px;
+  --page-border: 9px solid transparent;
+  --spreadHorizontalWrapped-margin-LR: -3.5px;
+  --loading-icon-delay: var(--rc-motion-duration-medium4);
+
+  #errorWrapper {
+    --main-color: var(--b3-theme-background);
+  }
+
+  .toolbarField.pageNumber.visiblePageIsLoading {
+    --loading-icon: radial-gradient(
+      circle at 6px center,
+      transparent 3px,
+      var(--b3-loading-color) 3px 5px,
+      transparent 5px
+    );
+  }
+
+  .dropdownToolbarButton {
+    --scale-select-width: 140px;
+  }
+
+  .pdf-viewer--mobile .dropdownToolbarButton {
+    --scale-select-width: 72px;
+  }
+
+  /* PDF 可独立于应用切换明暗。 */
+  .pdf__outer {
+    @for $i from 1 through 7 {
+      --b3-pdf-background#{$i}: var(--b3-pdf-background#{$i}-light);
+    }
+
+    &--dark {
+      --b3-pdf-selection: var(--b3-pdf-selection-dark);
+      @for $i from 1 through 7 {
+        --b3-pdf-background#{$i}: var(--b3-pdf-background#{$i}-dark);
+      }
+    }
+  }
+
+  .pdf__rect {
+    --pdf-annotation-color: var(--b3-pdf-background1);
+  }
+
+  /* 缩放和排版的原始值由 PDF.js 写入，公式必须留在输入值所在节点。 */
+  .pdfViewer .page {
+    --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
+  }
+
+  .textLayer {
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+  }
+
+  .annotationLayer .textWidgetAnnotation input.comb {
+    --comb-letter-spacing: calc(var(--comb-width) - 1ch);
+  }
+
+  @media (forced-colors: none) {
+    --xfa-unfocused-field-background: linear-gradient(
+      color-mix(in oklab, var(--rc-color-primary) 13%, transparent) 0 100%
+    );
+    --xfa-focus-outline: 2px solid var(--rc-color-primary);
+
+    .textLayer .highlight {
+      --highlight-bg-color: color-mix(in oklab, var(--rc-color-primary) 25%, transparent);
+      --highlight-selected-bg-color: color-mix(in oklab, var(--rc-color-tertiary) 38%, transparent);
+      --highlight-backdrop-filter: none;
+      --highlight-selected-backdrop-filter: none;
+    }
+
+    .annotationLayer {
+      --annotation-unfocused-field-background: var(--xfa-unfocused-field-background);
+      /* 宿主的 SVG 滤镜会在表单勾选框画布上强制叠加固定蓝色。 */
+      --annotation-unfocused-field-filter: none;
+      --input-focus-border-color: var(--rc-color-primary);
+      --input-focus-outline: 1px solid var(--rc-color-surface);
+      --input-unfocused-border-color: transparent;
+      --input-disabled-border-color: transparent;
+      --input-hover-border-color: var(--rc-color-on-surface);
+      --link-outline: none;
+    }
+  }
+
+  @media screen and (forced-colors: active) {
+    --pdfViewer-padding-bottom: 9px;
+    --page-margin: 8px auto -1px;
+    --page-border: 1px solid CanvasText;
+    --spreadHorizontalWrapped-margin-LR: 3.5px;
+    --xfa-focus-outline: 2px solid CanvasText;
+
+    .textLayer .highlight {
+      --highlight-bg-color: transparent;
+      --highlight-selected-bg-color: transparent;
+      --highlight-backdrop-filter: var(--hcm-highlight-filter);
+      --highlight-selected-backdrop-filter: var(--hcm-highlight-selected-filter);
+    }
+
+    .annotationLayer {
+      --input-focus-border-color: CanvasText;
+      --input-unfocused-border-color: ActiveText;
+      --input-disabled-border-color: GrayText;
+      --input-hover-border-color: Highlight;
+      --input-focus-outline: 1px solid Canvas;
+      --link-outline: 1.5px solid LinkText;
+    }
+  }
+}

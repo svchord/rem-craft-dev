@@ -1,6 +1,6 @@
-/* 派生状态色（亮暗）+ 静态标注色 + 阴影配方。弃用：无。 */
+@use '../../mixins/style';
 
-:root {
+@include style.only(m3) {
   --rc-success: var(--md-ref-palette-green40);
   --rc-on-success: var(--md-ref-palette-green100);
   --rc-success-container: var(--md-ref-palette-green90);
@@ -57,23 +57,21 @@
   --rc-shadow-level5:
     0 4px 4px 0 color-mix(in oklab, var(--md-ref-palette-black) 30%, transparent),
     0 8px 12px 6px color-mix(in oklab, var(--md-ref-palette-black) 15%, transparent);
-}
 
-/* 暗色只换状态色，静态标注色和阴影与明暗无关。
- * 这里必须写成完整的 :root[attr]，不能嵌套成 &[attr]：B4 守护测试按源码文本校验选择器。 */
-:root[data-theme-mode='dark'] {
-  --rc-success: var(--md-ref-palette-green80);
-  --rc-on-success: var(--md-ref-palette-green20);
-  --rc-success-container: var(--md-ref-palette-green30);
-  --rc-on-success-container: var(--md-ref-palette-green90);
+  &[data-theme-mode='dark'] {
+    --rc-success: var(--md-ref-palette-green80);
+    --rc-on-success: var(--md-ref-palette-green20);
+    --rc-success-container: var(--md-ref-palette-green30);
+    --rc-on-success-container: var(--md-ref-palette-green90);
 
-  --rc-warning: var(--md-ref-palette-yellow80);
-  --rc-on-warning: var(--md-ref-palette-yellow20);
-  --rc-warning-container: var(--md-ref-palette-yellow30);
-  --rc-on-warning-container: var(--md-ref-palette-yellow90);
+    --rc-warning: var(--md-ref-palette-yellow80);
+    --rc-on-warning: var(--md-ref-palette-yellow20);
+    --rc-warning-container: var(--md-ref-palette-yellow30);
+    --rc-on-warning-container: var(--md-ref-palette-yellow90);
 
-  --rc-info: var(--md-ref-palette-blue80);
-  --rc-on-info: var(--md-ref-palette-blue20);
-  --rc-info-container: var(--md-ref-palette-blue30);
-  --rc-on-info-container: var(--md-ref-palette-blue90);
+    --rc-info: var(--md-ref-palette-blue80);
+    --rc-on-info: var(--md-ref-palette-blue20);
+    --rc-info-container: var(--md-ref-palette-blue30);
+    --rc-on-info-container: var(--md-ref-palette-blue90);
+  }
 }

@@ -12,36 +12,46 @@ $field-padding-inline: 12px;
  * OutlinedTextFieldDefaults.tonalColors()）：透明容器 + outline-variant 描边，
  * 聚焦只把描边加粗到 2dp、颜色不变。
  */
-@mixin field-outlined($height: $field-height) {
+@mixin field-outlined {
   /* Chrome 对 border 的宽度按设备像素取整，inset 阴影才能保留描边的过冲。 */
   @apply opt:style:m3:(
-      box-border rounded-xs
-      bg-transparent text-on-surface
       field-sizing-fixed
-      h-[#{$height}]
+      h-[#{$field-height}]
       px-[#{$field-padding-inline}]
       py-[#{$field-padding-block}]
-      text-body-medium
-      outline outline-[1px] outline-solid outline-outline-variant outline-offset-[-1px]
+      [box-shadow:inset_0_0_0_1px_var(--b3-border-color)]
     );
 
-  box-shadow: inset 0 0 0 1px var(--b3-border-color);
   @apply opt:style:m3:([transition:box-shadow_var(--ts-motion-fast-spatial)]);
 
-  /* 交互态只改描边粗细：focusedIndicatorColor 与 unfocused 同为 outline-variant。 */
+  /* 数据库搜索框还会伸缩，宿主的宽度过渡不能被聚焦描边替换。 */
+  .av__views & {
+    @apply opt:style:m3:([transition:var(--b3-width-transition),box-shadow_var(--ts-motion-fast-spatial)]);
+  }
+
+  /* 验证码输入框被宿主强制直角化。 */
+  .b3-form__img & {
+    @apply opt:style:m3:(rounded-xs);
+    @apply opt:style:m3:platform:mobile:(rounded-md);
+  }
+
+  /* 只有这些宿主变体清除了读取 --b3-border-color 的默认轮廓。 */
+  &--text,
+  :where(.b3-form__img, .av__template-editor .custom-attr) & {
+    @apply opt:style:m3:(outline outline-[1px] [outline-color:var(--b3-border-color)]);
+  }
+
+  /* 宿主外阴影不能替代随焦点变化的内描边。 */
   &:hover:not(:disabled) {
-    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px]);
-    box-shadow: inset 0 0 0 1px var(--b3-border-color);
+    @apply opt:style:m3:([box-shadow:inset_0_0_0_1px_var(--b3-border-color)]);
   }
 
   &:focus:not(:disabled) {
-    @apply opt:style:m3:(bg-transparent outline-outline-variant outline-[1px] outline-offset-[-1px]);
-    box-shadow: inset 0 0 0 2px var(--b3-border-color);
+    @apply opt:style:m3:([box-shadow:inset_0_0_0_2px_var(--b3-border-color)]);
   }
 
   &:disabled {
-    @apply opt:style:m3:(bg-transparent text-on-surface/38 outline-on-surface/12);
-    box-shadow: none;
+    @apply opt:style:m3:([box-shadow:none]);
   }
 }
 
@@ -49,14 +59,12 @@ $field-padding-inline: 12px;
  * M3 filled text field（ExpressiveTextFieldSample：TextFieldDefaults.tonalColors()）：
  * 容器统一 surface-container，聚焦不换底色，也不画描边和下划线。
  */
-@mixin field-filled($height: $field-height) {
+@mixin field-filled {
   @apply opt:style:m3:(
-      box-border rounded-xs border-0 outline-none
-      bg-surface-container text-on-surface
+      border-0 outline-none
       shadow-none field-sizing-fixed
-      h-[#{$height}]
-      px-[#{$field-padding-inline}]
-      py-[#{$field-padding-block}]
+      h-[#{$field-height}]
+      pl-[#{$field-padding-inline}]
       text-body-medium
     );
 
@@ -71,6 +79,6 @@ $field-padding-inline: 12px;
    * 不加 !important：变体链前缀（:root[...]）的特异性已经高过宿主那条，够用且不会
    * 波及主题自己的其它 M3 规则。 */
   &:disabled {
-    @apply opt:style:m3:(opacity-100 bg-on-surface/4 text-on-surface/38 shadow-none);
+    @apply opt:style:m3:(opacity-100 shadow-none);
   }
 }

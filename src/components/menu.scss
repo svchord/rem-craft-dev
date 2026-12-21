@@ -6,8 +6,7 @@
  * 圆角：容器 corner-medium 12px；首项上左右、末项下左右各 8px（容器圆角减去 4px 内边距），中间项保持 4px；
  * 选中项整块取菜单外角 8px（与容器圆角同心），避免填充底色时仍像 4px 直角块。
  * 面板四周各 4px，item 不再自带左右 margin。
- * 移动端普通 .b3-menu--fullscreen 是整页列表，宿主给了 36px 行高 + 16px 上下留白，
- * 主题不接管；mobile-main-menu__groups 例外，按设置页列表处理。
+ * 移动端普通全屏菜单的 36px 行高加上下内距共 48px，主菜单按设置页列表处理。
  */
 @use '../mixins/list' as list;
 
@@ -15,15 +14,13 @@
   &,
   &__submenu {
     /* M3 菜单只有 elevation level2，没有描边；宿主默认有 1px 边框，去掉后 padding 才是净 4px。 */
-    @apply opt:style:m3:(overflow-hidden rounded-md border-0 shadow-level2);
+    @apply opt:style:m3:(overflow-hidden border-0);
   }
 
   &:not(.b3-menu--fullscreen) {
-    /* M3 的 item 背景四边都距容器 4dp：面板四周各 4px，内部元素不再自带 margin。 */
-    @apply opt:style:m3:(p-[4px]);
-
+    /* 子菜单的内距是宿主常量，不读面板变量。 */
     .b3-menu__submenu {
-      @apply opt:style:m3:(p-[4px]);
+      @apply opt:style:m3:(p-xs);
     }
 
     .b3-menu__items {
@@ -31,15 +28,20 @@
       /* 不让滚动条占宽：它一旦出现就会把菜单撑宽，宿主早先按窄宽度算好的 left 就偏了，
          菜单整体右移一个滚动条宽、压到块标上。M3 菜单本来也不该露滚动条，直接隐藏、
          保留滚动能力即可。 */
-      scrollbar-width: none;
+      @apply opt:style:m3:([scrollbar-width:none]);
 
       &::-webkit-scrollbar {
-        display: none;
+        @apply opt:style:m3:(hidden);
       }
     }
 
     .b3-menu__item {
-      @apply opt:style:m3:(relative shrink-0 overflow-hidden my-[0px] flex min-h-[32px] w-full items-center rounded-xs px-md py-[6px] text-label-large font-medium);
+      @apply opt:style:m3:(shrink-0 overflow-hidden my-[0px] min-h-[32px] items-center font-medium);
+
+      /* 只读项的行高写死为 18px，跳过了普通菜单的变量。 */
+      &--readonly {
+        @apply opt:style:m3:(leading-label-large);
+      }
 
       > .b3-menu__icon {
         @apply opt:style:m3:(h-[14px] w-[14px]);
@@ -57,13 +59,11 @@
       &:last-child {
         @apply opt:style:m3:(rounded-b-sm);
       }
+    }
 
-      /* 选中项整块取菜单外角 8px（容器 12px 减去 4px 内边距），否则填充底色会在内边距里显得方正。
-       * 首尾项的外角规则多一个 :first-child/:last-child 特异性，带同级的选中态选择器才压得住。 */
-      &--selected,
-      &--selected:is(:first-child, :last-child) {
-        @apply opt:style:m3:(rounded-sm);
-      }
+    /* 横排的嵌套操作会被宿主单独改成 8px 内边距。 */
+    .b3-menu__submenu--row .b3-menu__item {
+      @apply opt:style:m3:(px-md py-[6px] w-full);
     }
 
     /*
@@ -72,13 +72,8 @@
      * 1px 高度在非整数缩放下会被舍入成 0 或 2px。
      */
     .b3-menu__separator {
-      @apply opt:style:m3:(shrink-0 h-[0px] bg-transparent border-0 border-b border-solid border-b-outline-variant m-[0px] w-full);
+      @apply opt:style:m3:(shrink-0 h-[0px] border-0 border-b border-solid border-b-outline-variant m-[0px]);
     }
-  }
-
-  /* 只有 --selected 是真正的选中态（多选/单选菜单项）。 */
-  &__item--selected {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
   }
 
   /*
@@ -103,13 +98,8 @@
   @apply opt:style:m3:(bg-surface-container-lowest);
 }
 
-/* 移动端 fullscreen/sheet 的 submenu 是同一张抽屉里的页面：底色跟随菜单面板，不要浮层阴影和圆角。 */
-.b3-menu--fullscreen .b3-menu__submenu {
-  @apply opt:style:m3:(rounded-none bg-surface-container-low shadow-none);
-}
-
-/* 所有菜单/子菜单标题栏统一跟菜单面板同底色（宿主默认的 theme-surface 就是 container-low，这里显式跟随）。 */
-.b3-menu .b3-menu__title,
+/* 非 sheet 全屏菜单的标题默认读 theme-background，需与面板保持同色。 */
+.b3-menu:not(.b3-menu--sheet) .b3-menu__title,
 .b3-menu__submenu .b3-menu__title {
   @apply opt:style:m3:(bg-surface-container-low);
 }
@@ -117,15 +107,15 @@
 /* 移动端所有 fullscreen + sheet 抽屉菜单：item 样式对齐主菜单的 M3 列表卡片。 */
 .b3-menu--fullscreen.b3-menu--sheet {
   /* M3 bottom sheet container shape = corner-extra-large-top（28px）。 */
-  @apply opt:style:m3:(rounded-t-xl rounded-b-none);
+  @apply opt:style:m3:(rounded-t-xl);
 
   /* M3 bottom sheet drag handle：32×4、corner-full、opacity .4、on-surface-variant；
    * 手柄上下 padding 各 22dp，所以 title--root 热区高 48dp。 */
   > .b3-menu__title--root {
-    @apply opt:style:m3:(h-[48px] p-[0px]);
+    @apply opt:style:m3:(h-[48px]);
 
     &::before {
-      @apply opt:style:m3:(top-[22px] left-[calc(50%-16px)] h-[4px] w-[32px] rounded-full bg-on-surface-variant opacity-[0.4]);
+      @apply opt:style:m3:(top-[22px] left-[calc(50%-16px)] rounded-full opacity-[0.4]);
     }
   }
 
@@ -133,14 +123,23 @@
     @include list.m3-list;
   }
 
+  /* 只读项在全屏菜单里跳过 --b3-ui-menu-item-padding。 */
+  .b3-menu__item--readonly {
+    @include list.m3-list-item-padding;
+  }
+
   .b3-menu__separator {
     @apply opt:style:m3:(h-[16px] shrink-0);
   }
+}
 
+/* 全屏菜单和主菜单分组都从 --b3-theme-background 取底色。 */
+.b3-menu--fullscreen.b3-menu--sheet,
+#menu .mobile-main-menu__groups {
   .b3-menu__item {
-    @include list.m3-list-item;
+    @include list.m3-list-item($host-menu: true);
     @include list.m3-list-edges('&--group-first', '&--group-last');
-    @apply opt:style:m3:(flex shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
+    @apply opt:style:m3:(shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
 
     .b3-menu__label {
       @apply opt:style:m3:(m-0 text-body-large font-medium);
@@ -150,15 +149,16 @@
       @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
     }
 
-    /* 抽屉里的 item 都铺了白色卡片底，选中态必须在这里同特异性覆盖，否则被白色压掉。 */
+    /* 主菜单用 --current 标识当前设置页，普通菜单用 --selected。 */
     &--selected,
     &--current {
-      @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
-
-      .b3-menu__label,
-      .b3-menu__icon {
+      .b3-menu__label {
         @apply opt:style:m3:(text-on-secondary-container);
       }
+    }
+
+    &--current {
+      @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
     }
   }
 }
@@ -177,36 +177,11 @@
     @include list.m3-list;
     /* 主菜单是宿主静态 DOM，没有 item 的 group-first/group-last 类，
      * 用分组容器裁切即可得到 20px 外角，不依赖 :first-child / :last-child。 */
-    @apply opt:style:m3:(overflow-hidden rounded-lg-inc);
-  }
-
-  .b3-menu__item {
-    @include list.m3-list-item;
-    @include list.m3-list-edges('&--group-first', '&--group-last');
-    @apply opt:style:m3:(flex shrink-0 items-center gap-[16px] whitespace-normal text-body-large);
-
-    .b3-menu__label {
-      @apply opt:style:m3:(m-0 text-body-large font-medium);
-    }
-
-    .b3-menu__icon {
-      @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
-    }
-
-    /* 主菜单的选中项由宿主打 --current（设置页签），样式与抽屉一致。 */
-    &--selected,
-    &--current {
-      @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
-
-      .b3-menu__label,
-      .b3-menu__icon {
-        @apply opt:style:m3:(text-on-secondary-container);
-      }
-    }
+    @apply opt:style:m3:(rounded-lg-inc);
   }
 
   .b3-menu__group-title {
-    @include list.m3-list-title;
+    @apply opt:style:m3:(text-title-medium font-medium);
   }
 
   /* 分组折叠按钮按 M3 xsmall icon button 的 square 形态：32dp 容器、corner-medium、20dp 图标。 */
@@ -226,7 +201,7 @@
     }
 
     &:focus-visible {
-      @apply outline-none ring-[3px] ring-secondary ring-offset-2;
+      @apply opt:style:m3:(outline-none ring-[3px] ring-secondary ring-offset-2);
     }
   }
 }

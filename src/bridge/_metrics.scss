@@ -1,0 +1,42 @@
+/* Electron 从 documentElement 读取顶栏高度，融合态读 panel-height。
+ * 浏览器标题栏在 env() 回退后另加 1px，三个入口都要得到 42px。 */
+$toolbar-height: 42px;
+$divider-width: 2px;
+$shared: (
+  toolbar-height: $toolbar-height,
+  panel-height: $toolbar-height,
+  browser-titlebar-height: $toolbar-height - 1px,
+);
+
+/* 编辑区重置了整组度量。集中维护名称，让编辑器恢复继承时不必复制一份值。 */
+$m3: (
+  dock-width: 44px,
+  dock-padding: 0,
+  dock-margin: 0 auto,
+  dock-split-height: var(--rc-space-lg),
+  toolbar-control-height: var(--b3-ui-toolbar-height),
+  toolbar-control-padding: var(--rc-space-md),
+  toolbar-item-margin: 0,
+  window-control-padding: var(--rc-space-md),
+  status-height: 32px,
+  list-height: 32px,
+  tab-min-height: 32px,
+  tab-margin: var(--rc-space-xs),
+  tab-actions-margin-left: calc(-1 * var(--rc-space-sm)),
+  tab-icon-padding: var(--rc-space-xs) 0 var(--rc-space-xs) var(--rc-space-sm),
+  tab-text-padding: 0 var(--rc-space-sm),
+  tab-close-padding: var(--rc-space-sm) var(--rc-space-sm) var(--rc-space-sm) 0,
+  /* 宿主用 menu-height 设置 line-height，上下内距各 6px 才是 32px 菜单项。 */
+  menu-height: var(--rc-typescale-label-large-line-height),
+  menu-padding: var(--rc-space-xs),
+  menu-item-padding: 6px var(--rc-space-md),
+  dialog-header-padding: var(--rc-space-xl) var(--rc-space-xl) var(--rc-space-lg),
+  dialog-content-padding: var(--rc-space-sm) var(--rc-space-xl) var(--rc-space-xl),
+  dialog-action-padding: var(--rc-space-lg) var(--rc-space-xl) var(--rc-space-xl),
+  dialog-close-padding: var(--rc-space-sm),
+  config-padding: var(--rc-space-xl),
+  config-title-margin: var(--rc-space-xl) var(--rc-space-lg) var(--rc-space-lg),
+  config-row-padding: var(--rc-space-lg) 0,
+  config-nav-height: 36px,
+  config-nav-margin: 0,
+);

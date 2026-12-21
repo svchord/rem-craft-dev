@@ -1,0 +1,415 @@
+@use '../mixins/style';
+@use 'm3';
+@use 'scenarios';
+
+/* 链接颜色可共享，消息条本身的反色表面和阴影只属于 M3。 */
+.b3-snackbar__content {
+  @include style.only(m3) {
+    --b3-tooltips-shadow: var(--rc-shadow-level3);
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-primary: var(--rc-color-inverse-on-surface);
+
+    .b3-chip--primary,
+    .b3-button--progress {
+      --b3-theme-on-primary: var(--rc-color-on-primary);
+    }
+  }
+
+  a {
+    @include style.only(m3, fluent) {
+      --b3-theme-on-primary: var(--b3-theme-primary);
+    }
+  }
+}
+
+@include style.only(m3, fluent) {
+  .tooltip a {
+    --b3-theme-secondary: var(--b3-theme-primary);
+  }
+
+  .treeItem > a {
+    --b3-theme-on-background: var(--b3-theme-primary);
+  }
+}
+
+/* 宿主在后代重新声明变量时，根节点上的继承值会失效。 */
+@include style.only(m3) {
+  .b3-menu,
+  .b3-menu__submenu,
+  .b3-select,
+  .protyle-hint,
+  .protyle-util,
+  .block__popover,
+  .pcr-app,
+  .av__select-dropdown,
+  :is([data-key='dialog-emojis'], .date-picker-dialog) .b3-dialog__container {
+    --b3-dialog-shadow: var(--rc-shadow-level2);
+  }
+
+  /* 宿主在菜单容器读取字号。普通菜单的 label-large 与全局 body-medium 可独立调整。 */
+  .b3-menu:not(.b3-menu--fullscreen) {
+    --b3-font-size: var(--rc-typescale-label-large-size);
+
+    .b3-menu__item {
+      --b3-border-radius: var(--b3-border-radius-s);
+
+      &--selected {
+        --b3-border-radius: var(--rc-shape-corner-value-small);
+      }
+    }
+
+    .b3-menu__separator {
+      --b3-theme-surface-lighter: transparent;
+    }
+  }
+
+  .b3-menu--fullscreen.b3-menu--sheet > .b3-menu__title--root::before {
+    --b3-theme-on-surface-light: var(--rc-color-on-surface-variant);
+  }
+
+  .b3-menu--fullscreen.b3-menu--sheet,
+  #menu .mobile-main-menu__groups {
+    .b3-menu__item {
+      --b3-ui-menu-item-padding: var(--rc-space-md) var(--rc-space-lg);
+    }
+
+    :is(.b3-menu__item--selected, .b3-menu__item--current) > .b3-menu__icon {
+      --b3-menu-icon-color: var(--rc-color-on-secondary-container);
+    }
+  }
+
+  .b3-menu__item--selected {
+    --b3-theme-primary: var(--rc-color-on-secondary-container);
+    --b3-menu-background: var(--rc-color-secondary-container);
+    --b3-list-hover: var(--b3-menu-background);
+  }
+
+  /* 全屏和分组菜单由宿主改读普通背景变量。 */
+  .b3-menu--fullscreen .b3-menu__item--selected,
+  .b3-menu__group-items > .b3-menu__item--selected {
+    --b3-theme-background: var(--b3-menu-background);
+  }
+
+  /* 展开项的底色不能透传给子菜单。 */
+  :where(.b3-menu__item--selected > *) {
+    --b3-menu-background: var(--rc-color-surface-container-low);
+    --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  :where(.b3-menu:not(.b3-menu--fullscreen) .b3-menu__item--selected > *) {
+    --b3-border-radius: var(--b3-border-radius-s);
+  }
+
+  .b3-switch {
+    --b3-border-radius-b: var(--rc-shape-corner-full);
+    --b3-switch-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+
+    &:disabled {
+      --b3-switch-background: color-mix(in oklab, var(--rc-color-on-surface) 12%, transparent);
+      --b3-switch-checked-background: var(--b3-switch-background);
+      --b3-switch-border: var(--b3-switch-background);
+      --b3-switch-checked: var(--rc-color-surface);
+
+      /* 手柄和轨道边框用同一变量，但禁用时手柄需要更高的不透明度。 */
+      &:not(:checked)::after {
+        --b3-switch-border: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
+      }
+    }
+  }
+
+  /* 只有桌面 label 内的开关在悬停时要换手柄色。 */
+  .b3-switch:not(label *),
+  body:is(.body--android, .body--ios, .body--harmony) .b3-switch {
+    --b3-switch-checked-hover: var(--b3-switch-checked);
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-switch {
+    --b3-switch-checked-hover2: var(--b3-switch-hover);
+  }
+
+  .b3-text-field,
+  .b3-select {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-background: var(--rc-color-on-surface);
+
+    &:disabled {
+      --b3-theme-on-background: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
+    }
+  }
+
+  .b3-text-field {
+    --b3-theme-background: transparent;
+
+    /* 闪卡的录入框借用了编辑器字号，不能把表单字号写回编辑器根节点。 */
+    &--editor-font {
+      --b3-font-size-editor: var(--rc-typescale-body-medium-size);
+    }
+
+    &:disabled {
+      --b3-border-color: color-mix(in oklab, var(--rc-color-on-surface) 12%, transparent);
+    }
+
+    &:focus:not(:where(.av__template-editor .custom-attr *)) {
+      --b3-theme-primary-light: var(--b3-border-color);
+    }
+  }
+
+  .custom-attr .block__icons.av__row .b3-text-field--text:not(:disabled) {
+    --b3-theme-surface-light: transparent;
+  }
+
+  .b3-select {
+    /* 基态的箭头与底色来自 --b3-select-background，悬停时宿主只替换底色。 */
+    --b3-theme-surface: var(--rc-color-surface-container);
+
+    &:disabled {
+      --b3-theme-surface: color-mix(in oklab, var(--rc-color-on-surface) 4%, transparent);
+      @include m3.select-background(var(--b3-theme-surface));
+    }
+
+    /* 菜单面板的文字和圆角不随触发控件改变。 */
+    &::picker(select) {
+      --b3-theme-on-background: var(--rc-color-on-background);
+    }
+
+    option {
+      --b3-border-radius: var(--b3-border-radius-s);
+
+      &:checked:not(:focus-visible) {
+        --b3-theme-primary: var(--rc-color-on-secondary-container);
+      }
+    }
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) {
+    .b3-text-field,
+    .b3-select {
+      --b3-border-radius: var(--b3-border-radius-b);
+    }
+
+    .b3-text-field--editor-font {
+      --b3-font-size-editor: var(--rc-typescale-body-large-size);
+    }
+  }
+
+  .config__side .config__tab-head .b3-text-field,
+  :is(#menu, .side-panel--all) > .toolbar .mobile-main-menu__search .b3-text-field {
+    --b3-border-radius: var(--rc-shape-corner-full);
+  }
+
+  .b3-button,
+  .b3-chip {
+    --b3-font-family: Roboto, sans-serif;
+  }
+
+  .b3-button {
+    --b3-border-radius: var(--rc-shape-corner-full);
+
+    &--icon {
+      --b3-border-radius: var(--b3-border-radius-s);
+    }
+
+    &--text.history__compare-fold {
+      --b3-theme-on-surface: var(--b3-theme-primary);
+    }
+
+    &--cancel {
+      --b3-theme-on-surface: var(--rc-color-on-surface-variant);
+    }
+
+    &--outline:not(:disabled) {
+      --b3-theme-primary: var(--rc-color-on-secondary-container);
+    }
+
+    &--big {
+      --b3-theme-secondary: var(--rc-color-secondary-container);
+      --b3-theme-on-secondary: var(--rc-color-on-secondary-container);
+    }
+
+    &--secondary {
+      --b3-theme-surface-lighter: var(--rc-color-secondary-container);
+      --b3-theme-on-surface: var(--rc-color-on-secondary-container);
+      @include scenarios.secondary-ripple;
+
+      &.b3-button--overlay {
+        --b3-theme-background: var(--b3-theme-surface-lighter);
+      }
+    }
+
+    &--pink {
+      --b3-theme-on-secondary: var(--rc-color-on-tertiary-container);
+    }
+
+    &--progress,
+    &:disabled {
+      --b3-button-shadow: none;
+      --b3-button-active-shadow: none;
+    }
+
+    &--remove:disabled {
+      --b3-theme-error: color-mix(in oklab, var(--rc-color-error) 38%, transparent);
+    }
+  }
+
+  /* 禁用标签保留语义底色，禁用按钮则同时降低底色和文字的不透明度。 */
+  @each $status in error, warning, info, success {
+    .b3-button--#{$status}:disabled,
+    .b3-chip--#{$status}:is(:disabled, [aria-disabled='true']) {
+      --b3-card-#{$status}-color: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
+    }
+
+    .b3-button--#{$status}:disabled {
+      --b3-card-#{$status}-background: color-mix(in oklab, var(--rc-color-on-surface) 10%, transparent);
+    }
+  }
+
+  @include scenarios.enhanced-slider;
+
+  .block__icon {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-surface: var(--rc-color-on-surface-variant);
+
+    &--active {
+      --b3-theme-on-background: var(--rc-color-on-surface-variant);
+    }
+
+    &--subtle {
+      --b3-border-color: var(--rc-color-on-surface-variant);
+    }
+  }
+
+  .b3-form__icon-clear,
+  .search__rmpath {
+    --b3-transition: var(--b3-color-transition), var(--b3-background-transition);
+  }
+
+  .b3-chip {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-list-hover: transparent;
+    --b3-theme-on-background: var(--rc-color-on-surface-variant);
+
+    /* 语义标签也可能被勾选，主色和状态色仍由宿主的语义变体决定。 */
+    &--current:not(:where(.b3-chip--primary, .b3-chip--info, .b3-chip--warning, .b3-chip--error, .b3-chip--success)) {
+      --b3-theme-primary: var(--rc-color-secondary-container);
+      --b3-theme-on-primary: var(--rc-color-on-secondary-container);
+    }
+
+    &--secondary {
+      --b3-theme-secondary: var(--rc-color-secondary-container);
+      --b3-theme-on-secondary: var(--rc-color-on-secondary-container);
+    }
+
+    &--pink {
+      --b3-theme-on-secondary: var(--rc-static-pink-40);
+    }
+
+    &--hover:not(:disabled) {
+      --b3-button-shadow: none;
+    }
+
+    &__close {
+      --b3-theme-primary: var(--rc-color-primary);
+      --b3-transition: opacity var(--ts-motion-fast-effects);
+      --b3-border-radius-b: var(--rc-shape-corner-full);
+      --b3-list-icon-hover: transparent;
+    }
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-chip:not(.b3-chip--small, .b3-chip--list) {
+    --b3-border-radius: var(--rc-shape-corner-value-small);
+  }
+
+  /* overlay 的两层渐变在 background-color 上方，单改按钮底色不会改变可见的状态层。 */
+  .b3-button--overlay:is(.b3-button--secondary, .b3-button--outline, .b3-button--remove) {
+    --b3-button-overlay-surface: var(--rc-color-secondary-container);
+    --b3-button-overlay-hover: color-mix(
+      in oklab,
+      currentColor calc(var(--rc-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --b3-button-overlay-active: color-mix(
+      in oklab,
+      currentColor calc(var(--rc-state-pressed-state-layer-opacity) * 100%),
+      transparent
+    );
+    --b3-button-overlay-tint: transparent;
+
+    &.b3-button--remove {
+      --b3-button-overlay-surface: var(--rc-color-surface-bright);
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      --b3-button-overlay-surface: transparent;
+    }
+
+    &:enabled:not([aria-disabled='true']) {
+      &:hover {
+        --b3-button-overlay-tint: var(--b3-button-overlay-hover);
+      }
+
+      &:focus-visible,
+      &:active {
+        --b3-button-overlay-tint: var(--b3-button-overlay-active);
+      }
+
+      @include scenarios.overlay-ripple;
+    }
+  }
+
+  .config-bazaar__filter-row {
+    > .block__icon--inset {
+      --b3-icon-background-inset: var(--rc-space-sm);
+    }
+
+    > [data-bazaar-filter-menu]:not(:focus-visible, :active) {
+      --b3-list-icon-hover: transparent;
+    }
+  }
+
+  /* 文档树会把小号圆环进一步缩到 14px。 */
+  .b3-loading--small {
+    --b3-loading-width: 2px;
+  }
+
+  .b3-dialog__progress--indeterminate {
+    --b3-loading-duration: 2s;
+  }
+
+  .password-strength {
+    &,
+    &[data-strength='weak'] {
+      --password-strength-color: var(--b3-theme-error);
+    }
+
+    &[data-strength='medium'] {
+      --password-strength-color: var(--b3-theme-secondary);
+    }
+
+    &[data-strength='strong'] {
+      --password-strength-color: var(--b3-theme-success);
+    }
+  }
+
+  .emojis {
+    --emojis-background: var(--b3-theme-surface);
+  }
+
+  .protyle-hint .emojis {
+    --emojis-background: var(--b3-menu-background);
+  }
+
+  .config-bazaar__rating-star {
+    --b3-icon-star-fill: currentColor;
+
+    &--outline {
+      --b3-icon-star-fill: none;
+    }
+  }
+
+  .config-bazaar [data-type='rate-package'][data-user-rating] > svg,
+  .config-bazaar__rating-picker .config-bazaar__rating-picker--active .config-bazaar__rating-star {
+    --b3-icon-star-fill: currentColor;
+  }
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rules } from './theme-css';
+import { rules, properties } from './theme-css';
+import { m3 } from './style-scope';
 
 const PREFIX = ':root:not([data-rc-style]) ';
 
@@ -64,27 +65,38 @@ const blocks = [
 describe('components / 统计数块与 select 同色并分场景定尺寸', () => {
   it('每一档数块的底色和字色都与 select 的 tonal 容器一致', () => {
     const select = declarations('.b3-select');
-    const surface = select.get('background-color');
-    const text = select.get('color');
-    expect(surface).toContain('var(--rc-color-surface-container)');
-    expect(text).toContain('var(--rc-color-on-surface)');
+    const surface = select.get('--b3-theme-surface');
+    const text = select.get('--b3-theme-on-background');
+    expect(surface).toBe('var(--rc-color-surface-container)');
+    expect(properties(m3).get('--b3-select-background')).toContain(surface);
+    expect(text).toBe('var(--rc-color-on-surface)');
 
     for (const { name, marker } of blocks) {
       const props = declarations(marker);
-      expect(props.get('background-color'), name).toBe(surface);
-      expect(props.get('color'), name).toBe(text);
+      if (marker === blocks[0].marker) {
+        expect(props.get('--b3-theme-surface'), name).toBe(surface);
+        expect(props.has('background-color')).toBe(false);
+      } else {
+        expect(props.get('background-color'), name).toContain(surface);
+      }
+      expect(props.get('color'), name).toContain(text);
     }
 
     const drawer = declarations('.card__manage-drawer-metrics>div');
-    expect(drawer.get('background-color')).toBe(surface);
-    expect(drawer.get('color')).toBe(text);
+    expect(drawer.get('background-color')).toContain(surface);
+    expect(drawer.get('color')).toContain(text);
   });
 
   it('按信息密度分四档：高度、圆角、内边距、数字与标签字号各不相同', () => {
     for (const { name, marker, height, radius, padding, number, label } of blocks) {
       const props = declarations(marker);
       expect(props.get('min-height'), name).toBe(height);
-      expect(props.get('border-radius'), name).toBe(radius);
+      if (marker === blocks[0].marker) {
+        expect(props.get('--b3-border-radius'), name).toBe(radius);
+        expect(props.has('border-radius')).toBe(false);
+      } else {
+        expect(props.get('border-radius'), name).toBe(radius);
+      }
       expect(props.get('padding'), name).toBe(padding);
       expect(props.get('box-sizing'), name).toBe('border-box');
       expect(declarations(marker + ' dd').get('font-size'), name).toBe(`var(--rc-typescale-${number}-size)`);

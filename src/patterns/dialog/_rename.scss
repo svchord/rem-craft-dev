@@ -10,11 +10,20 @@
     }
 
     .protyle-wysiwyg {
-      @apply opt:style:m3:(p-[0px] leading-[20px]);
+      @apply opt:style:m3:(leading-[20px]);
+
+      /* 完整的富文本标题由宿主清空内距。 */
+      &:not(:where(.protyle-title__rich *)) {
+        @apply opt:style:m3:(py-[0px]);
+
+        &:not(:where(.protyle-content[data-padding-mode='responsive'] > *)) {
+          @apply opt:style:m3:(px-[0px]);
+        }
+      }
     }
 
     .protyle-wysiwyg > [data-type='NodeParagraph'] {
-      @apply opt:style:m3:(min-h-[0px] p-[0px] leading-[20px]);
+      @apply opt:style:m3:(min-h-[0px] leading-[20px]);
     }
 
     .protyle-title__input {

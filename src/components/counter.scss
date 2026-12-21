@@ -9,20 +9,29 @@
  * 高度统一 20、横向内距固定 3px（整数）：两位数约 12.5 + 6 = 18.5，小于 20 的 min-width，
  * 所以一位、两位都是 20×20 正方形；三位以上自然撑宽（999 → 25×20）并留出呼吸。
  */
+.counter,
+.protyle-attr--refcount,
+.config-bazaar__update-count,
+.av__group-counter {
+  @apply opt:style:m3:(inline-flex h-[20px] min-w-[20px] px-[3px] text-label-small font-medium);
+}
+
+.counter,
+.protyle-attr--refcount,
+.av__group-counter {
+  @apply opt:style:m3:(box-border items-center justify-center);
+}
+
+.counter,
+.config-bazaar__update-count,
+.av__group-counter {
+  @apply opt:style:m3:(whitespace-nowrap);
+}
+
 .counter {
-  @apply opt:style:m3:(
-    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
-    rounded-xs bg-state-hover-transparent px-[3px]
-    text-label-small font-medium text-on-surface
-  );
-
-  /* 宿主给列表项里的计数块另设了悬停底色（list-icon-hover），透明底要盖回去。 */
-  .b3-list-item & {
-    @apply opt:style:m3:(bg-state-hover-transparent);
-
-    &:hover {
-      @apply opt:style:m3:(bg-state-hover-transparent);
-    }
+  /* 桌面普通计数没有宿主底色。移动端和反链列表已有对应的消费属性。 */
+  &:where(:not(.counter--bg, .block__icons *, .sy__backlink .backlinkList__item *)) {
+    @apply opt:style:m3:platform:desktop:([background-color:var(--b3-theme-surface)]);
   }
 
   /* 文档树里的闪卡计数在行尾右对齐：宽度留着，数字靠右。 */
@@ -33,7 +42,7 @@
 
 /* dock 面板标题：和列表项同高，统一 20 档。 */
 .block__icons .counter {
-  @apply opt:style:m3:(h-[20px] min-w-[20px] rounded-xs font-medium);
+  @apply opt:style:m3:(h-[20px] min-w-[20px] font-medium);
 }
 
 /* dock 面板标题是 baseline 对齐，计数块比文字高，改成垂直居中。 */
@@ -47,31 +56,17 @@
   > .backlinkMList > .b3-list > .backlinkList__item > .b3-list-item > .counter {
     @apply opt:style:m3:(
       box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
-      rounded-xs bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
+      px-[3px] text-label-small font-medium
     );
   }
 }
 
-/* 编辑区块的引用计数角标：叠在正文 surface 上。 */
-.protyle-attr--refcount {
-  @apply opt:style:m3:(
-    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
-    rounded-xs bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
-  );
-}
-
 /* 集市更新按钮旁的计数：圆角按需求用 full（其他档统一 4）。 */
 .config-bazaar__update-count {
-  @apply opt:style:m3:(
-    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
-    rounded-full bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
-  );
+  @apply opt:style:m3:(rounded-full);
 }
 
 /* 数据库分组的条目数：原为纯文字，补成同款徽标。 */
 .av__group-counter {
-  @apply opt:style:m3:(
-    box-border inline-flex h-[20px] min-w-[20px] items-center justify-center whitespace-nowrap
-    rounded-xs bg-state-hover-transparent px-[3px] text-label-small font-medium text-on-surface
-  );
+  @apply opt:style:m3:(rounded-xs bg-state-hover-transparent);
 }

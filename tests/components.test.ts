@@ -1,3 +1,4 @@
+import { m3 } from './style-scope';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'postcss';
@@ -12,17 +13,6 @@ import { stripComments } from './tokens/helpers';
 const compiled = stripComments(inject('themeCss'));
 
 describe('theme selector contracts', () => {
-  it('浅色品牌底板避开会淹没顶栏图标的深色主容器', () => {
-    const base = ':root:not([data-rc-style])[data-theme-mode=light]:not([data-rc-app-background])';
-    for (const [style, role] of Object.entries({
-      fidelity: 'primary-fixed',
-      monochrome: 'secondary-container',
-    })) {
-      const body = properties(base + '[data-rc-color-scheme=' + style + '] body');
-      expect(body.get('background-color')).toContain('var(--rc-color-' + role + ')');
-    }
-  });
-
   it('combines conditions on one root and one body, including a negated platform', async () => {
     const uno = await createGenerator(unoConfig);
     const { css } = await uno.generate(
@@ -186,14 +176,14 @@ describe('components / B8 theme keys all come from the --rc-* contract', () => {
   const themeVariables = [...new Set(collectVariables(theme))];
 
   it('UnoCSS 主题只引用实际定义的 --rc-* 变量', () => {
-    const root = properties(':root');
+    const root = properties(m3);
     expect(themeVariables.length).toBeGreaterThan(0);
     expect(themeVariables.filter((name) => !name.startsWith('--rc-') || !root.has(name))).toEqual([]);
   });
 
   it('每个颜色工具类都对应同名颜色角色', () => {
     const colors = theme.colors as Record<string, string>;
-    const roles = [...properties(':root').keys()].filter((name) =>
+    const roles = [...properties(m3).keys()].filter((name) =>
       /^--rc-(color-|static-|(?:on-)?(?:success|warning|info))/.test(name)
     );
     expect(roles.length).toBeGreaterThan(0);
@@ -218,7 +208,7 @@ describe('components / B2 B15 B16 B23 component style guards', () => {
     expect(matching(/var\(\s*--rc-/)).toEqual([]);
   });
 
-  it('宿主尺寸仅由令牌层接管，组件不直接读写 --b3-ui-*', () => {
+  it('宿主尺寸仅由桥接层接管，组件不直接读写 --b3-ui-*', () => {
     expect(matching(/var\(\s*--b3-ui-|--b3-ui-[\w-]+\s*:/)).toEqual([]);
   });
 

@@ -34,10 +34,6 @@
   .b3-dialog__container {
     @include panel-size;
   }
-
-  .b3-dialog__header {
-    @apply opt:style:m3:(pb-lg);
-  }
 }
 
 @mixin form {

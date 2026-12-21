@@ -18,28 +18,26 @@
 
 /* 按钮：桌面取 M3 XS 32dp（label-large 14/20、左右 12）；移动端用 small 40dp。 */
 .b3-button {
-  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects),box-shadow_var(--ts-motion-fast-effects)]);
+  @apply opt:style:m3:([transition:var(--b3-color-transition),var(--b3-background-transition),box-shadow_var(--ts-motion-fast-effects)]);
   @apply opt:style:m3:(
-    relative isolate inline-flex h-[32px] min-w-[45px] items-center justify-center gap-[6px] overflow-hidden
-    rounded-full px-md py-[4px] font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] no-underline bg-primary text-on-primary shadow-none
+    relative isolate inline-flex h-[32px] min-w-[45px] justify-center gap-[6px] overflow-hidden
+    px-md py-[4px] text-label-large font-medium tracking-[0.00625rem] no-underline
   );
 
+  /* 链接和容器模拟的按钮不经过宿主 button 字体规则。 */
+  &:not(:where(button, input)) {
+    @apply opt:style:m3:([font-family:var(--b3-font-family)]);
+  }
+
   > .theme-ripple-surface {
-    @apply -z-1;
+    @apply opt:style:m3:(-z-1);
   }
 
   @include m3-button-state(primary);
 
-  &:hover:not(:disabled) {
-    @apply shadow-none;
-  }
-
   &:focus-visible:not(:disabled) {
-    @apply shadow-none outline outline-[3px] outline-offset-[2px] outline-secondary;
-  }
-
-  &:active:not(:disabled) {
-    @apply shadow-none;
+    @apply opt:style:m3+fluent:(outline outline-secondary);
+    @apply opt:style:m3:(shadow-none outline-[3px]);
   }
 
   svg {
@@ -47,64 +45,63 @@
   }
 
   &--text {
-    @apply opt:style:m3:(bg-transparent px-md text-primary shadow-none);
+    @apply opt:style:m3:(bg-transparent shadow-none);
     @include m3-button-state('transparent');
   }
 
   /* 宿主 outlined 按钮按 M3 filled tonal（FilledTonalButtonSample）：secondary-container 容器 + on-secondary-container 内容。 */
   &--outline {
-    @apply opt:style:m3:(bg-secondary-container px-md text-on-secondary-container shadow-none);
+    @apply opt:style:m3:(bg-secondary-container shadow-none);
     @include m3-button-state(secondary-container);
   }
 
+  /* 宿主给 outline 画内描边、给 secondary 强制清除阴影，两者都跳过了按钮变量。 */
+  &--outline:hover:not(:disabled, [aria-disabled='true'], :active, :focus-visible),
+  &--secondary:hover:not(:disabled, [aria-disabled='true'], :active, :focus-visible) {
+    @apply opt:style:m3:([box-shadow:var(--b3-button-shadow)]);
+  }
+
   &--cancel {
-    @apply opt:style:m3:(bg-transparent px-md text-on-surface-variant shadow-none);
+    @apply opt:style:m3:(bg-transparent shadow-none);
     @include m3-button-state('transparent');
+
+    &:where(a) {
+      @apply opt:style:m3:(text-on-surface-variant);
+    }
   }
 
   &--remove {
-    @apply opt:style:m3:(bg-transparent px-md text-error shadow-none);
+    @apply opt:style:m3:(bg-transparent shadow-none);
     @include m3-button-state('transparent');
   }
 
   &--big,
   &--secondary {
-    @apply opt:style:m3:(bg-secondary-container text-on-secondary-container);
     @include m3-button-state(secondary-container);
   }
 
-  &--error {
-    @apply opt:style:m3:(bg-error-container text-on-error-container);
-    @include m3-button-state(error-container);
-  }
-
-  &--warning {
-    @apply opt:style:m3:(bg-warning-container text-on-warning-container);
-    @include m3-button-state(warning-container);
-  }
-
-  &--info {
-    @apply opt:style:m3:(bg-info-container text-on-info-container);
-    @include m3-button-state(info-container);
-  }
-
-  &--success {
-    @apply opt:style:m3:(bg-success-container text-on-success-container);
-    @include m3-button-state(success-container);
+  @each $status in error, warning, info, success {
+    &--#{$status} {
+      @include m3-button-state(#{$status}-container);
+    }
   }
 
   &--pink {
-    @apply opt:style:m3:(bg-tertiary-container text-on-tertiary-container);
+    @apply opt:style:m3:(bg-tertiary-container);
     @include m3-button-state(tertiary-container);
   }
 
   &--white {
-    @apply opt:style:m3:(bg-surface-container-lowest text-primary);
+    @apply opt:style:m3:(bg-surface-container-lowest);
     @include m3-button-state(surface-container-lowest);
   }
 
+  /* 数据库新建按钮的首尾项有两角写死为 0。 */
+  .av__new & {
+    @apply opt:style:m3:(rounded-full);
+  }
+
   &--progress {
-    @apply opt:style:m3:(bg-transparent text-on-primary);
     @include m3-button-state('transparent');
   }
 
@@ -113,25 +110,25 @@
    * 这里把宿主的整块遮罩去掉：它铺满按钮、盖住文字，完成和未完成又几乎同色，读不出进度。
    */
   &--progress-text::before {
-    @apply hidden;
+    @apply opt:style:m3:(hidden);
   }
 
   /* 安装中宿主会 disable + aria-busy，禁用态会把容器压成 10% 灰，这里保持 primary。 */
   &:disabled[aria-busy='true'] {
-    @apply opt:style:m3:(bg-primary text-on-primary shadow-none [cursor:progress]);
+    @apply opt:style:m3:(bg-primary text-on-primary);
   }
 
   &--wrap {
-    @apply opt:style:m3:(h-auto min-h-[32px] whitespace-normal text-center);
+    @apply opt:style:m3:(h-auto min-h-[32px]);
   }
 
   &--touch {
-    @apply opt:style:m3:(h-auto min-h-[48px] px-lg text-body-large);
+    @apply opt:style:m3:(h-auto px-lg text-body-large);
   }
 
   /* 图标按钮：圆角与 select 容器一致（corner-extra-small），去掉 padding 让图标居中。 */
   &--icon {
-    @apply opt:style:m3:(w-[32px] min-w-[32px] rounded-xs p-[0px]);
+    @apply opt:style:m3:(w-[32px] min-w-[32px] p-[0px]);
   }
 
   /* 移动端：M3 触控尺寸 40dp，字号不随几何缩放。 */
@@ -153,29 +150,29 @@
     }
 
     &--icon {
-      @apply h-[40px] w-[40px] min-w-[40px] px-[0px] py-[0px];
+      @apply w-[40px] min-w-[40px] p-[0px];
     }
 
     &--wrap {
-      @apply h-auto min-h-[40px];
+      @apply h-auto;
     }
 
     &--touch {
-      @apply h-auto min-h-[48px] text-body-large;
+      @apply h-auto min-h-[48px];
     }
   }
 
   &:disabled {
-    @apply opt:style:m3:(cursor-not-allowed bg-on-surface/10 text-on-surface/38 opacity-100 shadow-none);
+    @apply opt:style:m3:(opacity-100);
+
+    &:not(:where(.b3-button--error, .b3-button--warning, .b3-button--info, .b3-button--success, .b3-button--remove)) {
+      @apply opt:style:m3:(bg-on-surface/10 text-on-surface/38);
+    }
   }
 
   &--text:disabled,
   &--cancel:disabled,
   &--remove:disabled {
-    @apply opt:style:m3:(bg-transparent shadow-none);
-  }
-
-  &--remove:disabled {
-    @apply opt:style:m3:(text-error/38);
+    @apply opt:style:m3:(bg-transparent);
   }
 }

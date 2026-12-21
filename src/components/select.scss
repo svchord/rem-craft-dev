@@ -7,7 +7,13 @@
   @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
 
   /* 移动端与 text field 同一档：56dp 触控高度 + corner-medium 12dp 圆角。 */
-  @apply opt:style:m3:platform:mobile:(h-[56px] rounded-md pl-lg pr-[39px] text-body-large);
+  @apply opt:style:m3:platform:mobile:(h-[56px] pl-lg pr-[39px] text-body-large);
+
+  /* 字段操作区把底色写死为透明，绕过了菜单和选择器的背景变量。 */
+  :where(.av__automation-filter .av__field-wrapper) &,
+  :where(.av__panel .b3-menu .av__field-wrapper) &:disabled {
+    @apply opt:style:m3:([background-color:var(--b3-theme-surface)]);
+  }
 
   /*
    * 智能体权限选择器：宿主在 compact 布局下把 .agent-chat__permission-label 设为 display:none，
@@ -47,11 +53,11 @@
       /* 与桌面菜单同一套几何：面板 12px 圆角 + 4px 内边距，选项 4px 圆角、间距 4px；
        * 选中项整块取菜单外角 8px（面板 12px 减去 4px 内边距）。 */
       &::picker(select) {
-        @apply opt:style:m3:(rounded-md border-0 bg-surface-container-low p-[4px] shadow-level2);
+        @apply opt:style:m3:(border-0 p-xs);
       }
 
       option {
-        @apply opt:style:m3:(h-[32px] rounded-xs px-md text-label-large font-medium leading-[20px] m-[0px]);
+        @apply opt:style:m3:(h-[32px] px-md text-label-large font-medium leading-[20px] m-[0px]);
       }
 
       /* 首尾选项贴合面板圆角：12px 减去 4px 内边距 = 8px，与菜单首尾项一致。 */
@@ -68,7 +74,12 @@
       }
 
       option:checked {
-        @apply opt:style:m3:(important-bg-secondary-container important-text-on-secondary-container rounded-sm);
+        @apply opt:style:m3:(important-bg-secondary-container rounded-sm);
+
+        /* 宿主的选中文字和焦点环共用 primary，焦点环需要保留原主色。 */
+        &:focus-visible {
+          @apply opt:style:m3:(text-on-secondary-container);
+        }
       }
     }
   }

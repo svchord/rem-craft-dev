@@ -1,0 +1,72 @@
+@use '../mixins/style';
+
+@include style.only(m3) {
+  --b3-av-calendar-weekend-background: var(--b3-theme-surface);
+
+  /* 模板编辑器的输入框用菜单底色，选择器在悬停时仍应切换回菜单表面。 */
+  .av__template-editor .custom-attr .b3-text-field:not(:disabled:hover),
+  .av__automation-filter .av__filter-row .b3-text-field--text,
+  .av__panel .b3-menu .av__filter-row .b3-text-field--text:hover:not(:disabled) {
+    --b3-menu-background: transparent;
+  }
+
+  .av__template-editor .custom-attr .b3-select:not(:hover),
+  .av__automation-filter :is(.av__filter-row, .av__filter-group-left) .b3-select,
+  :is(.av__template-editor .custom-attr, .av__panel .b3-menu) .b3-select:disabled {
+    --b3-menu-background: var(--b3-theme-surface);
+  }
+
+  body:not(:is(.body--android, .body--ios, .body--harmony)) .av__panel .b3-menu .av__filter-row {
+    .b3-select,
+    .b3-text-field--text {
+      --b3-border-radius: var(--rc-shape-corner-value-small);
+    }
+  }
+
+  .protyle-db-attr__body,
+  .protyle-db-row__body {
+    > [data-av-id] > .av__row {
+      --av-attribute-line-height: max(26px, 1.625em);
+    }
+  }
+
+  .av[data-av-type='calendar'] {
+    .av__calendar-scroll {
+      --av-calendar-week-width: 20px;
+    }
+
+    .av__calendar-item {
+      --b3-av-calendar-background: var(--b3-theme-primary-lightest);
+    }
+  }
+
+  /* 每条记录的条件色由脚本内联，看板与普通画廊使用不同的底板。 */
+  .av__gallery-item {
+    --b3-av-item-background: var(--b3-theme-background);
+  }
+
+  .av__kanban--bg .av__gallery-item {
+    --b3-av-item-background: var(--b3-av-kanban-background);
+  }
+
+  .av__row--conditional:not(.av__row--select):not(.av__row--hl) .av__cell {
+    --b3-av-cell-background: var(--b3-av-item-background, var(--b3-theme-background));
+  }
+
+  .av__views--mobile > .block__icon {
+    --b3-icon-background-inset: var(--rc-space-xs);
+  }
+
+  .av__gallery,
+  .av__kanban-group {
+    --b3-av-card-width: 256px;
+
+    &--small {
+      --b3-av-card-width: 184px;
+    }
+
+    &--big {
+      --b3-av-card-width: 320px;
+    }
+  }
+}

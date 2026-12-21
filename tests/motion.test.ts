@@ -1,7 +1,8 @@
+import { m3 as rootSelector } from './style-scope';
 import { expect, it } from 'vitest';
 import { properties, rules } from './theme-css';
 
-const m3 = (selector: string) => properties(':root:not([data-rc-style]) ' + selector);
+const m3 = (selector: string) => properties(rootSelector + ' ' + selector);
 
 it('六档官方弹簧与自定义 layout-spatial 在同一处声明，减少动态时只将时长归零', () => {
   const durations = {
@@ -13,7 +14,7 @@ it('六档官方弹簧与自定义 layout-spatial 在同一处声明，减少动
     'default-effects': 190,
     'slow-effects': 326,
   };
-  const root = rules.filter((rule) => rule.selector === ':root');
+  const root = rules.filter((rule) => rule.selector === rootSelector);
   for (const [name, ms] of Object.entries(durations)) {
     const prefix = '--ts-motion-' + name;
     const normal: string[] = [],
@@ -29,7 +30,7 @@ it('六档官方弹簧与自定义 layout-spatial 在同一处声明，减少动
     }
     expect(normal).toEqual([ms + 'ms']);
     expect(reduced).toEqual(['0ms']);
-    const easing = properties(':root').get(prefix + '-easing')!;
+    const easing = properties(rootSelector).get(prefix + '-easing')!;
     expect(easing.startsWith('linear(')).toBe(true);
     const samples = easing.slice(7, -1).split(',').map(Number);
     expect(samples).toHaveLength(65);
@@ -44,7 +45,7 @@ it('六档官方弹簧与自定义 layout-spatial 在同一处声明，减少动
 });
 
 it('布局几何改用不过冲的自定义临界阻尼弹簧，浮动位移仍用官方 DefaultSpatial', () => {
-  const root = properties(':root');
+  const root = properties(rootSelector);
   expect(root.get('--ts-layout-duration')).toBe('var(--ts-motion-layout-spatial-duration)');
   expect(root.get('--ts-layout-easing')).toBe('var(--ts-motion-layout-spatial-easing)');
   expect(root.get('--ts-dock-enter-duration')).toBe('var(--ts-motion-default-spatial-duration)');
@@ -85,8 +86,8 @@ it('数据历史选中态让位于按下态，首项的外角保持不变', () =
   const group =
     '.b3-dialog[data-theme-dialog-id=data-history] .history__repo.history__snapshots .history__snapshot-toolbar[data-role=date-range] > button';
   const first = group + '[data-action=normal]';
-  expect(properties(first).get('border-start-start-radius')).toBe('16px');
-  expect(properties(first).get('transition')).toContain('border-radius var(--ts-motion-fast-spatial)');
-  expect(properties(group + '[data-action][aria-pressed=true]:not(:active)').get('--group-inner')).toBe('16px');
-  expect(properties(first + ':active:not(:disabled)').get('--group-inner')).toBe('4px');
+  expect(m3(first).get('border-start-start-radius')).toBe('16px');
+  expect(m3(first).get('transition')).toContain('border-radius var(--ts-motion-fast-spatial)');
+  expect(m3(group + '[data-action][aria-pressed=true]:not(:active)').get('--group-inner')).toBe('16px');
+  expect(m3(first + ':active:not(:disabled)').get('--group-inner')).toBe('4px');
 });

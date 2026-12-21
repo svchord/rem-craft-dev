@@ -1,0 +1,6 @@
+@use '../mixins/style';
+
+@include style.only(fluent) {
+  --b3-body-background: var(--rc-color-background);
+  --b3-mask-background: color-mix(in oklab, var(--rc-color-scrim) 40%, transparent);
+}

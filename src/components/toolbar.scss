@@ -1,3 +1,6 @@
+@use '../bridge/metrics';
+@use '../mixins/platform';
+
 /*
  * 顶栏图标按钮：28×28、图标 16、字号 label-large 14/20（M3 button label-text）。
  * 16 + 6×2 = 28，圆角 4。
@@ -49,4 +52,24 @@
   .toolbar__svg {
     @apply opt:style:m3:(m-[0px]);
   }
+}
+
+/*
+ * 顶栏左上角的思源图标区：由插件 topbar-logo 功能挂载，设置面板开关控制。
+ * 宽度对齐左侧停靠栏、高度随 #toolbar 撑满，图标沿用顶栏按钮的 16px。
+ * 负右外边距只抵消 #toolbar 的 gap 3px，让右侧工作空间下拉左缘贴齐图标区右缘，
+ * 不改下拉按钮自身的内距和样式。
+ */
+#toolbar > .theme-topbar-logo {
+  @apply opt:style:m3:topbar-logo:on:(flex flex-none items-center justify-center self-stretch w-[#{metrics.$dock-width}] -mr-[3px]);
+
+  svg {
+    @apply opt:style:m3:topbar-logo:on:(block h-[16px] w-[16px]);
+  }
+}
+
+/* 目前仅 Windows 开放。Windows 原生窗口 #toolbar 的固定左内距是 5px，回收后图标区
+ * 左缘与下方停靠栏对齐；浏览器标题栏保留 env(titlebar-area-x) 的避让，只回收这 5px。 */
+#{platform.$m3}[data-rc-topbar-logo='on'] body.body--windows #toolbar > .theme-topbar-logo {
+  @apply -ml-[5px];
 }

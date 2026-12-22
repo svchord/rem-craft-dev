@@ -59,6 +59,25 @@ describe('theme selector contracts', () => {
     }
   });
 
+  it('顶栏思源图标区仅在 Windows 对齐停靠栏，并抵消工具栏 gap 而不改下拉按钮', () => {
+    const root = ':root:not([data-rc-style])[data-rc-topbar-logo=on]';
+    const slot = root + ' #toolbar>.theme-topbar-logo';
+    const box = properties(slot);
+    expect(box.get('width')).toBe('44px');
+    expect(box.get('display')).toBe('flex');
+    expect(box.get('flex')).toBe('none');
+    expect(box.get('align-self')).toBe('stretch');
+    expect(box.get('margin-right')).toBe('-3px');
+    expect(box.has('margin-left')).toBe(false);
+    const icon = properties(slot + ' svg');
+    expect(icon.get('width')).toBe('16px');
+    expect(icon.get('height')).toBe('16px');
+    // 下拉按钮样式不动：不覆盖 #barMainMenu 的 margin / padding。
+    expect([...properties(slot + '+#barMainMenu').keys()]).toEqual([]);
+    // 目前仅 Windows 回收宿主 5px 左内距，其余平台不写入定位规则。
+    expect(properties(root + ' body.body--windows #toolbar > .theme-topbar-logo').get('margin-left')).toBe('-5px');
+  });
+
   it('只有增强滑块才接管原生手柄、轨道和进度', () => {
     const parts = rules
       .flatMap((rule) => rule.selectors)

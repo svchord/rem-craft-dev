@@ -54,6 +54,14 @@
         "style": "m3",
         "sideMerge": true
       }
+    },
+    {
+      "id": "topbar-logo",
+      "when": {
+        "style": "m3",
+        "topbarLogo": true,
+        "env.platform": "windows"
+      }
     }
   ],
   "tabs": [
@@ -231,6 +239,21 @@
               "apply": {
                 "kind": "attribute",
                 "name": "data-rc-scroll-hide"
+              }
+            },
+            {
+              "id": "topbarLogo",
+              "type": "switch",
+              "title": "$topbarLogo.title",
+              "description": "$topbarLogo.description",
+              "default": false,
+              "showWhen": {
+                "style": "m3",
+                "env.platform": "windows"
+              },
+              "apply": {
+                "kind": "attribute",
+                "name": "data-rc-topbar-logo"
               }
             }
           ]

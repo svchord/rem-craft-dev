@@ -138,5 +138,13 @@
   "scrollHide.description": {
     "default": "Scroll bar and buttons stay hidden until the pointer moves in. Off keeps them always visible.",
     "zh-CN": "滚动条和按钮平时隐藏，指针移入才出现；关闭则常驻。"
+  },
+  "topbarLogo.title": {
+    "default": "SiYuan icon in the top bar",
+    "zh-CN": "顶栏思源图标"
+  },
+  "topbarLogo.description": {
+    "default": "Show the SiYuan icon at the top-left of the top bar, aligned with the left dock (Windows only for now).",
+    "zh-CN": "在顶栏左上角显示思源图标，与左侧停靠栏对齐（暂仅支持 Windows）。"
   }
 }

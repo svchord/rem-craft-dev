@@ -9,6 +9,7 @@ export const options: Record<string, { attribute: string; absent?: string }> = {
   'side-background': { attribute: 'data-rc-side-background', absent: 'surface-container' },
   'side-merge': { attribute: 'data-rc-side-merge', absent: 'on' },
   'scroll-hide': { attribute: 'data-rc-scroll-hide', absent: 'on' },
+  'topbar-logo': { attribute: 'data-rc-topbar-logo', absent: 'off' },
   'tab-style': { attribute: 'data-ts-tab-style', absent: 'chrome' },
   // dock-anim 由功能实例挂载时写入，未安装插件时没有该属性。
   'dock-anim': { attribute: 'data-ts-dock-anim', absent: 'off' },

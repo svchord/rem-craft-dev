@@ -1,6 +1,7 @@
 /* Electron 从 documentElement 读取顶栏高度，融合态读 panel-height。
  * 浏览器标题栏在 env() 回退后另加 1px，三个入口都要得到 42px。 */
 $toolbar-height: 42px;
+$dock-width: 44px;
 $divider-width: 2px;
 $shared: (
   toolbar-height: $toolbar-height,
@@ -10,7 +11,7 @@ $shared: (
 
 /* 编辑区重置了整组度量。集中维护名称，让编辑器恢复继承时不必复制一份值。 */
 $m3: (
-  dock-width: 44px,
+  dock-width: $dock-width,
   dock-padding: 0,
   dock-margin: 0 auto,
   dock-split-height: var(--rc-space-lg),

@@ -56,7 +56,7 @@
 
 /*
  * 顶栏左上角的思源图标区：由插件 topbar-logo 功能挂载，设置面板开关控制。
- * 宽度对齐左侧停靠栏、高度随 #toolbar 撑满，图标沿用顶栏按钮的 16px。
+ * 宽度对齐左侧停靠栏、高度随 #toolbar 撑满，图标与停靠栏图标同为 18px。
  * 负右外边距只抵消 #toolbar 的 gap 3px，让右侧工作空间下拉左缘贴齐图标区右缘，
  * 不改下拉按钮自身的内距和样式。
  */
@@ -64,7 +64,7 @@
   @apply opt:style:m3:topbar-logo:on:(flex flex-none items-center justify-center self-stretch w-[#{metrics.$dock-width}] -mr-[3px]);
 
   svg {
-    @apply opt:style:m3:topbar-logo:on:(block h-[16px] w-[16px]);
+    @apply opt:style:m3:topbar-logo:on:(block h-[18px] w-[18px]);
   }
 }
 

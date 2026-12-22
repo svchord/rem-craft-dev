@@ -70,8 +70,8 @@ describe('theme selector contracts', () => {
     expect(box.get('margin-right')).toBe('-3px');
     expect(box.has('margin-left')).toBe(false);
     const icon = properties(slot + ' svg');
-    expect(icon.get('width')).toBe('16px');
-    expect(icon.get('height')).toBe('16px');
+    expect(icon.get('width')).toBe('18px');
+    expect(icon.get('height')).toBe('18px');
     // 下拉按钮样式不动：不覆盖 #barMainMenu 的 margin / padding。
     expect([...properties(slot + '+#barMainMenu').keys()]).toEqual([]);
     // 目前仅 Windows 回收宿主 5px 左内距，其余平台不写入定位规则。

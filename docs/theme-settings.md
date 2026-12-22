@@ -51,7 +51,7 @@
 - `scroll-capsule.options.hoverAttribute` 由主题指定。桌面只处理指针所在编辑器，移动端使用阅读栏与拖动状态。弹窗标识只更新发生变化的实例。
 - `preview-zoom.options.selector` 指向切换 `item__preview--fullscreen` 的预览元素。插件用 WAAPI 等比缩放全屏的 `contain` 画面，并用 `clip-path` 还原缩略图的 `cover` 裁切和滚动后可见的范围。缩放和裁切沿用 DefaultSpatial（450ms），背景单独使用无过冲的 DefaultEffects（190ms）。动画途中再点击会让两者从各自当前位置反向播放。
 - 全屏时，预览前的 `.theme-preview-zoom-placeholder` 保留正文位置。收起时，插件在宿主恢复文档流之前移除占位，测得缩略图落点后再临时恢复全屏和占位，避免重复占高或触发滚动锚定。动画结束后先结算布局再恢复内联过渡。减少动态时不接管，卸载时清理占位和待执行的动画。
-- `topbar-logo` 在 #toolbar 首位挂载思源图标区，宽度取度量表的停靠栏宽度、高度撑满顶栏、图标 16px；目前仅 Windows 开放（开关显隐和挂载条件都带 `env.platform: windows`）。图标区回收 Windows 顶栏 5px 左内距贴齐下方停靠栏左缘，并用负右外边距抵消工具栏 gap，让 `#barMainMenu` 左缘与图标区右缘对齐且不改按钮自身样式。开关打开时由 `apply` 写入 `data-rc-topbar-logo`、插件挂载占位；关闭或切换风格后移除元素和属性，宿主重建工具栏时补回占位。
+- `topbar-logo` 在 #toolbar 首位挂载思源图标区，宽度取度量表的停靠栏宽度、高度撑满顶栏、图标与停靠栏图标同为 18px；目前仅 Windows 开放（开关显隐和挂载条件都带 `env.platform: windows`）。图标区回收 Windows 顶栏 5px 左内距贴齐下方停靠栏左缘，并用负右外边距抵消工具栏 gap，让 `#barMainMenu` 左缘与图标区右缘对齐且不改按钮自身样式。开关打开时由 `apply` 写入 `data-rc-topbar-logo`、插件挂载占位；关闭或切换风格后移除元素和属性，宿主重建工具栏时补回占位。
 - 功能选项或挂载条件改变时先清除旧实例的监听、样式和动画。自定义功能应把每个资源的还原操作登记到 `disposables`。
 
 ## 回归场景

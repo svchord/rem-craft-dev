@@ -69,7 +69,9 @@
 }
 
 /* 目前仅 Windows 开放。Windows 原生窗口 #toolbar 的固定左内距是 5px，回收后图标区
- * 左缘与下方停靠栏对齐；浏览器标题栏保留 env(titlebar-area-x) 的避让，只回收这 5px。 */
+ * 左缘与下方停靠栏对齐；浏览器标题栏保留 env(titlebar-area-x) 的避让，只回收这 5px。
+ * 宿主的窗口拖拽区只覆盖 #drag，图标区在工具栏最左端需要自己声明 drag。 */
 #{platform.$m3}[data-rc-topbar-logo='on'] body.body--windows #toolbar > .theme-topbar-logo {
   @apply -ml-[5px];
+  -webkit-app-region: drag;
 }

@@ -75,7 +75,9 @@ describe('theme selector contracts', () => {
     // 下拉按钮样式不动：不覆盖 #barMainMenu 的 margin / padding。
     expect([...properties(slot + '+#barMainMenu').keys()]).toEqual([]);
     // 目前仅 Windows 回收宿主 5px 左内距，其余平台不写入定位规则。
-    expect(properties(root + ' body.body--windows #toolbar > .theme-topbar-logo').get('margin-left')).toBe('-5px');
+    const windows = properties(root + ' body.body--windows #toolbar > .theme-topbar-logo');
+    expect(windows.get('margin-left')).toBe('-5px');
+    expect(windows.get('-webkit-app-region')).toBe('drag');
   });
 
   it('只有增强滑块才接管原生手柄、轨道和进度', () => {

@@ -210,6 +210,20 @@
     @apply opt:style:m3:(pb-[56px]);
   }
 
+  /* 折叠态 rail 宽 80px（标准 96dp），胶囊到卡片间距按 80/96 缩放：36 → 30px。
+   * rail 右侧已占 12px，这里只把内容区左留白从 24 收到 18px；宽屏保持 24px。 */
+  @media (max-width: 750px) {
+    &__tab-wrap > &__tab-container:not([data-name='bazaar']):not([data-name='assets']) {
+      @apply opt:style:m3:(pl-[18px]);
+    }
+
+    &__tab-container:is([data-name='bazaar'], [data-name='assets']) {
+      :is(.config-bazaar__panel, .config-assets) {
+        @apply opt:style:m3:(pl-[18px]);
+      }
+    }
+  }
+
   /* 移动端设置页由 Dialog 动态挂载 <div class="config config--mobile">；
    * 宿主对 .config--mobile.config--mobile-items 写了背景，用 important 保证覆盖。 */
   &--mobile {

@@ -142,6 +142,69 @@ describe('theme selector contracts', () => {
     expect(more.get('vertical-align')).toBe('baseline');
   });
 
+  it('集市详情右侧阅读列限制为 768px 并居中', () => {
+    const readme = properties(
+      normalize(
+        m3 +
+          ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view .item__main>:not(.item__preview--fullscreen)'
+      )
+    );
+    expect(readme.get('width')).toBe('100%');
+    expect(readme.get('max-width')).toBe('768px');
+    expect(readme.get('margin-left')).toBe('auto');
+    expect(readme.get('margin-right')).toBe('auto');
+  });
+
+  it('集市详情页使用纯卡片底色和外圈 16px 留白', () => {
+    const root =
+      m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
+    const view = properties(normalize(root));
+    expect(view.get('padding')).toBe('16px');
+    expect(view.get('gap')).toBe('24px');
+    expect(view.get('background-color')).toContain('--rc-color-surface-bright');
+
+    const side = properties(normalize(root + ' .item__side'));
+    expect(side.has('background-color')).toBe(false);
+    expect(side.has('border-top-left-radius')).toBe(false);
+    expect(side.has('border-top-right-radius')).toBe(false);
+
+    const main = properties(normalize(root + ' .item__main'));
+    expect(main.has('background-color')).toBe(false);
+    expect(main.has('border-top-left-radius')).toBe(false);
+    expect(main.has('border-bottom-right-radius')).toBe(false);
+    expect(main.get('padding')).toBe('0px');
+    const sideContent = properties(normalize(root + ' .item__side>.fn__flex-1'));
+    expect(sideContent.get('padding-left')).toBe('12px');
+    expect(sideContent.get('padding-right')).toBe('12px');
+    expect(sideContent.get('padding-top')).toBe('0px');
+    expect(sideContent.get('padding-bottom')).toBe('0px');
+    expect(sideContent.get('scrollbar-width')).toBe('none');
+    expect(properties(normalize(root + ' .item__side>.fn__flex-1::-webkit-scrollbar')).get('display')).toBe('none');
+    const actions = properties(normalize(root + ' .item__actions'));
+    expect(actions.get('padding-top')).toBe('8px');
+    expect(actions.get('padding-right')).toBe('0px');
+    expect(actions.get('padding-bottom')).toBe('0px');
+    expect(actions.get('padding-left')).toBe('0px');
+    const header = properties(normalize(root + ' .item__header'));
+    expect(header.get('margin-top')).toBe('0px');
+    expect(header.get('margin-right')).toBe('4px');
+    expect(header.get('margin-bottom')).toBe('8px');
+    expect(header.get('margin-left')).toBe('0px');
+  });
+
+  it('集市详情与设置页右侧内容区隐藏滚动条', () => {
+    const root =
+      m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
+    for (const target of ['.item__main', '.item__main .item__desc', '.item__main .item__readme']) {
+      expect(properties(normalize(root + ' ' + target)).get('scrollbar-width')).toBe('none');
+      expect(properties(normalize(root + ' ' + target + '::-webkit-scrollbar')).get('display')).toBe('none');
+    }
+
+    const tab = m3 + ' .config__tab-container';
+    expect(properties(normalize(tab)).get('scrollbar-width')).toBe('none');
+    expect(properties(normalize(tab + '::-webkit-scrollbar')).get('display')).toBe('none');
+  });
+
   it('设置弹窗使用宿主原生宽高档位，公共大面板档位不变', () => {
     const settings = properties(
       normalize(m3 + " .b3-dialog[data-theme-dialog-id='settings'] .b3-dialog__container")

@@ -2,9 +2,12 @@
 
 @include style.only(m3) {
   .config__panel,
-  .config__tab-wrap,
-  body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view {
+  .config__tab-wrap {
     --b3-theme-background: var(--rc-color-surface-container);
+  }
+
+  body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view {
+    --b3-theme-background: var(--rc-color-surface-bright);
   }
 
   body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view .item__header {

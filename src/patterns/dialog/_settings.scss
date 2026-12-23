@@ -205,6 +205,15 @@
 }
 
 .config {
+  /* 右侧卡片列表/分组内容区不显示滚动条，避免滚动条占宽把卡片和分组右缘挤窄。 */
+  &__tab-container {
+    @apply opt:style:m3:([scrollbar-width:none] [scrollbar-gutter:auto]);
+
+    &::-webkit-scrollbar {
+      @apply opt:style:m3:(hidden);
+    }
+  }
+
   /* Google Account 设置页正文底部留白：桌面 56px。 */
   &__tab-wrap > &__tab-container:not([data-name='bazaar']):not([data-name='assets']) {
     @apply opt:style:m3:(pb-[56px]);

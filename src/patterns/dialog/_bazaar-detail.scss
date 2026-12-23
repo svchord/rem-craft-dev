@@ -1,34 +1,51 @@
 @use '../../mixins/platform' as platform;
 
 /*
- * 集市详情页按数据历史 tab 的内部几何：容器 16/24/24 留白、底色 surface-container，
- * side 与 main 两栏之间 2px 竖缝。side 是一整张 surface-bright 卡（头栏、信息、动作不再分卡），
- * 与 main 各占左右一栏；外圈四角 20px、贴缝角 4px。桌面生效，移动端保留宿主布局。
+ * 集市详情页保持单张纯卡片：整页使用 surface-bright 底色，最外一圈 16px padding；
+ * side 与 main 不再拆成带圆角的 list item，也不留 2px 拼接缝，只用间距分栏。
  */
 .config-bazaar__readme.config__view {
-  @apply opt:style:m3:platform:desktop:(flex flex-row gap-[2px] box-border p-[16px_24px_24px]);
+  @apply opt:style:m3:platform:desktop:(flex flex-row gap-[24px] box-border bg-surface-bright p-[16px]);
 
   .item__side {
     @apply opt:style:m3:platform:desktop:(
-      box-border flex w-[317px] shrink-0 flex-col overflow-hidden bg-surface-bright p-[0px]
-      rounded-tl-lg-inc rounded-bl-lg-inc rounded-tr-xs rounded-br-xs
+      box-border flex w-[317px] shrink-0 flex-col overflow-hidden p-[0px]
     );
   }
 
-  /* 内距从 side 移到内容自身：滚动条贴到卡片右缘，内容仍和头栏左缘对齐。 */
+  /* 外层 16px 只负责贴边；信息区按返回按钮的 12px 内距再缩进，左右与按钮文字对齐。
+     滚动条不占宽，避免内容右侧再被吃掉 10px。 */
   .item__side > .fn__flex-1 {
-    @apply opt:style:m3:platform:desktop:(px-[16px] py-[0px]);
+    @apply opt:style:m3:platform:desktop:(px-[12px] py-[0px] [scrollbar-width:none] [scrollbar-gutter:auto]);
+
+    &::-webkit-scrollbar {
+      @apply opt:style:m3:platform:desktop:(hidden);
+    }
   }
 
   .item__actions {
-    @apply opt:style:m3:platform:desktop:(px-[16px] pt-[8px] pb-[16px]);
+    @apply opt:style:m3:platform:desktop:(px-[0px] pt-[8px] pb-[0px]);
   }
 
   .item__main {
     @apply opt:style:m3:platform:desktop:(
-      m-0 min-w-[0px] min-h-[0px] flex-1 bg-surface-bright px-[16px] py-[12px]
-      rounded-tl-xs rounded-tr-lg-inc rounded-br-lg-inc rounded-bl-xs
+      m-0 min-w-[0px] min-h-[0px] flex-1 p-[0px]
     );
+
+    &,
+    .item__desc,
+    .item__readme {
+      @apply opt:style:m3:platform:desktop:([scrollbar-width:none]);
+
+      &::-webkit-scrollbar {
+        @apply opt:style:m3:platform:desktop:(hidden);
+      }
+    }
+
+    /* 阅读列固定 768px 并居中；空间不足时随主栏收缩。 */
+    > :not(.item__preview--fullscreen) {
+      @apply opt:style:m3:platform:desktop:(mx-auto w-full max-w-[768px]);
+    }
   }
 
   /* 宿主关键词是 span，展开按钮是原生 button；按钮默认 vertical-align: middle，
@@ -38,13 +55,13 @@
   }
 
   /* 顶部返回按 text button（.b3-button--text）的几何和状态层：32 高、12/4 内距、6 间距、16 图标。
-     上、左外边距对齐下外边距 8；图标取 .block__icon 的 16px 一档。 */
+     外层已有 16px 留白，左上不再叠加外边距；图标取 .block__icon 的 16px 一档。 */
   .item__header {
     @apply opt:style:m3:platform:desktop:(
       relative isolate inline-flex box-border h-[32px] min-w-[45px] self-start items-center justify-center
       gap-[6px] overflow-hidden rounded-full bg-transparent px-md py-[4px] shadow-none
       font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] text-primary
-      my-[8px] ml-[8px] mr-[4px]
+      mt-[0px] ml-[0px] mb-[8px] mr-[4px]
     );
 
     .b3-list-item__graphic {

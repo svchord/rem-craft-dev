@@ -137,6 +137,11 @@ describe('theme selector contracts', () => {
     );
   });
 
+  it('集市关键词展开按钮与其他关键词 chip 对齐同一基线', () => {
+    const more = properties(normalize(m3 + ' .config-bazaar__readme.config__view .item__keywords-more'));
+    expect(more.get('vertical-align')).toBe('baseline');
+  });
+
   it('设置弹窗使用宿主原生宽高档位，公共大面板档位不变', () => {
     const settings = properties(
       normalize(m3 + " .b3-dialog[data-theme-dialog-id='settings'] .b3-dialog__container")

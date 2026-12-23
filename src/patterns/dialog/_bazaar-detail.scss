@@ -31,6 +31,12 @@
     );
   }
 
+  /* 宿主关键词是 span，展开按钮是原生 button；按钮默认 vertical-align: middle，
+     夹在 baseline 对齐的 inline-flex chip 中间会下沉，必须对齐同一基线。 */
+  .item__keywords-more {
+    @apply opt:style:m3:(align-baseline);
+  }
+
   /* 顶部返回按 text button（.b3-button--text）的几何和状态层：32 高、12/4 内距、6 间距、16 图标。
      上、左外边距对齐下外边距 8；图标取 .block__icon 的 16px 一档。 */
   .item__header {

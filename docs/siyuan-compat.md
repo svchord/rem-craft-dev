@@ -35,6 +35,8 @@
 - Chrome 几何按可见页签计算。左内距 8px，图标 16px，标题间距 8px。标题用 flex 填满余宽，避免宿主尾部遮罩截断短标题。
 - 关闭按钮热区 28px，可见图标和悬停圆为 16px。热区距右沿 2px，可见图标距右沿 8px。非选中窄页签可隐藏关闭按钮，固定、只读和正在收起的页签要单独处理。依赖内容宽度的按钮不能开启 inline-size 容器查询。
 - 宿主给右侧两个按钮写入 56px 的内联最小宽度。主题保留额外留白，避免只读按钮被裁掉。
+- 经典模式把 `--b3-ui-tab-min-height` 和 `--b3-ui-tab-margin` 归零后，只读按钮条的 `.item--readonly` 也会变成 30px 高、零外边距，而宿主按钮条是 block，按钮会贴到上沿。主题给按钮条设 flex 居中并让 item 撑满；不要再给 item 恢复外边距来修。
+- 融合态顶层 `.window-controls-overlay__top-row` 里的 `.layout-tab-bar` 容器声明 `-webkit-app-region: drag`，页签 `.item` 和 `.block__icon` 设回 no-drag，非交互留白才可拖拽窗口。只匹配宿主标记的顶行，不能把下方分屏行的页签栏也变成拖拽区。
 - 关闭时宿主将 max-width 设为零，约 200ms 后移除节点。插件从实测宽度起步，同时收掉 flex gap，结束时间必须落在宿主删除预算内。关闭插件动画时保留宿主 max-width 过渡。
 
 ## 运行时输入

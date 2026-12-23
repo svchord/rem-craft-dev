@@ -80,6 +80,25 @@ describe('theme selector contracts', () => {
     expect(windows.get('-webkit-app-region')).toBe('drag');
   });
 
+  it('经典按钮条垂直居中对齐页签，融合态顶层页签栏非交互区可拖拽', () => {
+    const classic =
+      m3 +
+      '[data-ts-tab-style=classic] #layouts .layout__center .layout-tab-bar:not(.protyle *)+.layout-tab-bar--readonly';
+    const actions = properties(classic);
+    expect(actions.get('display')).toBe('flex');
+    expect(actions.get('align-items')).toBe('center');
+    expect(actions.get('padding-right')).toBe('8px');
+    const readonly = properties(classic + ' .item--readonly');
+    expect(readonly.get('flex')).toBe('1 1 0%');
+    expect(readonly.get('min-width')).toBe('0');
+    expect(readonly.get('transition-property')).toBe('none');
+
+    const tray = m3 + ' #layouts .layout__center .window-controls-overlay__top-row > .layout-tab-bar';
+    expect(properties(tray).get('-webkit-app-region')).toBe('drag');
+    expect(properties(tray + ' > .item:not(.item--readonly)').get('-webkit-app-region')).toBe('no-drag');
+    expect(properties(tray + ' .block__icon').get('-webkit-app-region')).toBe('no-drag');
+  });
+
   it('只有增强滑块才接管原生手柄、轨道和进度', () => {
     const parts = rules
       .flatMap((rule) => rule.selectors)
@@ -116,6 +135,22 @@ describe('theme selector contracts', () => {
     expect(rule?.nodes.some((node) => node.type === 'decl' && node.prop === 'display' && node.value === 'none')).toBe(
       true
     );
+  });
+
+  it('设置弹窗使用宿主原生宽高档位，公共大面板档位不变', () => {
+    const settings = properties(
+      normalize(m3 + " .b3-dialog[data-theme-dialog-id='settings'] .b3-dialog__container")
+    );
+    expect(settings.get('width')).toBe('max(70vw,min(90vw,900px))');
+    expect(settings.get('max-width')).toBe('min(1280px,calc(100% - 48px))');
+    expect(settings.get('height')).toBe('90vh');
+    expect(settings.get('max-height')).toBe('calc(100% - 48px)');
+
+    const panel = properties(
+      normalize(m3 + " .b3-dialog[data-theme-dialog-id='command-palette'] .b3-dialog__container")
+    );
+    expect(panel.get('width')).toBe('min(1100px,90vw)');
+    expect(panel.get('height')).toBe('min(1000px,85vh)');
   });
 
   it('UnoCSS 引用有基础值、局部声明或显式回退', () => {

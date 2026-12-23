@@ -229,11 +229,16 @@
   }
 
   /* 右侧「+ / ˅」按钮条和页签条是兄弟节点，不是子节点。
-   * 它靠思源的 fn__flex-1 撑满整行，这里只清内距、不动 flex：条子撑开、
-   * 两个按钮分居两端是思源本来的排布。 */
+   * 它靠思源的 fn__flex-1 撑满整行，两个按钮分居两端是思源本来的排布。 */
   & + .layout-tab-bar--readonly {
-    /* 右侧留出间距：页签切换按钮本来贴着条子右边缘，和 chrome 模式对齐。 */
-    @apply opt:style:m3:tab-style:classic:(pr-[8px]);
+    /* 经典页签把 --b3-ui-tab-min-height 和 --b3-ui-tab-margin 收给了整条页签栏，
+     * 只读按钮条的 item 也跟着变成 30 高、零外边距；宿主又把它做成 block，
+     * 按钮就贴在条子顶部。改成 flex 居中、item 撑满，按钮回到与页签相同的中心线。 */
+    @apply opt:style:m3:tab-style:classic:(flex items-center pr-[8px]);
+
+    .item--readonly {
+      @apply opt:style:m3:tab-style:classic:(flex-1 min-w-0 [transition-property:none]);
+    }
 
     /* 按钮在 .item--readonly 里继承的是 on-surface-variant（偏灰），叠在品牌色底上
      * 发脏。原生 .block__icon:hover 用 on-surface，这里把前景色对齐过去。
@@ -242,6 +247,21 @@
     .block__icon {
       @apply opt:style:m3:tab-style:classic:(text-on-surface);
     }
+  }
+}
+
+/*
+ * 融合态页签栏嵌在顶栏里，页签条内距、按钮条四周留白这些非交互区域也应该能拖拽
+ * 窗口。宿主只给「+ / ˅」之间的 .fn__flex-1 写了内联 drag；这里补上整个顶行容器，
+ * 再把真正能点的页签和按钮设回 no-drag（-webkit-app-region 会继承到子节点）。
+ * 只认宿主标记的顶行，避免上下分屏下面几行的页签栏也能拖动窗口。
+ */
+#{platform.$m3} #layouts .layout__center .window-controls-overlay__top-row > .layout-tab-bar {
+  -webkit-app-region: drag;
+
+  > .item:not(.item--readonly),
+  .block__icon {
+    -webkit-app-region: no-drag;
   }
 }
 

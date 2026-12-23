@@ -190,6 +190,16 @@
   }
 }
 
+/* 宿主用 display 切换滑块与下拉框：桌面只显示滑块，≤750px 才显示下拉框。
+ * .b3-select 的 display:flex 会盖掉宿主的 display:none，照同一断点把下拉框收回去。 */
+.config-range {
+  .config-range__mobile {
+    @media (min-width: 751px) {
+      @apply opt:style:m3:(hidden);
+    }
+  }
+}
+
 .b3-dialog[data-theme-dialog-id='settings'] {
   @include common.panel;
 }

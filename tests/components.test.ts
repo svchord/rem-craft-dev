@@ -103,6 +103,21 @@ describe('theme selector contracts', () => {
     }
   });
 
+  it('范围设置只在窄屏露出下拉框，桌面不覆盖宿主隐藏', () => {
+    const selector = normalize(m3 + ' .config-range .config-range__mobile');
+    const rule = rules.find(
+      (rule) =>
+        rule.selectors.some((s) => normalize(s) === selector) &&
+        rule.nodes.some((node) => node.type === 'decl' && node.prop === 'display')
+    );
+    expect(rule, selector).toBeDefined();
+    expect(rule?.parent?.type).toBe('atrule');
+    expect((rule?.parent as { params?: string } | undefined)?.params).toBe('(min-width: 751px)');
+    expect(rule?.nodes.some((node) => node.type === 'decl' && node.prop === 'display' && node.value === 'none')).toBe(
+      true
+    );
+  });
+
   it('UnoCSS 引用有基础值、局部声明或显式回退', () => {
     const baseline = properties('*');
     const required = [

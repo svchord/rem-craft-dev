@@ -55,12 +55,6 @@
     @include m3-button-state(secondary-container);
   }
 
-  /* 宿主给 outline 画内描边、给 secondary 强制清除阴影，两者都跳过了按钮变量。 */
-  &--outline:hover:not(:disabled, [aria-disabled='true'], :active, :focus-visible),
-  &--secondary:hover:not(:disabled, [aria-disabled='true'], :active, :focus-visible) {
-    @apply opt:style:m3:([box-shadow:var(--b3-button-shadow)]);
-  }
-
   &--cancel {
     @apply opt:style:m3:(bg-transparent shadow-none);
     @include m3-button-state('transparent');

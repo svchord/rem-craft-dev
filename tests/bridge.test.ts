@@ -111,9 +111,10 @@ it('水波纹只替代 overlay 按钮的指针反馈，键盘焦点仍使用状�
   expect(valueFor(':active')).toBe('var(--b3-button-overlay-active)');
   expect(entries.some(({ selector }) => selector.includes(':focus-visible,'))).toBe(true);
   expect(valueFor('.theme-ripple-host:not(:focus-visible)')).toBe('transparent');
+  expect(properties(m3).get('--b3-button-shadow')).toBe('none');
   for (const variant of ['outline', 'secondary']) {
     const button = m3 + ' .b3-button--' + variant + ':hover:not(:disabled,[aria-disabled=true],:active,:focus-visible)';
-    expect(properties(button).get('box-shadow')).toBe('var(--b3-button-shadow)');
+    expect(properties(button).has('box-shadow')).toBe(false);
   }
 });
 

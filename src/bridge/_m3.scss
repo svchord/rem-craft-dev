@@ -113,7 +113,8 @@
   --b3-border-radius-b: var(--rc-shape-corner-value-medium);
 
   --b3-dialog-shadow: var(--rc-shadow-level3);
-  --b3-button-shadow: var(--rc-shadow-level1);
+  /* 宿主在按钮 hover/focus 读取该变量；按钮悬停反馈由状态层承担，不额外加投影。 */
+  --b3-button-shadow: none;
   --b3-button-active-shadow: var(--rc-shadow-level0);
   --b3-point-shadow: var(--rc-shadow-level1);
   --b3-tooltips-shadow: var(--rc-shadow-level0);

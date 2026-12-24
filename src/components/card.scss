@@ -11,7 +11,8 @@
   }
 
   .b3-card__img {
-    @apply opt:style:m3:(flex h-[84px] w-[84px] shrink-0 items-center justify-center self-start m-[16px_0px_16px_16px] overflow-hidden rounded-sm);
+    /* 底部对齐动作行 16dp 图标：16dp 行内边距 + 图标盒 28dp 相对 16dp 图标的上下留白 6dp。 */
+    @apply opt:style:m3:(flex h-[78px] w-[84px] shrink-0 items-center justify-center self-end m-[16px_0px_22px_16px] overflow-hidden rounded-sm);
 
     img,
     span {
@@ -29,6 +30,11 @@
 
   .b3-card__desc {
     @apply opt:style:m3:(text-body-medium font-regular mt-xs max-h-[40px] [-webkit-line-clamp:2]);
+  }
+
+  /* 空描述也保留一行高度，否则卡片少一行、动作行被拉伸，图标底部与 logo 错位。 */
+  .b3-card__desc:empty {
+    @apply opt:style:m3:(min-h-[20px]);
   }
 
   .b3-card__actions {
@@ -62,17 +68,13 @@
     @apply opt:style:m3:(h-[20px] w-[20px]);
   }
 
+  /* 选中态不改底色、圆角和文字色，仅用 1dp outline 描边标识。 */
   .b3-card--current {
-    @apply opt:style:m3:(text-on-secondary-container);
-
-    .b3-card__info,
-    .b3-card__actions {
-      @apply opt:style:m3:(text-on-secondary-container);
-    }
+    @apply opt:style:m3:(bg-surface-bright text-on-surface outline outline-[1px] outline-solid outline-outline outline-offset-[-1px]);
   }
 }
 
-/* 已下载面板的卡片是两行网格，宿主把图片垂直居中；M3 的媒体按顶部对齐。 */
+/* 已下载面板的卡片是两行网格，宿主把图片垂直居中；M3 的媒体按顶部对齐。动作图标为 20dp，logo 高 2dp、底部留白少 2dp 才能贴齐图标底部。 */
 .config-bazaar__panel[data-type='downloaded'] .b3-card > .b3-card__img {
-  @apply opt:style:m3:(self-start);
+  @apply opt:style:m3:(self-end h-[80px] mb-[20px]);
 }

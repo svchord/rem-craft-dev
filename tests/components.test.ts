@@ -137,9 +137,11 @@ describe('theme selector contracts', () => {
     );
   });
 
-  it('集市关键词展开按钮与其他关键词 chip 对齐同一基线', () => {
-    const more = properties(normalize(m3 + ' .config-bazaar__readme.config__view .item__keywords-more'));
-    expect(more.get('vertical-align')).toBe('baseline');
+  it('集市关键词 chip 保留宿主外边距并顶对齐，行高 28px', () => {
+    const root = m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
+    const chip = properties(normalize(root + ' .item__meta-row>span:last-child>.b3-chip'));
+    expect(chip.has('margin')).toBe(false);
+    expect(chip.get('vertical-align')).toBe('top');
   });
 
   it('集市详情右侧阅读列限制为 768px 并居中', () => {
@@ -156,11 +158,10 @@ describe('theme selector contracts', () => {
   });
 
   it('集市详情页使用纯卡片底色和外圈 16px 留白', () => {
-    const root =
-      m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
+    const root = m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
     const view = properties(normalize(root));
     expect(view.get('padding')).toBe('16px');
-    expect(view.get('gap')).toBe('24px');
+    expect(view.get('gap')).toBe('36px');
     expect(view.get('background-color')).toContain('--rc-color-surface-bright');
 
     const side = properties(normalize(root + ' .item__side'));
@@ -174,17 +175,36 @@ describe('theme selector contracts', () => {
     expect(main.has('border-bottom-right-radius')).toBe(false);
     expect(main.get('padding')).toBe('0px');
     const sideContent = properties(normalize(root + ' .item__side>.fn__flex-1'));
-    expect(sideContent.get('padding-left')).toBe('12px');
-    expect(sideContent.get('padding-right')).toBe('12px');
+    expect(sideContent.get('padding-left')).toBe('16px');
+    expect(sideContent.get('padding-right')).toBe('16px');
     expect(sideContent.get('padding-top')).toBe('0px');
     expect(sideContent.get('padding-bottom')).toBe('0px');
+    expect(sideContent.get('line-height')).toBe('28px');
+    const metaRow = properties(normalize(root + ' .item__meta-row'));
+    expect(metaRow.get('line-height')).toBe('28px');
     expect(sideContent.get('scrollbar-width')).toBe('none');
     expect(properties(normalize(root + ' .item__side>.fn__flex-1::-webkit-scrollbar')).get('display')).toBe('none');
+    const meta = properties(normalize(root + ' .item__meta'));
+    expect(meta.get('display')).toBe('flex');
+    expect(meta.get('flex-direction')).toBe('column');
+    expect(meta.get('gap')).toBe('24px');
+    expect(meta.get('margin-top')).toBe('24px');
+    expect(properties(normalize(root + ' .item__meta-section')).get('padding')).toBe('0px');
     const actions = properties(normalize(root + ' .item__actions'));
-    expect(actions.get('padding-top')).toBe('8px');
-    expect(actions.get('padding-right')).toBe('0px');
-    expect(actions.get('padding-bottom')).toBe('0px');
-    expect(actions.get('padding-left')).toBe('0px');
+    expect(actions.get('padding')).toBe('8px');
+
+    const remove = normalize(root + ' .item__actions .b3-button--remove:not(:disabled)');
+    expect(properties(remove).get('background-color')).toContain('--rc-color-error-container');
+    expect(properties(remove).get('color')).toContain('--rc-color-on-error-container');
+    expect(properties(remove + ':hover:not(.theme-ripple-host)').get('background-color')).toContain(
+      '--rc-state-hover-state-layer-opacity'
+    );
+    expect(properties(remove + ':focus-visible').get('background-color')).toContain(
+      '--rc-state-focus-state-layer-opacity'
+    );
+    expect(properties(remove + ':active:not(.theme-ripple-host)').get('background-color')).toContain(
+      '--rc-state-pressed-state-layer-opacity'
+    );
     const header = properties(normalize(root + ' .item__header'));
     expect(header.get('margin-top')).toBe('0px');
     expect(header.get('margin-right')).toBe('4px');
@@ -192,9 +212,35 @@ describe('theme selector contracts', () => {
     expect(header.get('margin-left')).toBe('0px');
   });
 
+  it('集市卡片 logo 高度与动作行图标底部对齐，选中项不改变底色与圆角', () => {
+    const root = m3 + " .config__tab-container[data-name='bazaar']";
+    const img = properties(normalize(root + ' .b3-card__img'));
+    expect(img.get('width')).toBe('84px');
+    expect(img.get('height')).toBe('78px');
+
+    const downloadedImg = properties(
+      normalize(m3 + " .config-bazaar__panel[data-type='downloaded'] .b3-card>.b3-card__img")
+    );
+    expect(downloadedImg.get('height')).toBe('80px');
+    expect(properties(normalize(root + ' .b3-card__desc:empty')).get('min-height')).toBe('20px');
+
+    const card = properties(m3 + ' .config__tab-container:is([data-name=bazaar], [data-name=assets]) .b3-card');
+    expect(card.get('--b3-border-radius')).toBe('var(--b3-border-radius-s)');
+    expect(card.has('--b3-theme-primary-lightest')).toBe(false);
+
+    const current = properties(normalize(root + ' .b3-card--current'));
+    expect(current.get('background-color')).toContain('--rc-color-surface-bright');
+    expect(current.get('color')).toContain('--rc-color-on-surface');
+    expect(current.has('border-radius')).toBe(false);
+    expect(current.get('outline-width')).toBe('1px');
+    expect(current.get('outline-style')).toBe('solid');
+    expect(current.get('outline-color')).toContain('--rc-color-outline');
+    expect(current.get('outline-offset')).toBe('-1px');
+    expect(properties(normalize(root + ' .b3-card--current .b3-card__desc')).has('--b3-theme-on-surface')).toBe(false);
+  });
+
   it('集市详情与设置页右侧内容区隐藏滚动条', () => {
-    const root =
-      m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
+    const root = m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
     for (const target of ['.item__main', '.item__main .item__desc', '.item__main .item__readme']) {
       expect(properties(normalize(root + ' ' + target)).get('scrollbar-width')).toBe('none');
       expect(properties(normalize(root + ' ' + target + '::-webkit-scrollbar')).get('display')).toBe('none');
@@ -206,9 +252,7 @@ describe('theme selector contracts', () => {
   });
 
   it('设置弹窗使用宿主原生宽高档位，公共大面板档位不变', () => {
-    const settings = properties(
-      normalize(m3 + " .b3-dialog[data-theme-dialog-id='settings'] .b3-dialog__container")
-    );
+    const settings = properties(normalize(m3 + " .b3-dialog[data-theme-dialog-id='settings'] .b3-dialog__container"));
     expect(settings.get('width')).toBe('max(70vw,min(90vw,900px))');
     expect(settings.get('max-width')).toBe('min(1280px,calc(100% - 48px))');
     expect(settings.get('height')).toBe('90vh');

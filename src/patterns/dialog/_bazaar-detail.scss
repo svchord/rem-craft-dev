@@ -5,7 +5,7 @@
  * side 与 main 不再拆成带圆角的 list item，也不留 2px 拼接缝，只用间距分栏。
  */
 .config-bazaar__readme.config__view {
-  @apply opt:style:m3:platform:desktop:(flex flex-row gap-[24px] box-border bg-surface-bright p-[16px]);
+  @apply opt:style:m3:platform:desktop:(flex flex-row gap-[36px] box-border bg-surface-bright p-[16px]);
 
   .item__side {
     @apply opt:style:m3:platform:desktop:(
@@ -13,18 +13,45 @@
     );
   }
 
-  /* 外层 16px 只负责贴边；信息区按返回按钮的 12px 内距再缩进，左右与按钮文字对齐。
-     滚动条不占宽，避免内容右侧再被吃掉 10px。 */
+  /* 信息区左右 16px，滚动条不占宽，避免内容右侧再被吃掉 10px。 */
   .item__side > .fn__flex-1 {
-    @apply opt:style:m3:platform:desktop:(px-[12px] py-[0px] [scrollbar-width:none] [scrollbar-gutter:auto]);
+    @apply opt:style:m3:platform:desktop:(px-[16px] py-[0px] leading-[28px] [scrollbar-width:none] [scrollbar-gutter:auto]);
 
     &::-webkit-scrollbar {
       @apply opt:style:m3:platform:desktop:(hidden);
     }
   }
 
+  /* 区块间距交给 flex gap；宿主给每个 section 的上下 8px padding 会让间距和内部留白耦合。 */
+  .item__meta {
+    @apply opt:style:m3:platform:desktop:(flex flex-col gap-[24px] mt-[24px]);
+  }
+
+  .item__meta-section {
+    @apply opt:style:m3:platform:desktop:(p-[0px]);
+  }
+
+  /* 内容左右 16px，按钮区四周 8px：按钮每侧比内容宽 8px，圆角端头突出于内容边缘；
+     底部 8px 与外层 16px 叠加，使按钮到底部弹窗边缘的距离同为 24px。 */
   .item__actions {
-    @apply opt:style:m3:platform:desktop:(px-[0px] pt-[8px] pb-[0px]);
+    @apply opt:style:m3:platform:desktop:(p-[8px]);
+
+    /* 卸载是破坏性操作，按 M3 tonal button 的 error 色角色：error-container 容器 + on-error-container 内容。 */
+    .b3-button--remove:not(:disabled) {
+      @apply opt:style:m3:platform:desktop:(bg-error-container text-on-error-container);
+
+      &:hover:not(.theme-ripple-host) {
+        @apply opt:style:m3:platform:desktop:(bg-state-hover-error-container);
+      }
+
+      &:focus-visible {
+        @apply opt:style:m3:platform:desktop:(bg-state-focus-error-container);
+      }
+
+      &:active:not(.theme-ripple-host) {
+        @apply opt:style:m3:platform:desktop:(bg-state-pressed-error-container);
+      }
+    }
   }
 
   .item__main {
@@ -48,10 +75,14 @@
     }
   }
 
-  /* 宿主关键词是 span，展开按钮是原生 button；按钮默认 vertical-align: middle，
-     夹在 baseline 对齐的 inline-flex chip 中间会下沉，必须对齐同一基线。 */
-  .item__keywords-more {
-    @apply opt:style:m3:(align-baseline);
+  /* 宿主给关键词 chip 保留上下 2px 外边距，换行时不会挤在一起；28px 行高下顶部对齐，
+     单行/多行关键词行都保持 28px 节距。 */
+  .item__meta-row {
+    @apply opt:style:m3:platform:desktop:(leading-[28px]);
+  }
+
+  .item__meta-row > span:last-child > .b3-chip {
+    @apply opt:style:m3:platform:desktop:(align-top);
   }
 
   /* 顶部返回按 text button（.b3-button--text）的几何和状态层：32 高、12/4 内距、6 间距、16 图标。

@@ -110,12 +110,12 @@
               "showWhen": { "style": "m3" },
               "disabledWhen": [
                 { "when": { "colorScheme": "gm3" }, "reason": "$seed.gm3Reason" },
-                { "when": { "colorScheme": "monochrome" }, "reason": "$seed.monochromeReason" }
+                { "when": { "colorScheme": "baseline" }, "reason": "$seed.baselineReason" }
               ],
-              "force": {
-                "when": { "colorScheme": "gm3" },
-                "value": "#0b57d0"
-              },
+              "force": [
+                { "when": { "colorScheme": "gm3" }, "value": "#0b57d0" },
+                { "when": { "colorScheme": "baseline" }, "value": "#6750a4" }
+              ],
               "apply": {
                 "kind": "palette",
                 "generator": "m3",
@@ -130,13 +130,12 @@
               "default": "gm3",
               "showWhen": { "style": "m3" },
               "options": [
-                { "value": "gm3", "label": "$colorScheme.gm3" },
-                { "value": "tonal-spot", "label": "$colorScheme.tonalSpot" },
-                { "value": "expressive", "label": "$colorScheme.expressive" },
-                { "value": "vibrant", "label": "$colorScheme.vibrant" },
-                { "value": "neutral", "label": "$colorScheme.neutral" },
-                { "value": "fidelity", "label": "$colorScheme.fidelity" },
-                { "value": "monochrome", "label": "$colorScheme.monochrome" }
+                { "value": "gm3", "label": "$colorScheme.gm3", "group": "$colorScheme.groupPreset" },
+                { "value": "baseline", "label": "$colorScheme.baseline", "group": "$colorScheme.groupPreset" },
+                { "value": "tonal-spot", "label": "$colorScheme.tonalSpot", "group": "$colorScheme.groupFollowHue" },
+                { "value": "expressive", "label": "$colorScheme.expressive", "group": "$colorScheme.groupFollowHue" },
+                { "value": "vibrant", "label": "$colorScheme.vibrant", "group": "$colorScheme.groupFollowHue" },
+                { "value": "neutral", "label": "$colorScheme.neutral", "group": "$colorScheme.groupFollowHue" }
               ],
               "apply": {
                 "kind": "attribute",

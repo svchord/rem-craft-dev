@@ -1,3 +1,5 @@
+@use '../mixins/platform' as platform;
+
 /*
  * 图标按钮：宿主 .block__icon 是思源绝大多数图标按钮的载体
  * （工具栏、菜单图标、列表操作、页签等）。
@@ -5,7 +7,13 @@
  * 水平 6dp 内边距撑出 28dp 宽，垂直不留 padding（高度固定 + items-center 已居中）。
  */
 .block__icon {
-  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
+  @include platform.m3-only {
+    transition:
+      color var(--ts-motion-fast-effects),
+      background-color var(--ts-motion-fast-effects),
+      opacity 0.3s cubic-bezier(0, 0, 0.2, 1),
+      display 0.3s cubic-bezier(0, 0, 0.2, 1) allow-discrete;
+  }
   @apply opt:style:m3:(box-border inline-flex h-[28px] min-h-[28px] w-[28px] min-w-[28px] justify-center bg-transparent px-[6px] py-[0px]);
 
   /* inset 的宿主圆角还叠加了图标内缩量。 */
@@ -41,6 +49,18 @@
 
   &:focus-visible:not(:disabled) {
     @apply opt:style:m3:(bg-state-focus-transparent outline outline-[3px] outline-offset-[2px] outline-secondary);
+  }
+}
+
+/* 文档树操作图标被宿主更具体的显隐规则接管，上面的过渡声明会被盖掉；
+   补回同一组属性，避免悬停显隐时颜色和底色瞬切。 */
+.file-tree .block__icons:not(.protyle-wysiwyg *) .block__icon:not(.backlinkList__toggle) {
+  @include platform.m3-only {
+    transition:
+      color var(--ts-motion-fast-effects),
+      background-color var(--ts-motion-fast-effects),
+      opacity 0.3s cubic-bezier(0, 0, 0.2, 1),
+      display 0.3s cubic-bezier(0, 0, 0.2, 1) allow-discrete;
   }
 }
 

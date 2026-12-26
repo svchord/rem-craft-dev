@@ -413,3 +413,9 @@
     --b3-icon-star-fill: currentColor;
   }
 }
+
+/* 评分动作与评分星按钮的 hover 文字/底色由宿主瞬切，补齐状态层过渡。 */
+.config-bazaar__rating-action,
+.config-bazaar__rating-picker button {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
+}

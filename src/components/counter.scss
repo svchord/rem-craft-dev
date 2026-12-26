@@ -23,6 +23,11 @@
 }
 
 .counter,
+.protyle-attr--refcount {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
+}
+
+.counter,
 .config-bazaar__update-count,
 .av__group-counter {
   @apply opt:style:m3:(whitespace-nowrap);

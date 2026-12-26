@@ -239,6 +239,35 @@ describe('theme selector contracts', () => {
     expect(properties(normalize(root + ' .b3-card--current .b3-card__desc')).has('--b3-theme-on-surface')).toBe(false);
   });
 
+  it('卡片本体让 --b3-point-shadow 失效，避免宿主拼接 inset 后出现内描边圈', () => {
+    expect(properties(m3 + ' .b3-card').get('--b3-point-shadow')).toBe('0 0 transparent');
+    expect(properties(m3 + ' :where(.b3-card > *)').get('--b3-point-shadow')).toContain('--rc-shadow-level1');
+  });
+
+  it('丢失资源页没有筛选条，列表独立成卡时四角都使用大圆角', () => {
+    const list = properties(
+      normalize(m3 + ' .config__tab-container[data-name=assets] .config-assets[data-type=missing] .config-assets__list')
+    );
+    for (const corner of ['top-left', 'top-right', 'bottom-left', 'bottom-right']) {
+      expect(list.get('border-' + corner + '-radius')).toBe('var(--rc-shape-corner-value-large-increased)');
+    }
+  });
+
+  it('资源页列表去掉条目横向外边距，保留宿主内边距', () => {
+    const root = m3 + ' .config__tab-container[data-name=assets]';
+    expect(properties(normalize(root + ' .config-assets__list')).get('padding')).toBe('8px 12px');
+
+    const item = properties(normalize(root + ' .config-assets__list>.b3-list-item'));
+    expect(item.get('margin-left')).toBe('0px');
+    expect(item.get('margin-right')).toBe('0px');
+    expect(item.has('padding-left')).toBe(false);
+    expect(item.has('padding-right')).toBe(false);
+
+    const bar = properties(normalize(root + ' .config-assets>.fn__flex'));
+    expect(bar.get('gap')).toBe('8px');
+    expect(properties(normalize(root + ' .config-assets>.fn__flex>.fn__space')).get('display')).toBe('none');
+  });
+
   it('集市详情与设置页右侧内容区隐藏滚动条', () => {
     const root = m3 + ' body:is(.body--windows,.body--linux,.body--mac) .config-bazaar__readme.config__view';
     for (const target of ['.item__main', '.item__main .item__desc', '.item__main .item__readme']) {

@@ -26,6 +26,11 @@
   }
 }
 
+/* 详情页默认沿用设置页外壳的 surface-container；纯白单卡片只留给集市详情页。 */
+.config__view:not(.config-bazaar__readme):not(.skill-manager-page) {
+  @apply opt:style:m3:(bg-surface-container);
+}
+
 /* 列表先退净，以免和详情页的文字叠在一起。 */
 .config-bazaar:has(> .config__view) > .config-bazaar__main {
   @apply opt:style:m3:([transition:opacity_var(--ts-motion-default-effects)]);
@@ -167,13 +172,28 @@
   .config-assets > .fn__flex {
     @include list.m3-list-card;
     @include list.m3-list-card-start;
-    @apply opt:style:m3:(m-[0px_0px_2px] p-[12px_16px]);
+    @apply opt:style:m3:(m-[0px_0px_2px] p-[12px_16px] gap-[8px]);
+
+    /* 宿主在按钮和输入框两侧插了 8px 占位；左右内边距已由卡片提供，间距改由 gap 负责。 */
+    > .fn__space {
+      @apply opt:style:m3:(hidden);
+    }
   }
 
   .config-assets__list {
     @include list.m3-list-card;
     @include list.m3-list-card-end;
     @apply opt:style:m3:(m-[0px] p-[8px_12px]);
+
+    /* 宿主给 .b3-list-item 留了 8px 左右外边距，会叠加在卡片内边距上；只去掉外边距，内边距保持宿主样式。 */
+    > .b3-list-item {
+      @apply opt:style:m3:(mx-[0px]);
+    }
+  }
+
+  /* 丢失资源页没有顶部筛选卡，列表是唯一一张卡，四角都按整卡圆角，否则顶部会露出接缝用的 4dp 圆角。 */
+  .config-assets[data-type='missing'] .config-assets__list {
+    @include list.m3-list-corner((tl, tr, bl, br), 'lg-inc');
   }
 
   /* 预览可见时，list 与预览是同一张卡被 2dp 接缝切开的两段：
@@ -404,12 +424,13 @@
     }
   }
 
-  /* 分组之间 16px；原生设置弹窗按 Google Account 桌面版用 32px。 */
+  /* 普通分组之间 16px；设置弹窗内按 Google Account 桌面版用 32px。
+   * 用 dialog-id 打的 settings 标记而非 data-key，原生设置与插件设置面板都会命中。 */
   &-group {
     @apply opt:style:m3:(mb-lg);
   }
 
-  .b3-dialog--open[data-key='dialog-setting'] &-group {
+  .b3-dialog[data-theme-dialog-id='settings'] &-group {
     @apply opt:style:m3:(important-mb-[32px]);
   }
 }

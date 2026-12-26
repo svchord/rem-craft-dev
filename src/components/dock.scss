@@ -49,6 +49,7 @@
 
   &__item {
     @apply opt:style:m3:(h-[32px] w-[32px] items-center justify-center relative overflow-hidden [-webkit-tap-highlight-color:transparent]);
+    @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
 
     svg {
       @apply opt:style:m3:(h-[18px] w-[18px]);

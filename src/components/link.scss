@@ -12,3 +12,7 @@ a {
     @apply opt:style:fluent:(text-primary);
   }
 }
+
+.fn__a {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects)]);
+}

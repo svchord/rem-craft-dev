@@ -84,7 +84,7 @@ it('共用阴影按弹窗、菜单和提示条分级，过渡跟随减少动态�
   }
 });
 
-it('窗口底色在同一根节点上组合亮暗、插件选项与配色，保留其他风格的默认值', () => {
+it('窗口底色在同一根节点上组合亮暗与插件选项，保留其他风格的默认值', () => {
   const brand = m3 + '[data-theme-mode=light]:not([data-rc-app-background])';
   expect(
     colors.filter(({ name }) => name === '--b3-body-background').map(({ selector, value }) => [selector, value])
@@ -92,8 +92,6 @@ it('窗口底色在同一根节点上组合亮暗、插件选项与配色，保�
     [fluent, 'var(--rc-color-background)'],
     [m3, 'var(--rc-color-surface-container)'],
     [brand, 'var(--rc-color-primary-container)'],
-    [brand + '[data-rc-color-scheme=fidelity]', 'var(--rc-color-primary-fixed)'],
-    [brand + '[data-rc-color-scheme=monochrome]', 'var(--rc-color-secondary-container)'],
   ]);
   const body = properties(m3 + ' body');
   expect(body.has('background-color')).toBe(false);

@@ -93,6 +93,7 @@
       gap-[6px] overflow-hidden rounded-full bg-transparent px-md py-[4px] shadow-none
       font-[Roboto,sans-serif] text-label-large font-medium tracking-[0.00625rem] text-primary
       mt-[0px] ml-[0px] mb-[8px] mr-[4px]
+      [transition:background-color_var(--ts-motion-fast-effects)]
     );
 
     .b3-list-item__graphic {

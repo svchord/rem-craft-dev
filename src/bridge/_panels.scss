@@ -85,10 +85,17 @@
     --b3-theme-surface-lighter: var(--rc-color-surface-container);
   }
 
+  /* 宿主把 --b3-point-shadow 以 inset 拼在 .b3-card 上，level1 的第二层阴影会变成贴着卡片边缘的内描边圈；卡片本体取消点阴影，子控件恢复默认映射。 */
+  .b3-card {
+    --b3-point-shadow: 0 0 transparent;
+  }
+
+  :where(.b3-card > *) {
+    --b3-point-shadow: var(--rc-shadow-level1);
+  }
+
   .config__tab-container:is([data-name='bazaar'], [data-name='assets']) {
     .b3-card {
-      /* 宿主在值后面拼接 inset，直接填 none 会使整条声明失效。 */
-      --b3-point-shadow: 0 0 transparent;
       --b3-border-radius: var(--b3-border-radius-s);
       --b3-theme-surface: var(--rc-color-surface-bright);
       --b3-list-hover: var(--b3-theme-surface);
@@ -117,7 +124,6 @@
   }
 
   :where(.config__tab-container:is([data-name='bazaar'], [data-name='assets']) .b3-card > *) {
-    --b3-point-shadow: var(--rc-shadow-level1);
     --b3-border-radius: var(--rc-shape-corner-value-small);
     --b3-theme-surface: var(--rc-color-surface-container-low);
     --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);

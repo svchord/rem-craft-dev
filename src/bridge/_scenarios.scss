@@ -15,15 +15,6 @@
 @mixin app-background {
   &[data-theme-mode='light']:not([data-rc-app-background]) {
     --b3-body-background: var(--rc-color-primary-container);
-
-    /* 这两种配色的主容器可能过暗，会淹没半透明的顶栏图标。 */
-    &[data-rc-color-scheme='fidelity'] {
-      --b3-body-background: var(--rc-color-primary-fixed);
-    }
-
-    &[data-rc-color-scheme='monochrome'] {
-      --b3-body-background: var(--rc-color-secondary-container);
-    }
   }
 }
 

@@ -38,6 +38,10 @@
     @apply opt:style:m3:([transition:opacity_var(--ts-motion-fast-effects)]);
   }
 
+  &__close {
+    @apply opt:style:m3:([transition:opacity_var(--ts-motion-fast-effects)]);
+  }
+
   &__container {
     @apply opt:style:m3:([transition:opacity_var(--ts-motion-fast-effects),transform_var(--ts-motion-default-spatial)]);
     @apply opt:style:m3:(min-h-[140px] min-w-[280px] border-0 overflow-hidden);

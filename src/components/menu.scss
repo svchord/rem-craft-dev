@@ -1,12 +1,11 @@
 /*
  * 菜单：M3 menus 容器 + 列表项。
  *
- * 桌面按 M3 menus comp 的 32px 档（44dp→32px，0.73）：图标 20dp→14px（与 32px button
- * 同档）、label-large 14/20/500、左右 16dp→12px。
- * 圆角：容器 corner-medium 12px；首项上左右、末项下左右各 8px（容器圆角减去 4px 内边距），中间项保持 4px；
- * 选中项整块取菜单外角 8px（与容器圆角同心），避免填充底色时仍像 4px 直角块。
- * 面板四周各 4px，item 不再自带左右 margin。
- * 移动端普通全屏菜单的 36px 行高加上下内距共 48px，主菜单按设置页列表处理。
+ * 圆角层级以 select 为基准逐档放大：未选中项 4px、选中项 / select 8px、容器 12px。
+ * 移动端保持 Figma Expressive 普通菜单原始尺寸：未选中项 4px、选中项 12px、容器 16px。
+ * 桌面菜单项按 ChromeOS select 尺寸对齐：最小高 36px、垂直 padding 8px、容器 4 + 项 12 得 16px 水平内距、字号/行高 13/20。
+ * 移动端按 Figma 普通菜单：最小高 48px（行内上下 2px 内缩形成 44px 视觉胶囊）、项 padding 12px、14/20。
+ * 首尾项靠外缘的圆角与选中项一致；全屏菜单另走下方列表卡片样式。
  */
 @use '../mixins/list' as list;
 
@@ -17,14 +16,22 @@
     @apply opt:style:m3:(overflow-hidden border-0);
   }
 
+  &:not(.b3-menu--fullscreen):not(.theme-select-host-menu) {
+    @apply opt:style:m3:(p-[2px_4px]);
+  }
+
   &:not(.b3-menu--fullscreen) {
-    /* 子菜单的内距是宿主常量，不读面板变量。 */
+    @apply opt:style:m3:(rounded-md);
+    @apply opt:style:m3:platform:mobile:(rounded-lg);
+
+    /* 子菜单与主菜单共用 select 单组面板几何：上下 2px、左右 4px。 */
     .b3-menu__submenu {
-      @apply opt:style:m3:(p-xs);
+      @apply opt:style:m3:(p-[2px_4px] rounded-md);
+      @apply opt:style:m3:platform:mobile:(rounded-lg);
     }
 
     .b3-menu__items {
-      @apply opt:style:m3:(overflow-x-clip p-[0px] flex flex-col gap-[4px]);
+      @apply opt:style:m3:(overflow-x-clip p-[0px] flex flex-col gap-[0px]);
       /* 不让滚动条占宽：它一旦出现就会把菜单撑宽，宿主早先按窄宽度算好的 left 就偏了，
          菜单整体右移一个滚动条宽、压到块标上。M3 菜单本来也不该露滚动条，直接隐藏、
          保留滚动能力即可。 */
@@ -36,7 +43,81 @@
     }
 
     .b3-menu__item {
-      @apply opt:style:m3:(shrink-0 overflow-hidden my-[0px] min-h-[32px] items-center font-medium);
+      @apply opt:style:m3:(relative isolate my-[0px] min-h-[36px] items-center shrink-0 overflow-hidden rounded-xs bg-transparent px-[12px] py-[8px] font-medium);
+      @apply opt:style:m3:platform:desktop:(text-[13px] leading-[20px]);
+      @apply opt:style:m3:platform:mobile:(min-h-[48px] p-[12px]);
+
+      /* 视觉胶囊与 select 一致：行高 36 / 48 内上下各缩 2px，绘制 32 / 44px 状态层。 */
+      &::before {
+        @apply opt:style:m3:(
+          content-[''] pointer-events-none absolute inset-[2px_0px] z-[-1] rounded-[inherit] bg-transparent
+          [transition:background-color_var(--ts-motion-fast-effects)]
+        );
+      }
+
+      &,
+      &:is(:hover, :active, .b3-menu__item--current),
+      &--selected,
+      &--selected:is(:hover, :active, .b3-menu__item--current) {
+        @apply opt:style:m3:(bg-transparent);
+      }
+
+      &:not(.b3-menu__item--selected):not(.theme-ripple-host):is(:hover, .b3-menu__item--current)::before {
+        @apply opt:style:m3:(bg-state-hover-transparent);
+      }
+
+      /* 挂过 ripple 的项在键盘 --current 且无指针悬停时，ripple surface 不会显示，补回状态层。 */
+      &:not(.b3-menu__item--selected).theme-ripple-host:not(:hover).b3-menu__item--current::before {
+        @apply opt:style:m3:(bg-state-hover-transparent);
+      }
+
+      &:not(.b3-menu__item--selected):not(.theme-ripple-host):active::before {
+        @apply opt:style:m3:(bg-state-pressed-transparent);
+      }
+
+      &--selected {
+        @apply opt:style:m3:(rounded-sm text-on-tertiary-container);
+        @apply opt:style:m3:platform:mobile:(rounded-md);
+
+        &::before {
+          @apply opt:style:m3:(bg-tertiary-container);
+        }
+
+        &:not(.theme-ripple-host):is(:hover, .b3-menu__item--current)::before {
+          @apply opt:style:m3:(bg-state-hover-tertiary-container);
+        }
+
+        &:not(.theme-ripple-host):active::before {
+          @apply opt:style:m3:(bg-state-pressed-tertiary-container);
+        }
+
+        > .b3-menu__icon,
+        > .b3-menu__accelerator {
+          @apply opt:style:m3:(text-on-tertiary-container);
+        }
+      }
+
+      /* 首尾未选中项靠近外缘的圆角与选中项同档：桌面 8px、移动端 12px。 */
+      &:first-child:not(.b3-menu__item--selected) {
+        &::before,
+        > .theme-ripple-surface {
+          @apply opt:style:m3:(rounded-t-sm);
+          @apply opt:style:m3:platform:mobile:(rounded-t-md);
+        }
+      }
+
+      &:last-child:not(.b3-menu__item--selected) {
+        &::before,
+        > .theme-ripple-surface {
+          @apply opt:style:m3:(rounded-b-sm);
+          @apply opt:style:m3:platform:mobile:(rounded-b-md);
+        }
+      }
+
+      /* ripple 的 surface 同样缩成胶囊，且压到文字内容下方。 */
+      > .theme-ripple-surface {
+        @apply opt:style:m3:(inset-[2px_0px] z-[-1]);
+      }
 
       /* 只读项的行高写死为 18px，跳过了普通菜单的变量。 */
       &--readonly {
@@ -50,15 +131,6 @@
       &:focus-visible {
         @apply opt:style:m3:(outline outline-[3px] outline-offset-[2px] outline-secondary);
       }
-
-      /* 首尾项靠近面板边缘的两角取 8px：容器 12px 减去 4px 内边距。 */
-      &:first-child {
-        @apply opt:style:m3:(rounded-t-sm);
-      }
-
-      &:last-child {
-        @apply opt:style:m3:(rounded-b-sm);
-      }
     }
 
     /* 横排的嵌套操作会被宿主单独改成 8px 内边距。 */
@@ -67,12 +139,12 @@
     }
 
     /*
-     * M3 divider：通栏、无 margin，上下间距只由 items 的 gap 提供。
+     * M3 divider：通栏、无横向 margin，上下 4px 间距补回原来 items gap 提供的留白。
      * 用 0 高 + 1px 下边框而不是 height:1px：宿主把分割线渲染成 button，
      * 1px 高度在非整数缩放下会被舍入成 0 或 2px。
      */
     .b3-menu__separator {
-      @apply opt:style:m3:(shrink-0 h-[0px] border-0 border-b border-solid border-b-outline-variant m-[0px]);
+      @apply opt:style:m3:(shrink-0 h-[0px] border-0 border-b border-solid border-b-outline-variant mx-[0px] my-[4px]);
     }
   }
 

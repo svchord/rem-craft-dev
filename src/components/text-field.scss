@@ -1,17 +1,17 @@
 @use '../mixins/field' as field;
 
-/* 文本输入：默认按 M3 outlined text field；桌面 32dp 高、12dp 左右内边距。 */
+/* 文本输入：默认按 M3 outlined text field；桌面按 ChromeOS 36px 高、16px 横内距、12/16 字。 */
 .b3-text-field {
   @include field.field-outlined;
   @apply opt:style:m3:(block);
 
   &:not(:where(.b3-text-field--editor-font)) {
-    @apply opt:style:m3:(text-body-medium);
+    @apply opt:style:m3:(text-[12px] leading-[16px]);
     @apply opt:style:m3:platform:mobile:(text-body-large);
   }
 
   &--editor-font {
-    @apply opt:style:m3:(leading-body-medium);
+    @apply opt:style:m3:(leading-[16px]);
     @apply opt:style:m3:platform:mobile:(leading-body-large);
   }
 
@@ -19,9 +19,6 @@
   .av__template-editor .custom-attr &:focus:not(:disabled) {
     @apply opt:style:m3:(outline-outline-variant);
   }
-
-  /* 移动端对标 ExpressiveTextFieldSample 的总高：16 + 24 + 16 = 56dp，圆角取 roundedShape（corner-medium）。 */
-  @apply opt:style:m3:platform:mobile:(h-[56px] px-lg py-[16px]);
 }
 
 /* 颜色取色器由浏览器绘制内部色块，任何内边距都会挤压它，只保留容器几何。 */
@@ -43,11 +40,17 @@ input.b3-text-field[type='color'] {
   }
 }
 
-/* 搜索框内部按钮按普通 text button 处理：28 高、8px 圆角、on-surface。 */
+/* 搜索框内部按钮按 ChromeOS 字段尾部 icon button：24px 容器、16px 图标；移动端保留 28px 档。 */
 .b3-form__icon,
 .b3-form__icona {
   > .b3-button {
-    @apply opt:style:m3:(important-top-[50%] important-h-[28px] important-min-h-[28px] important-rounded-[4px] text-on-surface [transform:translateY(-50%)]);
+    @apply opt:style:m3:(important-top-[50%] important-h-[24px] important-min-h-[24px] important-rounded-full text-on-surface [transform:translateY(-50%)]);
+    @apply opt:style:m3:platform:mobile:(important-h-[28px] important-min-h-[28px] important-rounded-[4px]);
+
+    svg {
+      @apply opt:style:m3:(h-[16px] w-[16px]);
+      @apply opt:style:m3:platform:mobile:(h-[20px] w-[20px]);
+    }
   }
 }
 

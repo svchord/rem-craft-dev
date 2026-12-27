@@ -1,13 +1,14 @@
 /*
  * M3 text field / select 共用的容器 mixin。
- * 单行输入仍用桌面紧凑档：body-medium 20 行高 + 2×6 垂直内边距 = 32px。
- * select（filled）使用 Figma Expressive Text field 去掉 16px label 行后的 40px：
- * body-large 24 行高 + 2×8 垂直留白；所有平台统一，不随移动端放大。
+ * 桌面按 ChromeOS 基线：36px 高、8px 圆角、水平 16px 内距；输入框垂直 10px、12/16 字，
+ * select 13/20 字。
+ * 移动端保持 Figma / M3 触控尺寸：输入框 56px（16 + 24 + 16）圆角 12px；
+ * compact select 40px（16/24 字、12px 圆角）。
  */
-$field-height: 32px;
-$field-padding-block: 6px;
-$field-padding-inline: 12px;
-$select-height: 40px;
+$field-height: 36px;
+$field-padding-block: 10px;
+$field-padding-inline: 16px;
+$select-height: 36px;
 $select-padding-inline: 16px;
 
 /*
@@ -24,6 +25,7 @@ $select-padding-inline: 16px;
       py-[#{$field-padding-block}]
       [box-shadow:inset_0_0_0_1px_var(--b3-border-color)]
     );
+  @apply opt:style:m3:platform:mobile:(h-[56px] px-lg py-[16px]);
 
   @apply opt:style:m3:([transition:box-shadow_var(--ts-motion-fast-spatial)]);
 
@@ -60,8 +62,9 @@ $select-padding-inline: 16px;
 
 /*
  * M3 filled text field（ExpressiveTextFieldSample：TextFieldDefaults.tonalColors()）：
- * 容器统一 surface-container；高度/圆角/横向内距/字号取 Figma Expressive Filled Text field，
- * 但不含内嵌 label 行（56 − 16 = 40），聚焦不换底色，也不画描边和下划线。
+ * 容器统一 surface-container；桌面取 ChromeOS 的 36px / 8px 圆角 / 13-20 字，
+ * 移动端回到 Figma compact select 的 40px / 12px 圆角 / 16/24 字。
+ * 不含内嵌 label 行，聚焦不换底色，也不画描边和下划线。
  */
 @mixin field-filled {
   @apply opt:style:m3:(
@@ -69,9 +72,9 @@ $select-padding-inline: 16px;
       shadow-none field-sizing-fixed
       h-[#{$select-height}]
       px-[#{$select-padding-inline}]
-      text-body-large
-      tracking-[0.03125rem]
+      text-[13px] leading-[20px] tracking-[normal]
     );
+  @apply opt:style:m3:platform:mobile:(h-[40px] text-body-large tracking-[0.03125rem]);
 
   /* 交互态只压掉宿主描边和阴影：focusedContainerColor 与 unfocused 同为 surface-container。 */
   &:hover:not(:disabled),

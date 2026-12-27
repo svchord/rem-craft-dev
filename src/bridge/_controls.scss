@@ -135,7 +135,7 @@
 
   .b3-text-field,
   .b3-select {
-    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-border-radius: var(--rc-shape-corner-value-small);
     --b3-theme-on-background: var(--rc-color-on-surface);
 
     &:disabled {
@@ -166,8 +166,8 @@
 
   .b3-select {
     /* 基态的箭头与底色来自 --b3-select-background，悬停时宿主只替换底色。
-       select 用 Figma Expressive filled field 的 corner-medium 12px，区别于输入框的 small。 */
-    --b3-border-radius: var(--b3-border-radius-b);
+       select 桌面按 ChromeOS 取 8px 圆角；移动端在下方统一回到 12px。 */
+    --b3-border-radius: var(--rc-shape-corner-value-small);
     --b3-theme-surface: var(--rc-color-surface-container);
 
     &:disabled {

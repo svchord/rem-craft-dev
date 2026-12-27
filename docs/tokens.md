@@ -115,15 +115,15 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 插件 `src/features/select` 提供共享的 M3 Expressive select，沿用 Figma Expressive Filled Text field 的容器规格，支持 `field` 与 `compact` 两种变体：
 
 - `field`：56px 高的完整容器（12px 圆角、`0 16px` 内距、16px 间距、24px 旋转 chevron），内嵌 `labelSmall` 标签（11/16 medium、字距 0.5px）与 `bodyLarge` 值（16/24 regular、字距 0.5px）；悬停与展开为 on-surface 11%、按下 12%，禁用容器 on-surface 4%、文字与图标 38%。用于种子色浮层的配色风格字段。
-- `compact`：去掉 16px label 行的同一字段（40px，所有平台统一，不区分桌面/移动），同样 12px 圆角、`0 16px` 内距、16px 间距、16/24 regular 字距 0.5px 与 24px 旋转 chevron；悬停/展开/按下为 on-surface 8% / 10% / 12%，禁用同 `field`。用于设置行和宿主 `.b3-select` 替换。
+- `compact`：去掉 16px label 行的同一字段。桌面只按 ChromeOS select 取控件尺寸与圆角：36px 高、8px 圆角、`0 16px` 内距、13/20 regular，箭头视觉保持 M3 的 24px 折线 chevron；移动端保持 Figma 尺寸 40px 高、12px 圆角、16/24 regular、字距 0.5px。两种平台共用 16px 间距以及 on-surface 8% / 10% / 12% 的悬停 / 展开 / 按下状态，禁用同 `field`。用于设置行和宿主 `.b3-select` 替换。
 
-展开菜单通过 portal 挂到 `body`，`position:fixed` 贴在下拉触发器下方、与触发器等宽，底部空间不足时翻到上方；按 Compose Material Catalog 对齐：根弹层透明、无统一底面与阴影，每个分组卡片是独立 Surface（`surface-container-low` 底 + elevation level2 阴影，阴影层叠由各组自己绘制），组间 2dp 透明间隙。首组外圈 16px、内圈 8px，尾组内圈 8px、外圈 16px，中间组 8px，单组时整卡 16px（取色面板 hero 统一使用实心种子色，操作行统一预留顶部间距，避免透明组间隙压在底部主按钮上）。分组内容区内边距 `2px 0`；组标题 `labelLarge`（14/20 medium、字距 0.1px、最小高 32px、左右内距 16px，与选项前导 20px 勾选槽起点对齐）；选项触摸行高 48px，外层上下各 2px、左右各 4px，绘制背景的 44px 胶囊四边内距 12px、前置 20px 勾选槽与 8px 间距使文案左起 44px（未选中项保留同宽占位），未选中/悬停项 4px 圆角，选中项 12px 圆角 + `tertiary-container` 底与 `on-tertiary-container` 前景，键盘焦点用 2px `outline` 指示。支持方向键、Home/End、Enter、Esc 关闭并归还焦点、Tab 关闭菜单并把焦点继续交给触发器后的焦点循环；菜单层级用独立 `syncLayer` 盖过浮层。
+展开菜单通过 portal 挂到 `body`，`position:fixed` 贴在下拉触发器下方、与触发器等宽，底部空间不足时翻到上方；根弹层透明、无统一底面与阴影，每个分组卡片是独立 Surface（`surface-container-low` 底 + elevation level2 阴影，阴影层叠由各组自己绘制），组间 2dp 透明间隙。圆角按 select 逐档放大：移动端分组外圈 16px、内角 8px、单组 16px，未选中/悬停项 4px、选中项与边缘悬停项 12px；桌面整体收一档为外圈 12px、内角 4px、单组 12px，未选中项 4px、选中项与边缘悬停项 8px（取色面板 hero 统一使用实心种子色，操作行统一预留顶部间距，避免透明组间隙压在底部主按钮上）。分组内容区内边距 `2px 0`；组标题 desktop 13/20 medium、移动端 `labelLarge`（14/20 medium），均保持字距 0.1px、最小高 32px、左右内距 16px，与选项前导 20px 勾选槽起点对齐；选项触摸行移动端 48px（padding 12px、外距左右 4px）、桌面 36px（最小高、padding 8px 12px、外距左右 4px）；绘制背景的胶囊四边内距 12px、前置 20px 勾选槽与 8px 间距使文案左起 44px（未选中项保留同宽占位），桌面字号 13/20 medium、移动端 14/20 medium；分组卡片、胶囊状态层与选中容器继续沿用 Figma / Compose，选中项使用 `tertiary-container` 底与 `on-tertiary-container` 前景，键盘焦点用 2px `outline` 指示。支持方向键、Home/End、Enter、Esc 关闭并归还焦点、Tab 关闭菜单并把焦点继续交给触发器后的焦点循环；菜单层级用独立 `syncLayer` 盖过浮层。
 
 动效由浮动层协议接管：菜单挂 `data-ts-popup="menu"`，展开/收起为 FastSpatial 420ms 缩放与 FastEffects 149ms 淡入淡出，chevron 展开旋转使用 FastSpatial；选项状态层用 FastEffects，勾选图标缩放用 FastSpatial、透明度用 FastEffects；开启减少动态时全部归零。
 
-「设置 → 外观」的字体框沿用 compact 尺寸。输入框右侧为 16px 间距、24px 箭头和 16px 内距。展开时箭头旋转 180°，聚焦时填充色保持 `surface-container`，光标使用 `primary`。桌面端在触发字段中筛选，移动端在底部菜单内筛选。操作见[主题设置](theme-settings.md)。
+「设置 → 外观」的字体框沿用 compact 尺寸与 24px M3 折线箭头，右侧 16px 内距、56px 箭头槽；展开时箭头旋转 180°，聚焦时填充色保持 `surface-container`，光标使用 `primary`。桌面端在触发字段中筛选，移动端在底部菜单内筛选。操作见[主题设置](theme-settings.md)。
 
-字体菜单 `.theme-select-host-menu` 采用 Expressive Standard Menu 单组规格。桌面菜单宽度保持稳定，圆角 16px、底色 `surface-container-low`、阴影 level3。每个 48px 高的选项在内部绘制 44px 状态层，普通项圆角 4px，选中项圆角 12px，使用 `tertiary-container` 和 `on-tertiary-container`。前置勾选槽宽 20px，和文字间距 8px。普通项悬停、按下叠加 8% 的 `on-surface`，键盘焦点叠加 10%。选中项的三种状态均叠加 8% 的 `on-tertiary-container`。保留思源的字体和字重预览，匹配片段用下划线标出。
+字体菜单 `.theme-select-host-menu` 沿用 Expressive Standard Menu 单组规格并对齐自建 select 分组卡片：面板宽度稳定在 320px、底色 `surface-container-low`、阴影 level2、上下内边距 2px；每个选项外边距左右 4px、文本左起 40px、前置 20px 勾选槽左起 12px，内部状态层上下各内收 2px。圆角沿用通用菜单阶梯：移动端面板 16px、普通项 4px、选中项与边缘悬停项 12px；桌面面板 12px、普通项 4px、选中项与边缘悬停项 8px。桌面把行高收到最小 36px（padding 8px 12px 8px 40px，不写死高度）、总高上限 270px、字号/行高对齐 13/20（保持 medium 字重与 0.1px 字距）；移动端保持最小 48px 行高（padding 12px 12px 12px 40px，44px 胶囊）与 280px 上限。选中项使用 `tertiary-container` 和 `on-tertiary-container`。普通项悬停、按下叠加 8% 的 `on-surface`，键盘焦点叠加 10%。选中项的三种状态均叠加 8% 的 `on-tertiary-container`。保留思源的字体和字重预览，匹配片段用下划线标出。
 
 ### 取色浮层
 

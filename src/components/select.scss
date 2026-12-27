@@ -1,7 +1,8 @@
 @use '../mixins/field' as field;
 
-/* 宿主仍用 .b3-select 的按钮 / 输入框复用 text field：去掉 label 行后的 40px Expressive filled 字段，
- * 所有平台统一、不随移动端放大；单值原生 select 由插件 select 功能接管，宿主 input[data-menu]（字体选择等）由插件补尾部 icon 槽与可输入筛选桥接。 */
+/* 宿主仍用 .b3-select 的按钮 / 输入框复用 text field：桌面按 ChromeOS 36px / 8px 圆角 / 13-20 字，
+ * 移动端保留 Figma compact select 的 40px / 12px 圆角 / 16-24 字；单值原生 select 由插件 select 功能接管，
+ * 宿主 input[data-menu]（字体选择等）由插件补尾部 icon 槽与可输入筛选桥接。 */
 .b3-select {
   @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects),box-shadow_var(--ts-motion-fast-effects)]);
   @include field.field-filled;

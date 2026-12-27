@@ -16,12 +16,12 @@
   }
 }
 
-/* 按钮：桌面取 M3 XS 32dp（label-large 14/20、左右 12）；移动端用 small 40dp。 */
+/* 按钮：桌面按 ChromeOS 36px 高、胶囊形、8/16 内距、13/20 medium；移动端保留 M3 small 40dp。 */
 .b3-button {
   @apply opt:style:m3:([transition:var(--b3-color-transition),var(--b3-background-transition),box-shadow_var(--ts-motion-fast-effects)]);
   @apply opt:style:m3:(
-    relative isolate inline-flex h-[32px] min-w-[45px] justify-center gap-[6px] overflow-hidden
-    px-md py-[4px] text-label-large font-medium tracking-[0.00625rem] no-underline
+    relative isolate inline-flex h-[36px] min-w-[45px] justify-center gap-[6px] overflow-hidden
+    px-lg py-sm text-[13px] leading-[20px] font-medium tracking-[normal] no-underline
   );
 
   /* 链接和容器模拟的按钮不经过宿主 button 字体规则。 */
@@ -41,7 +41,7 @@
   }
 
   svg {
-    @apply opt:style:m3:(m-0 h-[14px] w-[14px]);
+    @apply opt:style:m3:(m-0 h-[20px] w-[20px]);
   }
 
   &--text {
@@ -113,7 +113,7 @@
   }
 
   &--wrap {
-    @apply opt:style:m3:(h-auto min-h-[32px]);
+    @apply opt:style:m3:(h-auto min-h-[36px]);
   }
 
   &--touch {
@@ -122,12 +122,12 @@
 
   /* 图标按钮：圆角与 select 容器一致（corner-extra-small），去掉 padding 让图标居中。 */
   &--icon {
-    @apply opt:style:m3:(w-[32px] min-w-[32px] p-[0px]);
+    @apply opt:style:m3:(h-[32px] min-h-[32px] w-[32px] min-w-[32px] p-[0px]);
   }
 
   /* 移动端：M3 触控尺寸 40dp，字号不随几何缩放。 */
   @include platform.m3-mobile-only {
-    @apply h-[40px] min-h-[40px] gap-sm px-xl py-[8px];
+    @apply h-[40px] min-h-[40px] gap-sm px-xl py-[8px] text-label-large tracking-[0.00625rem];
 
     svg {
       @apply h-[20px] w-[20px];

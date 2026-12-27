@@ -294,6 +294,68 @@ describe('theme selector contracts', () => {
     expect(panel.get('height')).toBe('min(1000px,85vh)');
   });
 
+  it('桌面控件按 ChromeOS 36px 基线，移动端保留 Figma 触控档', () => {
+    const mobile = (target: string) => {
+      const values = new Map<string, string>();
+      for (const body of [
+        'body:is(.body--android,.body--ios,.body--harmony)',
+        'body:is(.body--android, .body--ios, .body--harmony)',
+      ]) {
+        for (const [key, value] of properties(normalize(m3 + ' ' + body + ' ' + target))) values.set(key, value);
+      }
+      return values;
+    };
+
+    const button = properties(normalize(m3 + ' .b3-button'));
+    expect(button.get('height')).toBe('36px');
+    expect(button.get('padding-left')).toBe('var(--rc-space-lg)');
+    expect(button.get('padding-right')).toBe('var(--rc-space-lg)');
+    expect(button.get('padding-top')).toBe('var(--rc-space-sm)');
+    expect(button.get('padding-bottom')).toBe('var(--rc-space-sm)');
+    expect(button.get('font-size')).toBe('13px');
+    expect(button.get('line-height')).toBe('20px');
+    expect(button.get('letter-spacing')).toBe('normal');
+    const mobileButton = mobile('.b3-button');
+    expect(mobileButton.get('height')).toBe('40px');
+    expect(mobileButton.get('font-size')).toBe('var(--rc-typescale-label-large-size)');
+    expect(mobileButton.get('line-height')).toBe('var(--rc-typescale-label-large-line-height)');
+    expect(mobileButton.get('letter-spacing')).toBe('0.00625rem');
+
+    const input = properties(normalize(m3 + ' .b3-text-field'));
+    expect(input.get('height')).toBe('36px');
+    expect(input.get('padding-left')).toBe('16px');
+    expect(input.get('padding-right')).toBe('16px');
+    expect(input.get('padding-top')).toBe('10px');
+    expect(input.get('padding-bottom')).toBe('10px');
+    expect(input.get('--b3-border-radius')).toBe('var(--rc-shape-corner-value-small)');
+    expect(
+      properties(normalize(m3 + ' .b3-text-field:not(:where(.b3-text-field--editor-font))')).get('font-size')
+    ).toBe('12px');
+    expect(
+      properties(normalize(m3 + ' .b3-text-field:not(:where(.b3-text-field--editor-font))')).get('line-height')
+    ).toBe('16px');
+    const mobileInput = mobile('.b3-text-field');
+    expect(mobileInput.get('height')).toBe('56px');
+    expect(mobileInput.get('padding-left')).toBe('var(--rc-space-lg)');
+    expect(mobileInput.get('padding-top')).toBe('16px');
+    expect(mobileInput.get('--b3-border-radius')).toBe('var(--b3-border-radius-b)');
+    expect(mobile('.b3-text-field:not(:where(.b3-text-field--editor-font))').get('font-size')).toBe(
+      'var(--rc-typescale-body-large-size)'
+    );
+
+    const select = properties(normalize(m3 + ' .b3-select'));
+    expect(select.get('height')).toBe('36px');
+    expect(select.get('font-size')).toBe('13px');
+    expect(select.get('line-height')).toBe('20px');
+    expect(select.get('letter-spacing')).toBe('normal');
+    expect(select.get('--b3-border-radius')).toBe('var(--rc-shape-corner-value-small)');
+    const mobileSelect = mobile('.b3-select');
+    expect(mobileSelect.get('height')).toBe('40px');
+    expect(mobileSelect.get('font-size')).toBe('var(--rc-typescale-body-large-size)');
+    expect(mobileSelect.get('letter-spacing')).toBe('0.03125rem');
+    expect(mobileSelect.get('--b3-border-radius')).toBe('var(--b3-border-radius-b)');
+  });
+
   it('UnoCSS 引用有基础值、局部声明或显式回退', () => {
     const baseline = properties('*');
     const required = [

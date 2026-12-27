@@ -50,6 +50,9 @@
 
 - 水平滑块和纵向滚动条保留原生输入。插件插入轨道及手柄、同步几何后标记 `.theme-slider--enhanced`。只有带标记的控件才隐藏原生视觉。卸载移除标记、装饰层和插件写入的布局值。
 - `slider.options.selector` 和 `install-progress.options.selector` 可限定目标。放弃匹配时按相同条件清理。安装进度通过观察 DOM 变化更新。
+- `select` 功能接管单值 `select.b3-select`，跳过 `multiple`、`size > 1` 和 `[data-theme-select-skip]`。原生控件留在 DOM 中，插件同步选项、禁用和隐藏状态。选择时先写回原生值，再派发冒泡的 `input` 和 `change`。
+- 带菜单的 `input.b3-select[data-menu="true"]` 保留宿主输入框和菜单。桌面端在「设置 → 外观」的三个字体框和编辑器行内字体框中直接输入即可筛选。展开时仍显示已选字体，第一次输入或粘贴会替换整个展示值，按退格可清空。点击或聚焦触发字段时会把光标移到当前展示值或筛选词末尾，之后可用键盘在筛选词中移动光标和修改选区。中文输入在确认候选词后筛选。
+- 键盘导航只经过可见字体。方向键和 Home、End 定位，Enter 选择当前项或第一条匹配项，Esc 或 Tab 关闭并恢复最新已选值。代码字体默认按思源的等宽条件筛选，点击「显示全部」可在当前搜索结果中包含其他字体。移动端底部菜单在遮罩上方保留独立的搜索框。
 - `scroll-capsule.options.hoverAttribute` 由主题指定。桌面只处理指针所在编辑器，移动端使用阅读栏与拖动状态。弹窗标识只更新发生变化的实例。
 - `preview-zoom.options.selector` 指向切换 `item__preview--fullscreen` 的预览元素。插件用 WAAPI 等比缩放全屏的 `contain` 画面，并用 `clip-path` 还原缩略图的 `cover` 裁切和滚动后可见的范围。缩放和裁切沿用 DefaultSpatial（450ms），背景单独使用无过冲的 DefaultEffects（190ms）。动画途中再点击会让两者从各自当前位置反向播放。原图自然尺寸按 URL 缓存并在指针悬停时预热；新建 `Image` 未同步命中缓存时等待 `onload` 拿到真实宽高比再算缩略图终点关键帧，避免兜底盒子比例导致 `stop()` 收尾裁切跳变。主几何关键帧额外带非等值 `letterSpacing` 插值（预览无文本，不可合成属性），避免 Chromium 把 `transform` 提升为合成器动画而 `clip-path` 留在主线程导致收尾裁切不同步。
 - 全屏时，预览前的 `.theme-preview-zoom-placeholder` 保留正文位置。收起时，插件在宿主恢复文档流之前移除占位，测得缩略图落点后再临时恢复全屏和占位，避免重复占高或触发滚动锚定。动画结束后先结算布局再恢复内联过渡。减少动态时不接管，卸载时清理占位和待执行的动画。

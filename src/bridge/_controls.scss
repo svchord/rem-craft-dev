@@ -63,6 +63,11 @@
     }
   }
 
+  /* 字体菜单只在 44px 的内容区画状态层，宿主的 48px 整行高亮会叠色。 */
+  .b3-menu.theme-select-host-menu .b3-list {
+    --b3-list-hover: transparent;
+  }
+
   .b3-menu--fullscreen.b3-menu--sheet > .b3-menu__title--root::before {
     --b3-theme-on-surface-light: var(--rc-color-on-surface-variant);
   }
@@ -160,25 +165,14 @@
   }
 
   .b3-select {
-    /* 基态的箭头与底色来自 --b3-select-background，悬停时宿主只替换底色。 */
+    /* 基态的箭头与底色来自 --b3-select-background，悬停时宿主只替换底色。
+       select 用 Figma Expressive filled field 的 corner-medium 12px，区别于输入框的 small。 */
+    --b3-border-radius: var(--b3-border-radius-b);
     --b3-theme-surface: var(--rc-color-surface-container);
 
     &:disabled {
       --b3-theme-surface: color-mix(in oklab, var(--rc-color-on-surface) 4%, transparent);
       @include m3.select-background(var(--b3-theme-surface));
-    }
-
-    /* 菜单面板的文字和圆角不随触发控件改变。 */
-    &::picker(select) {
-      --b3-theme-on-background: var(--rc-color-on-background);
-    }
-
-    option {
-      --b3-border-radius: var(--b3-border-radius-s);
-
-      &:checked:not(:focus-visible) {
-        --b3-theme-primary: var(--rc-color-on-secondary-container);
-      }
     }
   }
 

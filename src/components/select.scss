@@ -1,13 +1,27 @@
 @use '../mixins/field' as field;
 
-/* 下拉框复用 text field 的 tonal 容器；桌面紧凑档 32px。 */
+/* 宿主仍用 .b3-select 的按钮 / 输入框复用 text field：去掉 label 行后的 40px Expressive filled 字段，
+ * 所有平台统一、不随移动端放大；单值原生 select 由插件 select 功能接管，宿主 input[data-menu]（字体选择等）由插件补尾部 icon 槽与可输入筛选桥接。 */
 .b3-select {
   @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects),box-shadow_var(--ts-motion-fast-effects)]);
   @include field.field-filled;
-  @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pr-[23px] overflow-hidden text-ellipsis whitespace-nowrap);
+  @apply opt:style:m3:(relative flex items-center justify-start py-[0px] pr-[56px] overflow-hidden text-ellipsis whitespace-nowrap);
 
-  /* 移动端与 text field 同一档：56dp 触控高度 + corner-medium 12dp 圆角。 */
-  @apply opt:style:m3:platform:mobile:(h-[56px] pl-lg pr-[39px] text-body-large);
+  &:enabled:hover {
+    @apply opt:style:m3:(bg-state-hover-surface-container);
+  }
+
+  &:enabled:active {
+    @apply opt:style:m3:(bg-state-pressed-surface-container);
+  }
+
+  .theme-select-host-field--editable > &:focus:not(:active) {
+    @apply opt:style:m3:(bg-surface-container);
+  }
+
+  &:focus-visible {
+    @apply opt:style:m3:(outline outline-2 outline-primary outline-offset-2);
+  }
 
   /* 字段操作区把底色写死为透明，绕过了菜单和选择器的背景变量。 */
   :where(.av__automation-filter .av__field-wrapper) &,
@@ -39,48 +53,6 @@
 
     &:active:not(:disabled) {
       @apply opt:style:m3:(important-bg-state-pressed-transparent);
-    }
-  }
-
-  /*
-   * picker 只在思源启用了 base-select 的平台生效——宿主的规则是
-   * .body--windows .b3-select, .body--linux .b3-select { appearance: base-select }，
-   * 浏览器版（body--win32-browser / body--ios）没有这条，::picker 规则不会命中，
-   * 下拉会退回 UA 原生样式。这里用同一组平台类限定，避免写永远不生效的规则。
-   */
-  @supports (appearance: base-select) {
-    :is(.body--windows, .body--linux) & {
-      /* 与桌面菜单同一套几何：面板 12px 圆角 + 4px 内边距，选项 4px 圆角、间距 4px；
-       * 选中项整块取菜单外角 8px（面板 12px 减去 4px 内边距）。 */
-      &::picker(select) {
-        @apply opt:style:m3:(border-0 p-xs);
-      }
-
-      option {
-        @apply opt:style:m3:(h-[32px] px-md text-label-large font-medium leading-[20px] m-[0px]);
-      }
-
-      /* 首尾选项贴合面板圆角：12px 减去 4px 内边距 = 8px，与菜单首尾项一致。 */
-      option:first-of-type {
-        @apply opt:style:m3:(rounded-t-sm);
-      }
-
-      option:last-of-type {
-        @apply opt:style:m3:(rounded-b-sm);
-      }
-
-      option + option {
-        @apply opt:style:m3:(mt-[4px]);
-      }
-
-      option:checked {
-        @apply opt:style:m3:(important-bg-secondary-container rounded-sm);
-
-        /* 宿主的选中文字和焦点环共用 primary，焦点环需要保留原主色。 */
-        &:focus-visible {
-          @apply opt:style:m3:(text-on-secondary-container);
-        }
-      }
     }
   }
 }

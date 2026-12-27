@@ -222,6 +222,13 @@ it('设置面板、抽屉搜索框和编辑器专用样式只在各自的宿主�
   }
 });
 
+it('字体菜单由选项内容区绘制状态层，普通列表仍沿用宿主高亮', () => {
+  expect(properties(m3 + ' .b3-menu.theme-select-host-menu .b3-list').get('--b3-list-hover')).toBe('transparent');
+  expect(properties(m3 + ' .b3-menu .b3-list').get('--b3-list-hover')).not.toBe('transparent');
+  const field = properties(m3 + ' .theme-select-host-field--editable>.b3-select:focus:not(:active)');
+  expect(field.get('background-color')).toContain('var(--rc-color-surface-container)');
+});
+
 it('禁用态保持下拉箭头和分层透明度，子菜单不继承父项的选中底色', () => {
   const select = properties(m3 + ' .b3-select:disabled');
   const trigger = properties(m3).get('--b3-select-background')!;

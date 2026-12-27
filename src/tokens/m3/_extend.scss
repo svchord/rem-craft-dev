@@ -26,4 +26,13 @@
   --ts-color-panel-shadow: var(--rc-shadow-level2);
   --ts-color-panel-background: var(--rc-color-surface-container);
   --ts-color-panel-on-surface-variant: var(--rc-color-on-surface-variant);
+
+  /* M3 select（设置行、颜色面板与宿主 .b3-select 替换）的颜色契约。 */
+  --ts-select-surface: var(--rc-color-surface-container);
+  --ts-select-surface-low: var(--rc-color-surface-container-low);
+  --ts-select-menu-shadow: var(--rc-shadow-level3);
+  --ts-select-on-surface-variant: var(--rc-color-on-surface-variant);
+  --ts-select-outline: var(--rc-color-outline);
+  --ts-select-selected-container: var(--rc-color-tertiary-container);
+  --ts-select-on-selected-container: var(--rc-color-on-tertiary-container);
 }

@@ -19,6 +19,12 @@
       }
     },
     {
+      "id": "select",
+      "when": {
+        "style": "m3"
+      }
+    },
+    {
       "id": "install-progress",
       "when": {
         "style": "m3"

@@ -110,6 +110,21 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 
 四个 2025 变体只读取种子色相，弹窗因此只保留色相滑杆；滑杆和原生取色都先换算 HCT 色相，再写回固定彩度/明度（`Hct.from(hue, 60, 45)`）的规范 hex，避免白、黑、灰的色相漂移，并让 Hero 文字取 tone 98 时仍有 4.5 以上对比度。原生取色的彩度低于 4 时忽略该次取色。此模式仍沿用指针拖动本地预览、松手一次落盘的性能契约。设备形态与对比度固定使用 MCU 默认值 `phone` 与 `0`，不暴露为设置项。
 
+### 通用 select 控件
+
+插件 `src/features/select` 提供共享的 M3 Expressive select，沿用 Figma Expressive Filled Text field 的容器规格，支持 `field` 与 `compact` 两种变体：
+
+- `field`：56px 高的完整容器（12px 圆角、`0 16px` 内距、16px 间距、24px 旋转 chevron），内嵌 `labelSmall` 标签（11/16 medium、字距 0.5px）与 `bodyLarge` 值（16/24 regular、字距 0.5px）；悬停与展开为 on-surface 11%、按下 12%，禁用容器 on-surface 4%、文字与图标 38%。用于种子色浮层的配色风格字段。
+- `compact`：去掉 16px label 行的同一字段（40px，所有平台统一，不区分桌面/移动），同样 12px 圆角、`0 16px` 内距、16px 间距、16/24 regular 字距 0.5px 与 24px 旋转 chevron；悬停/展开/按下为 on-surface 8% / 10% / 12%，禁用同 `field`。用于设置行和宿主 `.b3-select` 替换。
+
+展开菜单通过 portal 挂到 `body`，`position:fixed` 贴在下拉触发器下方、与触发器等宽，底部空间不足时翻到上方；按 Figma Expressive Menu 对齐：根容器 16px 圆角 + elevation level3 阴影 + `overflow: hidden` 裁剪 + 透明底面，多分组卡片统一 8px 圆角 + `surface-container-low` 底，外圈角由根容器裁成 16px、内角保持 8px，组间距 2dp。分组内容区内边距 `2px 0`；组标题 `labelLarge`（14/20 medium、字距 0.1px、最小高 32px、左右内距 16px，与选项前导 20px 勾选槽起点对齐）；选项触摸行高 48px，外层上下各 2px、左右各 4px，绘制背景的 44px 胶囊四边内距 12px、前置 20px 勾选槽与 8px 间距使文案左起 44px（未选中项保留同宽占位），未选中/悬停项 4px 圆角，选中项 12px 圆角 + `tertiary-container` 底与 `on-tertiary-container` 前景，键盘焦点用 2px `outline` 指示。支持方向键、Home/End、Enter、Esc 关闭并归还焦点、Tab 关闭菜单并把焦点继续交给触发器后的焦点循环；菜单层级用独立 `syncLayer` 盖过浮层。
+
+动效由浮动层协议接管：菜单挂 `data-ts-popup="menu"`，展开/收起为 FastSpatial 420ms 缩放与 FastEffects 149ms 淡入淡出，chevron 展开旋转使用 FastSpatial；选项状态层用 FastEffects，勾选图标缩放用 FastSpatial、透明度用 FastEffects；开启减少动态时全部归零。
+
+「设置 → 外观」的字体框沿用 compact 尺寸。输入框右侧为 16px 间距、24px 箭头和 16px 内距。展开时箭头旋转 180°，聚焦时填充色保持 `surface-container`，光标使用 `primary`。桌面端在触发字段中筛选，移动端在底部菜单内筛选。操作见[主题设置](theme-settings.md)。
+
+字体菜单 `.theme-select-host-menu` 采用 Expressive Standard Menu 单组规格。桌面菜单宽度保持稳定，圆角 16px、底色 `surface-container-low`、阴影 level3。每个 48px 高的选项在内部绘制 44px 状态层，普通项圆角 4px，选中项圆角 12px，使用 `tertiary-container` 和 `on-tertiary-container`。前置勾选槽宽 20px，和文字间距 8px。普通项悬停、按下叠加 8% 的 `on-surface`，键盘焦点叠加 10%。选中项的三种状态均叠加 8% 的 `on-tertiary-container`。保留思源的字体和字重预览，匹配片段用下划线标出。
+
 ### 取色浮层
 
 种子色浮层（插件 `color-panel.ts`）挂在 `body` 下，是 360px 宽、24px 内距、28dp 圆角的单一浮层表面（`surface-container` + elevation level2），不走设置页的 segmented list 卡片。外观契约变量在 [_extend.scss](../src/tokens/m3/_extend.scss)：`--ts-color-panel-background`、`--ts-color-panel-shadow` 和 `--ts-color-panel-on-surface-variant`（`--b3-*` 桥接层没有 `on-surface-variant` 角色，缺声明时插件回落 `--b3-theme-on-surface-variant` / `--b3-theme-on-surface-light`）。
@@ -117,7 +132,7 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 结构自上而下为配色风格选择字段（内嵌模式下；锁定原因紧贴字段下方）、色相滑杆、Hero 种子色横幅、三张角色色卡和右对齐的「重置 / 确定」，不放「配色预览」标签文字，也不放预设种子色点行（M3 Expressive 规范不发布官方推荐种子色清单，Material Web `theme-changer` 本身也没有色点预设）。滑块放在所有色块之前，色相读数只在滑杆行出现一次；内嵌风格时先选方案、调色相，再看种子色与角色预览；GM3 锁定态保留中性锁定条，收起滑杆与角色色卡。
 
 - **Hero 种子色横幅**：`16px` 内距（不设固定高度，靠上下内距自然撑出留白），`corner-large` 16dp 圆角，底色即当前种子 hex，前景文字取 `onSeedTextColor`（在种子自身的 TonalPalette 中取 tone 20 深色与 tone 98 浅色按 WCAG 对比度择优）。**不放 HEX 文本输入框**；左侧只展示小号 `种子色` 标签和等宽规范 HEX（16/24），色相角度只保留在滑杆行，不在横幅里重复；锁定态保留同一标签与固定 HEX。右侧 36px 半透明调色盘图标作视觉提示（锁定态换成锁图标）。原生取色 input 以 `position:absolute; inset:0; opacity:0` 直接铺满整块横幅（不包小圆 wrapper、不做 JS `click()` 转发）：input 矩形与横幅同宽同位置，原生点击直接落在 input 上唤起取色器，键盘聚焦时横幅外框画 `primary` 焦点环。原生取色弹窗自身的宽度与精确偏移由 Chromium 决定（CSS 改不了它的宽度，也不能强制它相对横幅严格左对齐或居中），代码只能决定 input 这个锚点矩形本身与横幅同宽同位；input 绝不能做成 1px 离屏放在 `(0,0)`（否则弹窗跑到屏幕左上角）。
-- **配色风格选择字段**：按 Figma Material 3 Design Kit 的 Expressive Filled Text field 实现，不用宿主原生 `<select>`：整行 56px 高、12dp 圆角的填充字段，顶部内嵌 `labelSmall` 标签（11/16 medium、字距 0.5px）、下方 `bodyLarge` 当前选项文案（16/24 regular、字距 0.5px）、尾部 24px 旋转 chevron，`aria-haspopup="listbox"` / `aria-expanded`，辅助/锁定原因文案 11/16 medium、字距 0.5px。展开菜单按 Figma Expressive Menu 通过 portal 挂到 `body`（不放进 `overflow:auto` 的浮层里被裁切），`position:fixed` 贴在字段下方并与字段等宽，底部空间不足时翻到上方；Popup 自身透明无底面，每个分组是独立的 `surface-container-low` 卡片并各自带 elevation level2 阴影，按首组 `16/16/8/8`、中间组 8、尾组 `8/8/16/16` 成形，组间距 2dp。分组内容区内边距 `2px 0`、组间 2dp；组标题是 `labelLarge`（14/20 medium、字距 0.1px、最小高 32px、左右内距 16px，即外 4 + 内 12，与选项前导 20px 勾选槽起点对齐）；选项触摸行高 48px，外层上下各 2px、左右各 4px，绘制背景的 44px 胶囊即内部 State Layer，四边内距 12px、前置 20px 勾选槽与 8px 间距使文案左起 44px（未选中项保留同宽占位使文案不跳动），未选中/悬停项 4dp 圆角，选中项 12dp 圆角 + `tertiary-container` 底与 `on-tertiary-container` 前景（对应 Design Kit Menu 选中内容的文本与状态层角色）。支持方向键、Home/End、Enter、Esc 关闭并归还焦点、Tab 关闭菜单并从触发字段继续设置面板焦点循环；菜单层级用独立 `syncLayer` 保证盖过浮层。
+- **配色风格选择字段**：复用通用 select 的 `field` 变体：56px 高、12px 圆角、顶部内嵌 `labelSmall` 标签与下方 `bodyLarge` 当前选项文案、尾部 24px 旋转 chevron、`aria-haspopup="listbox"` / `aria-expanded`，辅助/锁定原因文案 11/16 medium 字距 0.5px；菜单几何、分组与键盘交互见上方「通用 select 控件」。
 - **角色色卡**：参考 Material Theme Builder / M3 color roles 色板。三张 12dp 圆角、64px 高色卡按钮并排，底色取 `primary / secondary / tertiary`，卡内文字取对应 `onPrimary / onSecondary / onTertiary`（对比度由角色对保证），第一行角色名、第二行宿主正文字体（`--b3-font-family`，`tabular-nums`）的 HEX；第二行与第一行同为 `12px / 16px`，点击复制后同字族同字号短暂显示「已复制」（加 `data-copied` 以 `500` 字重强调，不切换字体族），1 秒后恢复。点击复制该 HEX 并短暂显示「已复制」（1 秒后恢复，改色或卸载时清理定时器），作为可交互复制控件而非纯装饰贴纸。色卡使用 `m3SchemeRoles` 计算角色与 `on*` 色，与实际写入的 `m3RoleCss` 共用同一个 `Scheme` 实例（`schemeFrom` 当前生效风格、明暗模式，面板通过 `readContext()` 读最新 `values` 引用）。
 - **滑杆**：直接复用宿主 `.b3-slider` 与 `.config-range__desktop` 包装（及 `b3-tooltips` 提示），由插件 `slider` 功能注入主题已有的 M3 轨道、手柄与按压收窄；不在滑块下方另叠渐变色带（会形成双轨）。内嵌配色风格时只显示色相滑杆（色相读数带 `°`，值为 0–360 整数）；未声明 `schemeFrom` 的调色板仍显示 HCT 三轴。`step="1"` 整数步进（未拖动的分量保留原始浮点精度），色相以外两个无单位，不加多余说明文案，滑块悬停气泡（wrapper `aria-label`）即该带单位读数。程序化改值（原生取色、重置、切换风格）后向滑块派发冒泡的 `change` 以同步 `slider` 装饰轨道与手柄。
 - **锁定态**：GM3 或 baseline 命中 `disabledWhen` 时 Hero 变为中性表面锁定条与锁图标（仍显示各自固定 hex：GM3 蓝 `#0b57d0`、baseline 紫 `#6750a4`），配色风格字段与菜单保留可用，角色色卡、滑杆与重置禁用收起，原因文案显示在风格字段下方；切回动态变体恢复编辑并保留自定义种子。

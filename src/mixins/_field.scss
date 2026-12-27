@@ -1,11 +1,14 @@
 /*
  * M3 text field / select 共用的容器 mixin。
- * 桌面紧凑档：body-medium 20 行高 + 2×6 垂直内边距 = 32px。
- * 两套外观都来自 Compose Material Catalog 的 tonal 变体，聚焦都不换底色。
+ * 单行输入仍用桌面紧凑档：body-medium 20 行高 + 2×6 垂直内边距 = 32px。
+ * select（filled）使用 Figma Expressive Text field 去掉 16px label 行后的 40px：
+ * body-large 24 行高 + 2×8 垂直留白；所有平台统一，不随移动端放大。
  */
 $field-height: 32px;
 $field-padding-block: 6px;
 $field-padding-inline: 12px;
+$select-height: 40px;
+$select-padding-inline: 16px;
 
 /*
  * M3 Expressive outlined text field（ExpressiveOutlinedTextFieldSample：
@@ -57,15 +60,17 @@ $field-padding-inline: 12px;
 
 /*
  * M3 filled text field（ExpressiveTextFieldSample：TextFieldDefaults.tonalColors()）：
- * 容器统一 surface-container，聚焦不换底色，也不画描边和下划线。
+ * 容器统一 surface-container；高度/圆角/横向内距/字号取 Figma Expressive Filled Text field，
+ * 但不含内嵌 label 行（56 − 16 = 40），聚焦不换底色，也不画描边和下划线。
  */
 @mixin field-filled {
   @apply opt:style:m3:(
       border-0 outline-none
       shadow-none field-sizing-fixed
-      h-[#{$field-height}]
-      pl-[#{$field-padding-inline}]
-      text-body-medium
+      h-[#{$select-height}]
+      px-[#{$select-padding-inline}]
+      text-body-large
+      tracking-[0.03125rem]
     );
 
   /* 交互态只压掉宿主描边和阴影：focusedContainerColor 与 unfocused 同为 surface-container。 */

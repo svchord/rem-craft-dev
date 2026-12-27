@@ -4,7 +4,7 @@
 
 ## M3 数据来源
 
-- 组件规格（尺寸、圆角、字号、颜色角色、交互状态）以 Figma 官方 **Material 3 Design Kit**（Community 副本，版本见 Getting started 页）里的 **Expressive** 组件为准。本机用 `figma-console` MCP 读：Figma 桌面端打开该 kit，并运行 Plugins → Development → Figma Desktop Bridge，用 `figma_get_status` 确认连接。
+- 组件规格（尺寸、圆角、字号、颜色角色、交互状态）以 Figma 官方 **Material 3 Design Kit**（Community 副本，版本见 Getting started 页）里的 **Expressive** 组件，以及 Google 官方 **Compose Material Catalog**（Jetpack Compose 的 Material 3 参考 App，用于核对真实交互与状态）为准。不要只看 Figma 静态变体：两者要交叉核对，用 Compose 实际行为补齐缺失的交互状态（例如 Menu 首尾项 hover 时贴近外缘的圆角要与选中项一致）。本机用 `figma-console` MCP 读：Figma 桌面端打开该 kit，并运行 Plugins → Development → Figma Desktop Bridge，用 `figma_get_status` 确认连接。
 - **不要用 baseline 样式**：带 `(baseline)` 的 section / 组件集是旧版 M3（如 `Menu (baseline)`、`Filter chip (baseline)`、`Suggestion chip (baseline)`），一律跳过，改用同类不带后缀的新组件集。部分页面有两套同名 `Text field`：用圆角 12 的 Expressive 版，不用圆角 4 的 baseline 版。颜色同样以新组件为准，如 Menu 选中项用 `tertiary-container` / `on-tertiary-container`（baseline 是 `secondary-container` / `on-secondary-container`）。
 - 系统令牌同样在 Design Kit 里，用 `figma_get_variables` 读：`M3`（197 个颜色变量：`Schemes/*` 角色、`State Layers/*`、`Add-ons/*`，32 个 mode：Light/Dark、中/高对比度、Monochrome 与 10 个色系）、`Typescale`（90，含 `-emphasized`）、`Shape`（10，含 Large-increased 等 Expressive 圆角）、`State opacities`（5）、`UI Specs`（34：组件尺寸、间距、栅格、断点）、`Devices`（57）、`Font theme`（7）；elevation 是 10 个 effect styles（`M3/Elevation Light|Dark/1..5`）。动效弹簧不在 kit 里，见下方「动效」。
 - `@material/web@2.5.0`（34.0.21）是仓库 Sass 实现的系统令牌基准（清单见 [令牌文档](docs/tokens.md)）；包里的 `_md-comp-*.scss` 新旧混杂（如 filled text field 圆角仍是 4），组件尺寸/圆角与 Design Kit 冲突时以 Design Kit 的 Expressive 组件和变量为准。
@@ -51,7 +51,7 @@
 
 ## 验证
 
-- 改基础组件前先读 Design Kit 里对应的 Expressive 组件（不要 baseline）；改完用 `siyuan-devtools` skill 读实际计算样式逐项对照，没量过不算符合 M3。
+- 改基础组件前先读 Design Kit 里对应的 Expressive 组件（不要 baseline）并对照 Compose Material Catalog 的实际交互状态；改完用 `siyuan-devtools` skill 读实际计算样式逐项对照，没量过不算符合 M3。
 - M3 组件规格给的是移动端触控尺寸，桌面按 `docs/architecture.md` §9.2 映射（switch 0.75、select 0.57、button 0.7、progress 1）；字体按 typescale。
 - 悬浮/点击态必须实测：默认、hover、active、focus 的计算样式都测，弹出层打开后测。
 - 不为汇报反复截图，优先 `get_css_styles` / `take_snapshot`。

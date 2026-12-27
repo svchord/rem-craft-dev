@@ -139,12 +139,13 @@
     }
 
     /*
-     * M3 divider：通栏、无横向 margin，上下 4px 间距补回原来 items gap 提供的留白。
+     * M3 divider：左右各缩进 8px（加面板 4px padding 后相对菜单外缘 12px）；
+     * 上下 margin 3.5px，配合菜单项胶囊 2px 内缩，胶囊到线边各 5.5px（到线中心 6px）。
      * 用 0 高 + 1px 下边框而不是 height:1px：宿主把分割线渲染成 button，
      * 1px 高度在非整数缩放下会被舍入成 0 或 2px。
      */
     .b3-menu__separator {
-      @apply opt:style:m3:(shrink-0 h-[0px] border-0 border-b border-solid border-b-outline-variant mx-[0px] my-[4px]);
+      @apply opt:style:m3:(shrink-0 h-[0px] w-auto border-0 border-b border-solid border-b-outline-variant mx-[8px] my-[3.5px]);
     }
   }
 

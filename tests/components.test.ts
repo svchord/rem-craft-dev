@@ -40,6 +40,17 @@ describe('theme selector contracts', () => {
     }
   });
 
+  it('普通菜单分割线按 Figma 缩进并在胶囊间留出 6px 中心距', () => {
+    const separator = properties(normalize(m3 + ' .b3-menu:not(.b3-menu--fullscreen) .b3-menu__separator'));
+    expect(separator.get('height')).toBe('0px');
+    expect(separator.get('margin-top')).toBe('3.5px');
+    expect(separator.get('margin-bottom')).toBe('3.5px');
+    expect(separator.get('margin-left')).toBe('8px');
+    expect(separator.get('margin-right')).toBe('8px');
+    expect(separator.get('width')).toBe('auto');
+    expect(separator.get('border-bottom-width')).toBe('1px');
+  });
+
   it('侧窗合并时中心区圆角独立于顶栏，只有融合时额外裁切内容页四角', () => {
     const side = ':root:not([data-rc-style]):not([data-rc-side-merge])';
     const radius = 'var(--rc-shape-corner-value-medium)';

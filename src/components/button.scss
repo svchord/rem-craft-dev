@@ -42,7 +42,7 @@
   }
 
   svg {
-    @apply opt:style:m3:(m-0 h-[20px] w-[20px]);
+    @apply opt:style:m3:(m-0 h-[16px] w-[16px]);
   }
 
   /* ChromeOS 带起始图标时图标侧内距收为 12px，另一侧保持 16px；图标按钮自身没有内距。
@@ -137,7 +137,7 @@
     @apply h-[40px] min-h-[40px] min-w-[0px] gap-sm px-lg py-[10px] text-label-large tracking-[0.00625rem];
 
     svg {
-      @apply h-[20px] w-[20px];
+      @apply h-[16px] w-[16px];
     }
 
     &--icon {

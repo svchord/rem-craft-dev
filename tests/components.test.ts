@@ -1,4 +1,4 @@
-import { m3 } from './style-scope';
+import { m3, shared } from './style-scope';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'postcss';
@@ -49,6 +49,15 @@ describe('theme selector contracts', () => {
     expect(separator.get('margin-right')).toBe('8px');
     expect(separator.get('width')).toBe('auto');
     expect(separator.get('border-bottom-width')).toBe('1px');
+  });
+
+  it('菜单图标使用 Figma On Surface Variant 并把描边校到 2px', () => {
+    expect(properties(shared).get('--b3-menu-icon-color')).toBe('var(--rc-color-on-surface-variant)');
+    const icon = properties(normalize(m3 + ' .b3-menu:not(.b3-menu--fullscreen) .b3-menu__item>.b3-menu__icon'));
+    expect(icon.get('width')).toBe('16px');
+    expect(icon.get('height')).toBe('16px');
+    const sprite = properties(normalize(m3 + ' body > svg[id^=icons] symbol[stroke-width]'));
+    expect(sprite.get('stroke-width')).toBe('2');
   });
 
   it('侧窗合并时中心区圆角独立于顶栏，只有融合时额外裁切内容页四角', () => {
@@ -471,7 +480,8 @@ describe('theme selector contracts', () => {
     expect(button.get('font-size')).toBe('13px');
     expect(button.get('line-height')).toBe('20px');
     expect(button.get('letter-spacing')).toBe('normal');
-    expect(properties(normalize(m3 + ' .b3-button svg')).get('width')).toBe('20px');
+    expect(properties(normalize(m3 + ' .b3-button svg')).get('width')).toBe('16px');
+    expect(properties(normalize(m3 + ' .b3-button svg')).get('height')).toBe('16px');
     expect(desktop('.b3-button:not(.b3-button--icon):has(>svg:first-child)').get('padding-left')).toBe(
       'var(--rc-space-md)'
     );
@@ -488,7 +498,8 @@ describe('theme selector contracts', () => {
     expect(mobileButton.get('font-size')).toBe('var(--rc-typescale-label-large-size)');
     expect(mobileButton.get('line-height')).toBe('var(--rc-typescale-label-large-line-height)');
     expect(mobileButton.get('letter-spacing')).toBe('0.00625rem');
-    expect(mobile('.b3-button svg').get('width')).toBe('20px');
+    expect(mobile('.b3-button svg').get('width')).toBe('16px');
+    expect(mobile('.b3-button svg').get('height')).toBe('16px');
 
     const input = properties(normalize(m3 + ' .b3-text-field'));
     expect(input.get('height')).toBe('36px');

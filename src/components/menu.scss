@@ -8,6 +8,7 @@
  * 首尾项靠外缘的圆角与选中项一致；全屏菜单另走下方列表卡片样式。
  */
 @use '../mixins/list' as list;
+@use '../mixins/style';
 
 .b3-menu {
   &,
@@ -125,7 +126,7 @@
       }
 
       > .b3-menu__icon {
-        @apply opt:style:m3:(h-[14px] w-[14px]);
+        @apply opt:style:m3:(h-[16px] w-[16px]);
       }
 
       &:focus-visible {
@@ -158,6 +159,15 @@
    */
   &__item.theme-ripple-host:not(.b3-menu__item--selected):is(:hover, :active, .b3-menu__item--current) {
     @apply opt:style:m3:(bg-transparent);
+  }
+}
+
+/* 宿主把描边粗细写在共享 sprite 的 symbol 上（1.7 / 24），`.b3-menu__icon`
+ * 上的继承覆盖不到；Figma Menu item 的 Material 图标按 24 网格约 2px 描边，
+ * 在 M3 下统一校正到 2，菜单与其余描边图标保持同一视觉粗细。 */
+@include style.only(m3) {
+  body > svg[id^='icons'] symbol[stroke-width] {
+    stroke-width: 2;
   }
 }
 
@@ -219,7 +229,7 @@
     }
 
     .b3-menu__icon {
-      @apply opt:style:m3:(m-0 h-[18px] w-[18px]);
+      @apply opt:style:m3:(m-0 h-[16px] w-[16px]);
     }
 
     /* 主菜单用 --current 标识当前设置页，普通菜单用 --selected。 */

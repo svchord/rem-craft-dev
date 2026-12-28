@@ -42,7 +42,7 @@
   --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
   --b3-list-icon-hover: color-mix(in oklab, var(--rc-color-on-surface) 10%, transparent);
   --b3-menu-background: var(--rc-color-surface-container-low);
-  --b3-menu-icon-color: color-mix(in oklab, var(--rc-color-on-surface) 60%, transparent);
+  --b3-menu-icon-color: var(--rc-color-on-surface-variant);
   --b3-tooltips-background: var(--rc-color-inverse-surface);
   --b3-tooltips-color: var(--rc-color-inverse-on-surface);
   --b3-tooltips-second-color: color-mix(in oklab, var(--rc-color-inverse-on-surface) 70%, transparent);

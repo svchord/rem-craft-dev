@@ -52,7 +52,7 @@ it('M3 根节点显式覆盖全部内置颜色和布局，局部变量不能用�
   expect([...slots].filter((slot) => !root.has(slot))).toEqual([]);
   expect(root.has('--sidebar-width')).toBe(true);
   expect([...root].filter((name) => name.startsWith('--b3-ui-'))).toHaveLength(31);
-  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(221);
+  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(222);
   expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(46);
   for (const selector of [fluent, m3]) {
     const names = bridge
@@ -66,6 +66,7 @@ it('M3 根节点显式覆盖全部内置颜色和布局，局部变量不能用�
 it('共用阴影按弹窗、菜单和提示条分级，过渡跟随减少动态的时长', () => {
   const root = properties(m3);
   expect(root.get('--b3-dialog-shadow')).toBe('var(--rc-shadow-level3)');
+  expect(root.get('--b3-menu-shadow')).toBe('var(--rc-shadow-level2)');
   for (const part of ['.b3-menu', '.b3-menu__submenu', '.b3-select', '.block__popover']) {
     expect(properties(m3 + ' ' + part).get('--b3-dialog-shadow')).toBe('var(--rc-shadow-level2)');
   }

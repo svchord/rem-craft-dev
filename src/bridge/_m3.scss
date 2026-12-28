@@ -113,6 +113,8 @@
   --b3-border-radius-b: var(--rc-shape-corner-value-medium);
 
   --b3-dialog-shadow: var(--rc-shadow-level3);
+  /* 3.9.1 起菜单、下拉和浮动工具条改读该变量，daylight 根节点默认值会盖过 dialog 回退。 */
+  --b3-menu-shadow: var(--rc-shadow-level2);
   /* 宿主在按钮 hover/focus 读取该变量；按钮悬停反馈由状态层承担，不额外加投影。 */
   --b3-button-shadow: none;
   --b3-button-active-shadow: var(--rc-shadow-level0);

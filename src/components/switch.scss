@@ -8,14 +8,15 @@
  * 只按 M3 轨道尺寸维护 left/宽高，所以所有状态都用 transform 压回居中定位。
  * M3 的边距从轨道外缘量，而 left 从 padding box 量，所以圆心要扣掉边框：
  * 圆心 = 外缘边距 − 边框 + 半径。
- * 桌面轨道收为 32×16，其余手柄、状态层、描边按 0.5 比例缩小，不套 ChromeOS 尺寸。
+ * 桌面轨道按 0.75 收到 39×24（圆心 10 / 25），描边固定 2px 不参与缩放；
+ * 手柄 12 / 18、按下 21、状态层 30。
  * 移动端保持 M3 原尺寸 52×32（描边 2px，圆心 14 / 34）。
  *
  * 条件全部走 opt: 变体链，$platform 为 'mobile' 时额外带平台前缀。
  * 不要在调用点再包一层 :root 条件——那会叠成 html html，规则永不命中。
  */
 @mixin rc-switch($ratio, $track-w, $track-h, $platform: null) {
-  $border: scale.rc-scale(2px, $ratio);
+  $border: 2px;
   $off: scale.rc-scale(16px, $ratio);
   $on: scale.rc-scale(24px, $ratio);
   $pressed: scale.rc-scale(28px, $ratio);
@@ -52,7 +53,7 @@
 }
 
 .b3-switch {
-  @include rc-switch(0.5, 32px, 16px);
+  @include rc-switch(0.75, 39px, 24px);
   @include rc-switch(1, 52px, 32px, 'mobile');
 
   @apply opt:style:m3:([transition:background-color_var(--ts-motion-fast-effects),border-color_var(--ts-motion-fast-effects)]);
@@ -70,9 +71,5 @@
     @apply opt:style:m3:([transition:left_var(--ts-motion-fast-spatial),background-color_var(--ts-motion-fast-effects)]);
   }
 
-  /* Compose 按下时手柄立即到位，松手才用弹簧恢复尺寸和位置。 */
-  &:active:not(:disabled, [aria-disabled='true'])::before,
-  &:active:not(:disabled, [aria-disabled='true'])::after {
-    @apply opt:style:m3:([transition:background-color_var(--ts-motion-fast-effects)]);
-  }
+  /* Compose 的 ThumbNode 在按下和松开时都用 FastSpatial 驱动尺寸动画，不能压掉按下态的 transition。 */
 }

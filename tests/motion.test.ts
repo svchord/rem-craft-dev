@@ -72,14 +72,18 @@ it('Chip 勾选和取消的尺寸、透明度分别选用对应曲线', () => {
   }
 });
 
-it('开关按下时立即改变大小，恢复时仅几何使用空间弹簧', () => {
+it('开关按下与松开都使用空间弹簧，只有颜色走效果档', () => {
   const handle = m3('.b3-switch::after').get('transition');
   for (const property of ['width', 'height', 'left'])
     expect(handle).toContain(property + ' var(--ts-motion-fast-spatial)');
   expect(handle).toContain('background-color var(--ts-motion-fast-effects)');
-  expect(m3('.b3-switch:active:not(:disabled,[aria-disabled=true])::after').get('transition')).toBe(
-    'background-color var(--ts-motion-fast-effects)'
-  );
+  for (const part of [
+    '.b3-switch:active:not(:disabled,[aria-disabled=true])::after',
+    '.b3-switch:checked:active:not(:disabled,[aria-disabled=true])::after',
+    '.b3-switch:active:not(:disabled,[aria-disabled=true])::before',
+  ]) {
+    expect(m3(part).has('transition'), part).toBe(false);
+  }
 });
 
 it('数据历史选中态让位于按下态，首项的外角保持不变', () => {

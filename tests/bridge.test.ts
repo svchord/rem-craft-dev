@@ -53,7 +53,7 @@ it('M3 根节点显式覆盖全部内置颜色和布局，局部变量不能用�
   expect(root.has('--sidebar-width')).toBe(true);
   expect([...root].filter((name) => name.startsWith('--b3-ui-'))).toHaveLength(31);
   expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(221);
-  expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(44);
+  expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(46);
   for (const selector of [fluent, m3]) {
     const names = bridge
       .filter((entry) => entry.selector === selector || entry.selector === shared)
@@ -317,6 +317,10 @@ it('保留宿主绕过普通映射的只读菜单、折叠按钮、开关和输�
       '--b3-theme-primary-light'
     )
   ).toBe('var(--b3-border-color)');
+  expect(
+    properties(m3 + ' .b3-text-field:focus:not(:where(.av__template-editor .custom-attr *))').get('--b3-focus-color')
+  ).toBe('var(--b3-border-color)');
+  expect(properties(m3 + ' .b3-text-field').get('--b3-field-hover-border-color')).toBe('var(--b3-border-color)');
   expect(properties(m3 + ' .av__views .b3-text-field').get('transition')).toBe(
     'var(--b3-width-transition),box-shadow var(--ts-motion-fast-spatial)'
   );

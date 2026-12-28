@@ -1,12 +1,32 @@
 @use '../mixins/field' as field;
 
-/* 文本输入：默认按 M3 outlined text field；桌面按 ChromeOS 36px 高、16px 横内距、12/16 字。 */
+/* 文本输入：桌面端按 M3 filled（surface-container、无描边）；移动端和透明内联/搜索变体保留 outlined。
+ * 桌面仍取 ChromeOS 36px 高、16px 横内距、8px 垂直内距、13/20 字，与 select 一致。 */
 .b3-text-field {
   @include field.field-outlined;
   @apply opt:style:m3:(block);
 
+  /* 桌面 filled：容器用 surface-container，所有交互态都不画描边和阴影；
+   * --text/搜索/验证码/模板编辑器/设置侧栏搜索继续走 outlined 或透明宿主样式。 */
+  &:where(
+    :not(.b3-text-field--text, .search__input, [type='color']):not(.b3-form__img *):not(
+        .av__template-editor .custom-attr *
+      ):not(.config__tab-head *)
+  ) {
+    @apply opt:style:m3:platform:desktop:(bg-surface-container border-0 [box-shadow:none] [outline:none]);
+
+    &:hover:not(:disabled),
+    &:focus:not(:disabled) {
+      @apply opt:style:m3:platform:desktop:(bg-surface-container [box-shadow:none] [outline:none]);
+    }
+
+    &:disabled {
+      @apply opt:style:m3:platform:desktop:(bg-on-surface/4 [box-shadow:none] [outline:none]);
+    }
+  }
+
   &:not(:where(.b3-text-field--editor-font)) {
-    @apply opt:style:m3:(text-[12px] leading-[16px]);
+    @apply opt:style:m3:(text-[13px] leading-[20px]);
     @apply opt:style:m3:platform:mobile:(text-body-large);
   }
 

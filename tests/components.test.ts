@@ -364,15 +364,15 @@ describe('theme selector contracts', () => {
     expect(input.get('height')).toBe('36px');
     expect(input.get('padding-left')).toBe('16px');
     expect(input.get('padding-right')).toBe('16px');
-    expect(input.get('padding-top')).toBe('10px');
-    expect(input.get('padding-bottom')).toBe('10px');
+    expect(input.get('padding-top')).toBe('8px');
+    expect(input.get('padding-bottom')).toBe('8px');
     expect(input.get('--b3-border-radius')).toBe('var(--rc-shape-corner-value-small)');
     expect(
       properties(normalize(m3 + ' .b3-text-field:not(:where(.b3-text-field--editor-font))')).get('font-size')
-    ).toBe('12px');
+    ).toBe('13px');
     expect(
       properties(normalize(m3 + ' .b3-text-field:not(:where(.b3-text-field--editor-font))')).get('line-height')
-    ).toBe('16px');
+    ).toBe('20px');
     const mobileInput = mobile('.b3-text-field');
     expect(mobileInput.get('height')).toBe('56px');
     expect(mobileInput.get('padding-left')).toBe('var(--rc-space-lg)');

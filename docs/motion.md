@@ -36,7 +36,7 @@
 | 菜单、浮层、颜色面板           | 双向 FastSpatial 420ms                | 双向 FastEffects 149ms                              |
 | 普通页签和数据库指示条         | DefaultSpatial                        | 选中 DefaultEffects 190ms，取消 FastEffects         |
 | 集市详情、预览和阅读胶囊       | DefaultSpatial                        | 详情和预览用 DefaultEffects，列表淡出用 FastEffects |
-| 开关与连接按钮                 | FastSpatial，开关按下时直接到位       | FastEffects                                         |
+| 开关与连接按钮                 | 开关按下/松开的尺寸与位移均用 FastSpatial；连接按钮 FastSpatial | FastEffects                                         |
 | Chip 勾选图标                  | 展开 FastSpatial，收起 DefaultEffects | 淡入 SlowEffects 326ms，淡出 FastEffects            |
 
 Chip 容器的内距保持不变，勾选图标按对应尺寸抵消左侧内距差和空白间隔。图标的宽度与右边距一起变化，避免文字在切换首帧向反方向跳动。

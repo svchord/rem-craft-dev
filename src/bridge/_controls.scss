@@ -145,6 +145,8 @@
 
   .b3-text-field {
     --b3-theme-background: transparent;
+    /* 3.9.1 起 hover/focus 轮廓改读焦点色；M3 输入框的描边颜色固定为 outline-variant。 */
+    --b3-field-hover-border-color: var(--b3-border-color);
 
     /* 闪卡的录入框借用了编辑器字号，不能把表单字号写回编辑器根节点。 */
     &--editor-font {
@@ -157,6 +159,7 @@
 
     &:focus:not(:where(.av__template-editor .custom-attr *)) {
       --b3-theme-primary-light: var(--b3-border-color);
+      --b3-focus-color: var(--b3-border-color);
     }
   }
 

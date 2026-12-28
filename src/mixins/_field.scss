@@ -1,12 +1,11 @@
 /*
  * M3 text field / select 共用的容器 mixin。
- * 桌面按 ChromeOS 基线：36px 高、8px 圆角、水平 16px 内距；输入框垂直 10px、12/16 字，
- * select 13/20 字。
+ * 桌面按 ChromeOS 基线：36px 高、8px 圆角、水平 16px 内距；输入框与 select 统一 8px 垂直内距、13/20 字。
  * 移动端保持 Figma / M3 触控尺寸：输入框 56px（16 + 24 + 16）圆角 12px；
  * compact select 40px（16/24 字、12px 圆角）。
  */
 $field-height: 36px;
-$field-padding-block: 10px;
+$field-padding-block: 8px;
 $field-padding-inline: 16px;
 $select-height: 36px;
 $select-padding-inline: 16px;

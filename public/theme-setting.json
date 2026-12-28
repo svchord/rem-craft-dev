@@ -19,6 +19,12 @@
       }
     },
     {
+      "id": "switch",
+      "when": {
+        "style": "m3"
+      }
+    },
+    {
       "id": "select",
       "when": {
         "style": "m3"

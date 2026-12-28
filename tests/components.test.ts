@@ -123,6 +123,136 @@ describe('theme selector contracts', () => {
     }
   });
 
+  it('增强开关由真实视觉节点接管，原生 input 只隐藏交互层', () => {
+    expect(properties(m3 + ' .b3-switch.theme-switch--enhanced').get('opacity')).toBe('0');
+    expect(properties(m3 + ' .b3-switch.theme-switch--enhanced:disabled').get('opacity')).toBe('0');
+
+    const base = properties(m3 + ' .b3-switch.theme-switch--enhanced + .theme-switch');
+    expect(base.get('--switch-off')).toBe('12px');
+    expect(base.get('--switch-on')).toBe('18px');
+    expect(base.get('--switch-pressed')).toBe('21px');
+    expect(base.get('--switch-state')).toBe('30px');
+    expect(base.get('--switch-center-off')).toBe('10px');
+    expect(base.get('--switch-center-on')).toBe('25px');
+    expect(base.get('--switch-icon')).toBe('12px');
+    expect(base.get('box-sizing')).toBe('border-box');
+    expect(base.get('border-width')).toBe('2px');
+    expect(base.get('border-style')).toBe('solid');
+    expect(base.get('border-color')).toContain('outline');
+    expect(base.get('background-color')).toContain('surface-container-highest');
+    expect(base.get('transition')).toContain('--ts-motion-fast-effects');
+
+    const state = properties(m3 + ' .b3-switch.theme-switch--enhanced + .theme-switch .theme-switch__state');
+    expect(state.get('left')).toBe('var(--switch-center-off)');
+    expect(state.get('width')).toBe('var(--switch-state)');
+    expect(state.get('height')).toBe('var(--switch-state)');
+    expect(state.get('opacity')).toBe('0');
+    expect(state.get('transition')).toContain('--ts-motion-fast-spatial');
+    expect(state.get('transition')).toContain('--ts-motion-fast-effects');
+
+    const thumb = properties(m3 + ' .b3-switch.theme-switch--enhanced + .theme-switch .theme-switch__thumb');
+    expect(thumb.get('left')).toBe('var(--switch-center-off)');
+    expect(thumb.get('width')).toBe('var(--switch-off)');
+    expect(thumb.get('height')).toBe('var(--switch-off)');
+    expect(thumb.get('background-color')).toContain('outline');
+    expect(thumb.get('transition')).toContain('--ts-motion-fast-spatial');
+    expect(thumb.get('transition')).toContain('--ts-motion-fast-effects');
+
+    const icon = properties(m3 + ' .b3-switch.theme-switch--enhanced + .theme-switch .theme-switch__icon');
+    expect(icon.get('width')).toBe('var(--switch-icon)');
+    expect(icon.get('height')).toBe('var(--switch-icon)');
+    expect(icon.get('fill')).toBe('currentColor');
+    expect(icon.get('color')).toContain('on-primary-container');
+    expect(icon.get('opacity')).toBe('0');
+
+    const mobile = properties(
+      m3 + ' body:is(.body--android, .body--ios, .body--harmony) .b3-switch.theme-switch--enhanced + .theme-switch'
+    );
+    expect(mobile.get('--switch-off')).toBe('16px');
+    expect(mobile.get('--switch-on')).toBe('24px');
+    expect(mobile.get('--switch-pressed')).toBe('28px');
+    expect(mobile.get('--switch-state')).toBe('40px');
+    expect(mobile.get('--switch-center-off')).toBe('14px');
+    expect(mobile.get('--switch-center-on')).toBe('34px');
+    expect(mobile.get('--switch-icon')).toBe('16px');
+  });
+
+  it('增强开关的选中、禁用、按下、焦点与悬停状态走 M3 令牌', () => {
+    const checked = properties(m3 + ' .b3-switch.theme-switch--enhanced:checked + .theme-switch');
+    expect(checked.get('background-color')).toContain('primary');
+    expect(checked.get('border-color')).toBe('transparent');
+    expect(
+      properties(m3 + ' .b3-switch.theme-switch--enhanced:checked + .theme-switch .theme-switch__state').get('left')
+    ).toBe('var(--switch-center-on)');
+    const checkedThumb = properties(
+      m3 + ' .b3-switch.theme-switch--enhanced:checked + .theme-switch .theme-switch__thumb'
+    );
+    expect(checkedThumb.get('left')).toBe('var(--switch-center-on)');
+    expect(checkedThumb.get('width')).toBe('var(--switch-on)');
+    expect(checkedThumb.get('background-color')).toContain('on-primary');
+    expect(
+      properties(m3 + ' .b3-switch.theme-switch--enhanced:checked + .theme-switch .theme-switch__icon').get('opacity')
+    ).toBe('1');
+
+    const disabled = properties(m3 + ' .b3-switch.theme-switch--enhanced:disabled + .theme-switch');
+    expect(disabled.get('background-color')).toContain('on-surface');
+    expect(disabled.get('border-color')).toBe('transparent');
+    expect(
+      properties(m3 + ' .b3-switch.theme-switch--enhanced:disabled + .theme-switch .theme-switch__thumb').get(
+        'background-color'
+      )
+    ).toContain('on-surface');
+    expect(
+      properties(m3 + ' .b3-switch.theme-switch--enhanced:disabled:checked + .theme-switch .theme-switch__thumb').get(
+        'background-color'
+      )
+    ).toContain('surface');
+    expect(
+      properties(m3 + ' .b3-switch.theme-switch--enhanced:disabled:checked + .theme-switch .theme-switch__icon').get(
+        'color'
+      )
+    ).toContain('on-surface');
+
+    const activeThumb = properties(
+      m3 +
+        ' .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled=true]):active + .theme-switch .theme-switch__thumb'
+    );
+    expect(activeThumb.get('width')).toBe('var(--switch-pressed)');
+    expect(activeThumb.get('height')).toBe('var(--switch-pressed)');
+    expect(
+      properties(
+        m3 +
+          ' .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled=true]):active + .theme-switch .theme-switch__state'
+      ).get('opacity')
+    ).toBe('1');
+
+    const focus = properties(m3 + ' .b3-switch.theme-switch--enhanced:focus-visible + .theme-switch');
+    expect(focus.get('outline-width')).toBe('1px');
+    expect(focus.get('outline-style')).toBe('solid');
+    expect(focus.get('outline-offset')).toBe('2px');
+    expect(focus.get('outline-color')).toContain('primary');
+
+    const hover = m3 + ' .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled=true]):hover + .theme-switch';
+    expect(properties(hover + ' .theme-switch__state').get('opacity')).toBe('1');
+    const label = m3 + ' label:hover .b3-switch.theme-switch--enhanced';
+    expect(
+      properties(label + ':not(:disabled, [aria-disabled=true]) + .theme-switch .theme-switch__state').get('opacity')
+    ).toBe('1');
+    expect(
+      properties(label + ':checked:not(:disabled, [aria-disabled=true]) + .theme-switch .theme-switch__thumb').get(
+        'background-color'
+      )
+    ).toContain('primary-container');
+    // 移动端沿用不换手柄色的规则。
+    expect(
+      properties(
+        m3 +
+          ' body:is(.body--android, .body--ios, .body--harmony) ' +
+          'label:hover .b3-switch.theme-switch--enhanced:checked:not(:disabled, [aria-disabled=true]) + .theme-switch .theme-switch__thumb'
+      ).get('background-color')
+    ).toContain('on-primary');
+  });
+
   it('只有增强滑块才接管原生手柄、轨道和进度', () => {
     const parts = rules
       .flatMap((rule) => rule.selectors)

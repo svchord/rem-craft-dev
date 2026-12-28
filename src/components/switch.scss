@@ -1,19 +1,16 @@
 @use 'sass:math';
+@use '../mixins/platform' as platform;
 @use '../mixins/scale' as scale;
 
 /*
  * 开关：M3 轨道 52×32、outline 2px、手柄 16 / 24、按下 28、状态层 40。
- * 宿主 ::after/::before 自带 translate(-50%,-50%)，left 是圆心。
- * 思源 3.9.1 起选中位移和按下缩放改由宿主的 transform 叠加（含固定 10px 偏移与 scale），
- * 只按 M3 轨道尺寸维护 left/宽高，所以所有状态都用 transform 压回居中定位。
- * M3 的边距从轨道外缘量，而 left 从 padding box 量，所以圆心要扣掉边框：
- * 圆心 = 外缘边距 − 边框 + 半径。
  * 桌面轨道按 0.75 收到 39×24（圆心 10 / 25），描边固定 2px 不参与缩放；
- * 手柄 12 / 18、按下 21、状态层 30。
- * 移动端保持 M3 原尺寸 52×32（描边 2px，圆心 14 / 34）。
+ * 手柄 12 / 18、按下 21、状态层 30。移动端保持 M3 原尺寸（圆心 14 / 34）。
  *
- * 条件全部走 opt: 变体链，$platform 为 'mobile' 时额外带平台前缀。
- * 不要在调用点再包一层 :root 条件——那会叠成 html html，规则永不命中。
+ * 宿主自己的 ::after/::before 自带 translate(-50%,-50%)，思源 3.9.1 起选中位移
+ * 和按下缩放又叠了宿主 transform，所以原生回退分支仍按 left/宽高维护并压回居中。
+ * 插件 switch 功能接管后，视觉由真实兄弟节点 .theme-switch 承担，不再读取宿主
+ * 伪元素或 --b3-switch-* 变量，宿主后续改 switch 样式不会影响外观。
  */
 @mixin rc-switch($ratio, $track-w, $track-h, $platform: null) {
   $border: 2px;
@@ -52,6 +49,25 @@
   }
 }
 
+/* 视觉层几何集中成变量：桌面 / 移动只在平台块里切换这一组值。 */
+@mixin rc-switch-metrics($ratio, $track-w) {
+  $border: 2px;
+  $off: scale.rc-scale(16px, $ratio);
+  $on: scale.rc-scale(24px, $ratio);
+  $pressed: scale.rc-scale(28px, $ratio);
+  $state: scale.rc-scale(40px, $ratio);
+  $center-off: scale.rc-scale(8px, $ratio) - $border + math.div($off, 2);
+  $center-on: $track-w - $border - scale.rc-scale(4px, $ratio) - math.div($on, 2);
+
+  --switch-off: #{$off};
+  --switch-on: #{$on};
+  --switch-pressed: #{$pressed};
+  --switch-state: #{$state};
+  --switch-center-off: #{$center-off};
+  --switch-center-on: #{$center-on};
+  --switch-icon: #{scale.rc-scale(16px, $ratio)};
+}
+
 .b3-switch {
   @include rc-switch(0.75, 39px, 24px);
   @include rc-switch(1, 52px, 32px, 'mobile');
@@ -72,4 +88,137 @@
   }
 
   /* Compose 的 ThumbNode 在按下和松开时都用 FastSpatial 驱动尺寸动画，不能压掉按下态的 transition。 */
+}
+
+/* 插件 switch 功能接管后的视觉层。原生 input 仅透明保留交互、状态和语义。 */
+@include platform.m3-only {
+  .b3-switch.theme-switch--enhanced,
+  .b3-switch.theme-switch--enhanced:disabled {
+    @apply opacity-0;
+  }
+
+  .b3-switch.theme-switch--enhanced + .theme-switch {
+    @include rc-switch-metrics(0.75, 39px);
+
+    @apply box-border rounded-full border-solid border-[2px] border-outline bg-surface-container-highest;
+    transition:
+      background-color var(--ts-motion-fast-effects),
+      border-color var(--ts-motion-fast-effects);
+
+    & .theme-switch__state {
+      @apply absolute top-1/2 rounded-full bg-on-surface/8 opacity-0;
+      left: var(--switch-center-off);
+      width: var(--switch-state);
+      height: var(--switch-state);
+      transform: translate(-50%, -50%);
+      transition:
+        left var(--ts-motion-fast-spatial),
+        opacity var(--ts-motion-fast-effects);
+    }
+
+    & .theme-switch__thumb {
+      @apply absolute top-1/2 flex items-center justify-center rounded-full bg-outline;
+      left: var(--switch-center-off);
+      width: var(--switch-off);
+      height: var(--switch-off);
+      transform: translate(-50%, -50%);
+      transition:
+        left var(--ts-motion-fast-spatial),
+        width var(--ts-motion-fast-spatial),
+        height var(--ts-motion-fast-spatial),
+        background-color var(--ts-motion-fast-effects);
+    }
+
+    & .theme-switch__icon {
+      @apply block fill-current text-on-primary-container opacity-0;
+      width: var(--switch-icon);
+      height: var(--switch-icon);
+      flex: none;
+    }
+  }
+
+  .b3-switch.theme-switch--enhanced:checked + .theme-switch {
+    @apply border-transparent bg-primary;
+
+    & .theme-switch__state,
+    & .theme-switch__thumb {
+      left: var(--switch-center-on);
+    }
+
+    & .theme-switch__thumb {
+      @apply bg-on-primary;
+      width: var(--switch-on);
+      height: var(--switch-on);
+    }
+
+    & .theme-switch__icon {
+      @apply opacity-100;
+    }
+  }
+
+  .b3-switch.theme-switch--enhanced:disabled + .theme-switch {
+    @apply border-transparent bg-on-surface/12;
+
+    & .theme-switch__thumb {
+      @apply bg-on-surface/38;
+    }
+  }
+
+  .b3-switch.theme-switch--enhanced:disabled:checked + .theme-switch {
+    & .theme-switch__thumb {
+      @apply bg-surface;
+    }
+
+    & .theme-switch__icon {
+      @apply text-on-surface/38;
+    }
+  }
+
+  .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled='true']):active + .theme-switch .theme-switch__thumb {
+    width: var(--switch-pressed);
+    height: var(--switch-pressed);
+  }
+
+  .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled='true']):active + .theme-switch .theme-switch__state {
+    opacity: 1;
+  }
+
+  .b3-switch.theme-switch--enhanced:focus-visible + .theme-switch {
+    @apply outline outline-[1px] outline-offset-[2px] outline-primary;
+  }
+
+  @media (hover: hover) {
+    .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled='true']):hover + .theme-switch .theme-switch__state,
+    label:hover
+      .b3-switch.theme-switch--enhanced:not(:disabled, [aria-disabled='true'])
+      + .theme-switch
+      .theme-switch__state {
+      opacity: 1;
+    }
+
+    /* 与宿主保持一致：仅桌面 label 内的开关在悬停时换手柄色。 */
+    label:hover
+      .b3-switch.theme-switch--enhanced:checked:not(:disabled, [aria-disabled='true'])
+      + .theme-switch
+      .theme-switch__thumb {
+      @apply bg-primary-container;
+    }
+  }
+}
+
+.b3-switch.theme-switch--enhanced + .theme-switch {
+  @include platform.m3-mobile-only {
+    @include rc-switch-metrics(1, 52px);
+  }
+}
+
+@media (hover: hover) {
+  label:hover
+    .b3-switch.theme-switch--enhanced:checked:not(:disabled, [aria-disabled='true'])
+    + .theme-switch
+    .theme-switch__thumb {
+    @include platform.m3-mobile-only {
+      @apply bg-on-primary;
+    }
+  }
 }

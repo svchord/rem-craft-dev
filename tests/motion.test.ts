@@ -77,7 +77,7 @@ it('开关按下时立即改变大小，恢复时仅几何使用空间弹簧', (
   for (const property of ['width', 'height', 'left'])
     expect(handle).toContain(property + ' var(--ts-motion-fast-spatial)');
   expect(handle).toContain('background-color var(--ts-motion-fast-effects)');
-  expect(m3('.b3-switch:active:not(:disabled)::after').get('transition')).toBe(
+  expect(m3('.b3-switch:active:not(:disabled,[aria-disabled=true])::after').get('transition')).toBe(
     'background-color var(--ts-motion-fast-effects)'
   );
 });

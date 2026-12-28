@@ -4,15 +4,18 @@
 /*
  * 开关：M3 轨道 52×32、outline 2px、手柄 16 / 24、按下 28、状态层 40。
  * 宿主 ::after/::before 自带 translate(-50%,-50%)，left 是圆心。
- * M3 的边距从轨道外缘量，而 left 从 padding box 量，所以圆心要扣掉 2px 边框：
- * 圆心 = 外缘边距 − 边框 + 半径。边框固定 2px 不参与缩放。
- * 桌面 0.75 收到 40×24（圆心 10 / 26）；移动端 M3 原尺寸（圆心 14 / 34）。
+ * 思源 3.9.1 起选中位移和按下缩放改由宿主的 transform 叠加（含固定 10px 偏移与 scale），
+ * 只按 M3 轨道尺寸维护 left/宽高，所以所有状态都用 transform 压回居中定位。
+ * M3 的边距从轨道外缘量，而 left 从 padding box 量，所以圆心要扣掉边框：
+ * 圆心 = 外缘边距 − 边框 + 半径。
+ * 桌面轨道收为 32×16，其余手柄、状态层、描边按 0.5 比例缩小，不套 ChromeOS 尺寸。
+ * 移动端保持 M3 原尺寸 52×32（描边 2px，圆心 14 / 34）。
  *
  * 条件全部走 opt: 变体链，$platform 为 'mobile' 时额外带平台前缀。
  * 不要在调用点再包一层 :root 条件——那会叠成 html html，规则永不命中。
  */
 @mixin rc-switch($ratio, $track-w, $track-h, $platform: null) {
-  $border: 2px;
+  $border: scale.rc-scale(2px, $ratio);
   $off: scale.rc-scale(16px, $ratio);
   $on: scale.rc-scale(24px, $ratio);
   $pressed: scale.rc-scale(28px, $ratio);
@@ -23,33 +26,33 @@
 
   @apply #{$variant}(
     box-border w-[#{$track-w}] h-[#{$track-h}]
-    border-2
+    border-[#{$border}]
   );
 
   &::after {
-    @apply #{$variant}(left-[#{$center-off}] w-[#{$off}] h-[#{$off}]);
+    @apply #{$variant}(left-[#{$center-off}] w-[#{$off}] h-[#{$off}] [transform:translate(-50%,-50%)]);
   }
 
   &::before {
-    @apply #{$variant}(left-[#{$center-off}] w-[#{$state}] h-[#{$state}]);
+    @apply #{$variant}(left-[#{$center-off}] w-[#{$state}] h-[#{$state}] [transform:translate(-50%,-50%)]);
   }
 
   &:checked::after {
-    @apply #{$variant}(left-[#{$center-on}] w-[#{$on}] h-[#{$on}]);
+    @apply #{$variant}(left-[#{$center-on}] w-[#{$on}] h-[#{$on}] [transform:translate(-50%,-50%)]);
   }
 
   &:checked::before {
-    @apply #{$variant}(left-[#{$center-on}]);
+    @apply #{$variant}(left-[#{$center-on}] [transform:translate(-50%,-50%)]);
   }
 
-  &:active:not(:disabled)::after,
-  &:checked:active:not(:disabled)::after {
-    @apply #{$variant}(w-[#{$pressed}] h-[#{$pressed}]);
+  &:active:not(:disabled, [aria-disabled='true'])::after,
+  &:checked:active:not(:disabled, [aria-disabled='true'])::after {
+    @apply #{$variant}(w-[#{$pressed}] h-[#{$pressed}] [transform:translate(-50%,-50%)]);
   }
 }
 
 .b3-switch {
-  @include rc-switch(0.75, 40px, 24px);
+  @include rc-switch(0.5, 32px, 16px);
   @include rc-switch(1, 52px, 32px, 'mobile');
 
   @apply opt:style:m3:([transition:background-color_var(--ts-motion-fast-effects),border-color_var(--ts-motion-fast-effects)]);
@@ -68,8 +71,8 @@
   }
 
   /* Compose 按下时手柄立即到位，松手才用弹簧恢复尺寸和位置。 */
-  &:active:not(:disabled)::before,
-  &:active:not(:disabled)::after {
+  &:active:not(:disabled, [aria-disabled='true'])::before,
+  &:active:not(:disabled, [aria-disabled='true'])::after {
     @apply opt:style:m3:([transition:background-color_var(--ts-motion-fast-effects)]);
   }
 }

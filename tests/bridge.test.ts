@@ -13,8 +13,8 @@ it('共享映射只计入参与的风格，Fluent 不接收依赖 Material 的�
   const material = coverage(css);
   const other = coverage(css, 'fluent');
   expect(material.common).toEqual(other.common);
-  expect(material.common.size).toBe(54);
-  expect(common).toHaveLength(51);
+  expect(material.common.size).toBe(55);
+  expect(common).toHaveLength(52);
   expect([...other.root].filter((name) => !other.common.has(name)).sort()).toEqual([
     '--b3-body-background',
     '--b3-mask-background',
@@ -48,11 +48,11 @@ it('共享映射只计入参与的风格，Fluent 不接收依赖 Material 的�
 
 it('M3 根节点显式覆盖全部内置颜色和布局，局部变量不能用根节点占位', () => {
   const { root, local } = coverage(css);
-  expect(slots.size).toBe(147);
+  expect(slots.size).toBe(149);
   expect([...slots].filter((slot) => !root.has(slot))).toEqual([]);
   expect(root.has('--sidebar-width')).toBe(true);
   expect([...root].filter((name) => name.startsWith('--b3-ui-'))).toHaveLength(31);
-  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(218);
+  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(221);
   expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(44);
   for (const selector of [fluent, m3]) {
     const names = bridge
@@ -119,6 +119,8 @@ it('水波纹只替代 overlay 按钮的指针反馈，键盘焦点仍使用状�
 it('M3 的开关描边、进度颜色和停靠栏度量交由宿主读取', () => {
   const values = properties(m3);
   expect(values.get('--b3-switch-border')).toBe('var(--rc-color-outline)');
+  expect(values.get('--b3-switch-thumb')).toBe('var(--rc-color-outline)');
+  expect(values.get('--b3-switch-thumb-shadow')).toBe('none');
   expect(values.get('--b3-loading-color')).toBe('var(--rc-color-primary)');
   expect(values.get('--b3-ui-dock-width')).toBe('44px');
   expect(values.get('--b3-ui-dock-padding')).toBe('0');
@@ -210,6 +212,17 @@ it('设置面板、抽屉搜索框和编辑器专用样式只在各自的宿主�
     expect(properties(search).get('--b3-empty-color')).toBe('var(--rc-color-on-surface-variant)');
   }
   const field = ' .b3-text-field--editor-font';
+  expect(properties(shared).get('--b3-sidebar-background')).toBe('var(--rc-color-surface-container)');
+  expect(
+    properties(m3 + '[data-rc-side-background=transparent] :is(.layout__dockl, .layout__dockr)').get(
+      '--b3-sidebar-background'
+    )
+  ).toBe('transparent');
+  expect(
+    properties(m3 + '[data-rc-side-background=surface] :is(.layout__dockl, .layout__dockr)').get(
+      '--b3-sidebar-background'
+    )
+  ).toBe('var(--rc-color-surface-bright)');
   const mobile = ' body:is(.body--android, .body--ios, .body--harmony)';
   expect(properties(m3 + field).get('--b3-font-size-editor')).toBe('var(--rc-typescale-body-medium-size)');
   expect(properties(m3 + mobile + field).get('--b3-font-size-editor')).toBe('var(--rc-typescale-body-large-size)');
@@ -297,7 +310,7 @@ it('保留宿主绕过普通映射的只读菜单、折叠按钮、开关和输�
   for (const part of ['.b3-switch:not(label *)', 'body:is(.body--android, .body--ios, .body--harmony) .b3-switch']) {
     expect(properties(m3 + ' ' + part).get(hover), part).toBe('var(--b3-switch-checked)');
   }
-  expect(properties(m3 + ' .b3-switch:disabled:not(:checked)::after').get('--b3-switch-border')).toContain('38%');
+  expect(properties(m3 + ' .b3-switch:disabled:not(:checked)::after').get('--b3-switch-thumb')).toContain('38%');
   expect(properties(m3 + ' .b3-switch:disabled').get('--b3-switch-background')).toContain('12%');
   expect(
     properties(m3 + ' .b3-text-field:focus:not(:where(.av__template-editor .custom-attr *))').get(
@@ -331,6 +344,9 @@ it('侧窗只覆盖默认和透明模式，移动安全区只补插件抽屉', (
   expect(color('[data-rc-side-background=transparent]')).toBe('transparent');
   expect(properties(m3 + ' :where(.layout__dockl, .layout__dockr) > *').get('--b3-theme-background')).toBe(
     'var(--rc-color-surface-bright)'
+  );
+  expect(properties(m3 + ' :where(.layout__dockl, .layout__dockr) > *').get('--b3-sidebar-background')).toBe(
+    'var(--rc-color-surface-container)'
   );
   const items = ' .config--mobile.config--mobile-items';
   expect(properties(m3 + ' :is(#model,#menu,.side-panel--all)' + items).has('padding')).toBe(false);
@@ -381,6 +397,7 @@ it('桥接颜色指向实际存在的主题变量，保留主色及页面底色�
         '--b3-list-hover',
         '--b3-toolbar-hover',
         '--b3-theme-background',
+        '--b3-sidebar-background',
         '--b3-theme-background-light',
         '--b3-theme-surface-light',
         '--b3-theme-surface-lighter',

@@ -166,6 +166,9 @@
   /* 渐变绘制的箭头可以随动态色切换，SVG 数据 URL 不能读取外层变量。 */
   @include select-background(var(--rc-color-surface-container));
   --b3-switch-border: var(--rc-color-outline);
+  /* 3.9.1 把未选中手柄拆成独立槽位，并给选中手柄加了内置主题阴影；M3 开关两者都不带阴影/同用描边色。 */
+  --b3-switch-thumb: var(--rc-color-outline);
+  --b3-switch-thumb-shadow: none;
   --b3-mask-background: color-mix(in oklab, var(--rc-color-scrim) 32%, transparent);
   --b3-loading-color: var(--rc-color-primary);
   --b3-loading-width: #{progress.$active-indicator-thickness};

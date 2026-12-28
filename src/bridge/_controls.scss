@@ -116,9 +116,9 @@
       --b3-switch-border: var(--b3-switch-background);
       --b3-switch-checked: var(--rc-color-surface);
 
-      /* 手柄和轨道边框用同一变量，但禁用时手柄需要更高的不透明度。 */
+      /* 3.9.1 起手柄单独读取 --b3-switch-thumb；禁用时手柄需要比轨道更高的不透明度。 */
       &:not(:checked)::after {
-        --b3-switch-border: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
+        --b3-switch-thumb: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
       }
     }
   }

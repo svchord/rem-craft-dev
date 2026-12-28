@@ -4,11 +4,15 @@
 
 ## M3 数据来源
 
-- 组件规格（尺寸、圆角、字号、颜色角色、交互状态）以 Figma 官方 **Material 3 Design Kit**（Community 副本，版本见 Getting started 页）里的 **Expressive** 组件，以及 Google 官方 **Compose Material Catalog**（Jetpack Compose 的 Material 3 参考 App，用于核对真实交互与状态）为准。不要只看 Figma 静态变体：两者要交叉核对，用 Compose 实际行为补齐缺失的交互状态（例如 Menu 首尾项 hover 时贴近外缘的圆角要与选中项一致）。本机用 `figma-console` MCP 读：Figma 桌面端打开该 kit，并运行 Plugins → Development → Figma Desktop Bridge，用 `figma_get_status` 确认连接。
-- **不要用 baseline 样式**：带 `(baseline)` 的 section / 组件集是旧版 M3（如 `Menu (baseline)`、`Filter chip (baseline)`、`Suggestion chip (baseline)`），一律跳过，改用同类不带后缀的新组件集。部分页面有两套同名 `Text field`：用圆角 12 的 Expressive 版，不用圆角 4 的 baseline 版。颜色同样以新组件为准，如 Menu 选中项用 `tertiary-container` / `on-tertiary-container`（baseline 是 `secondary-container` / `on-secondary-container`）。
-- 系统令牌同样在 Design Kit 里，用 `figma_get_variables` 读：`M3`（197 个颜色变量：`Schemes/*` 角色、`State Layers/*`、`Add-ons/*`，32 个 mode：Light/Dark、中/高对比度、Monochrome 与 10 个色系）、`Typescale`（90，含 `-emphasized`）、`Shape`（10，含 Large-increased 等 Expressive 圆角）、`State opacities`（5）、`UI Specs`（34：组件尺寸、间距、栅格、断点）、`Devices`（57）、`Font theme`（7）；elevation 是 10 个 effect styles（`M3/Elevation Light|Dark/1..5`）。动效弹簧不在 kit 里，见下方「动效」。
-- `@material/web@2.5.0`（34.0.21）是仓库 Sass 实现的系统令牌基准（清单见 [令牌文档](docs/tokens.md)）；包里的 `_md-comp-*.scss` 新旧混杂（如 filled text field 圆角仍是 4），组件尺寸/圆角与 Design Kit 冲突时以 Design Kit 的 Expressive 组件和变量为准。
-- **平台尺寸口径**：移动端必须**完全按照 Figma Expressive 原始尺寸**实现（圆角、高度、内边距、字号/行高都直接取组件原值），不要套用桌面缩放值，也不要用 ChromeOS 尺寸倒推移动端。桌面端只让**部分尺寸与圆角**对照 [ChromeOS 桌面控件尺寸](docs/desktop-control-sizes.md) 的 select：控件高 36、圆角 8、左内距 16、图标可见右距 16；M3 折线箭头保留 Figma 可见尺寸 `12×7.4px`，文本与图标间距取 8px（对应 `padding-right: 36px`）。ChromeOS 的 `7×3.5px` 实心三角与 `3px` 间距不适合直接套给 M3 折线箭头，不照搬它的三角图形与箭头槽数字。与 select 对齐的菜单项按高度和水平内距取 `min-height: 36px`、上下 padding 8px、水平净 16px，不写死高度。其余视觉、圆角和交互状态仍以 Figma + Compose Material Catalog 为准。
+- **组件规格**（尺寸、圆角、字号、颜色角色、交互状态）以 Figma 官方 **Material 3 Design Kit**（Community 副本，版本见 Getting started 页）里的 **Expressive** 组件为准，并用 Google 官方 **Compose Material Catalog**（Jetpack Compose 的 Material 3 参考 App）交叉核对真实交互与状态，补齐 Figma 静态变体没有的状态（例如 Menu 首尾项 hover 时贴近外缘的圆角要与选中项一致）。本机用 `figma-console` MCP 读：Figma 桌面端打开该 kit，运行 Plugins → Development → Figma Desktop Bridge，用 `figma_get_status` 确认连接。
+- **跳过 baseline**：带 `(baseline)` 的 section / 组件集是旧版 M3（如 `Menu (baseline)`、`Filter chip (baseline)`、`Suggestion chip (baseline)`），一律改用同类不带后缀的新组件集。同名 `Text field` 有两套：用圆角 12 的 Expressive 版，不用圆角 4 的 baseline 版。颜色同样以新组件为准，如 Menu 选中项用 `tertiary-container` / `on-tertiary-container`（baseline 是 `secondary-container` / `on-secondary-container`）。
+- **系统令牌**同样在 Design Kit 里，用 `figma_get_variables` 读：`M3`（197 个颜色变量：`Schemes/*` 角色、`State Layers/*`、`Add-ons/*`，32 个 mode：Light/Dark、中/高对比度、Monochrome 与 10 个色系）、`Typescale`（90，含 `-emphasized`）、`Shape`（10，含 Large-increased 等 Expressive 圆角）、`State opacities`（5）、`UI Specs`（34：组件尺寸、间距、栅格、断点）、`Devices`（57）、`Font theme`（7）；elevation 是 10 个 effect styles（`M3/Elevation Light|Dark/1..5`）。动效弹簧不在 kit 里，见「动效」。
+- **`@material/web@2.5.0`（34.0.21）** 是仓库 Sass 实现的系统令牌基准（清单见 [令牌文档](docs/tokens.md)）；包里的 `_md-comp-*.scss` 新旧混杂（如 filled text field 圆角仍是 4），组件尺寸/圆角与 Design Kit 冲突时以 Design Kit 的 Expressive 组件和变量为准。
+- **平台尺寸口径**：
+  - 移动端完全按 Figma Expressive 原始尺寸实现（圆角、高度、内边距、字号/行高都取组件原值），不套桌面缩放值，也不用 ChromeOS 尺寸倒推移动端。
+  - 桌面端只让部分尺寸与圆角对照 [ChromeOS 桌面控件尺寸](docs/desktop-control-sizes.md) 的 select：控件高 36、圆角 8、左内距 16、图标可见右距 16。与 select 对齐的菜单项取 `min-height: 36px`、上下 padding 8px、水平净 16px，不写死高度。
+  - M3 折线箭头保留 Figma 可见尺寸 `12×7.4px`，文本与图标间距 8px（对应 `padding-right: 36px`）；不照搬 ChromeOS 的实心三角 `7×3.5px` 与 `3px` 间距。
+  - 其余视觉、圆角和交互状态以 Figma + Compose Material Catalog 为准，细节见 `docs/architecture.md` §9.2。
 
 ## 环境
 
@@ -53,7 +57,7 @@
 ## 验证
 
 - 改基础组件前先读 Design Kit 里对应的 Expressive 组件（不要 baseline）并对照 Compose Material Catalog 的实际交互状态；改完用 `siyuan-devtools` skill 读实际计算样式逐项对照，没量过不算符合 M3。
-- 尺寸验收：移动端严格按 Figma Expressive 原始尺寸，不套用桌面映射；桌面只对 [ChromeOS 桌面控件尺寸](docs/desktop-control-sizes.md) 中列出的部分尺寸与圆角参考 ChromeOS，其中 select 及与其对齐的菜单项以 ChromeOS select 的高 36、圆角 8、左内距 16、图标可见右距 16 为准；M3 折线箭头用 Figma 可见尺寸 `12×7.4px`、文本到图标间距 8px（`padding-right:36px`），不把 ChromeOS 的实心三角 `7×3.5px` 与 `3px` 间距硬套给折线箭头，其余按 `docs/architecture.md` §9.2 与 Figma / Compose；字体按 typescale。
+- 尺寸验收按上文「平台尺寸口径」，字体按 typescale。
 - 悬浮/点击态必须实测：默认、hover、active、focus 的计算样式都测，弹出层打开后测。
 - 不为汇报反复截图，优先 `get_css_styles` / `take_snapshot`。
 

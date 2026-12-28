@@ -113,6 +113,7 @@
 --b3-protyle-inline-tag-color
 --b3-protyle-inline-u-color
 --b3-scroll-color
+--b3-sidebar-background
 --b3-switch-background
 --b3-switch-border
 --b3-switch-checked
@@ -120,6 +121,7 @@
 --b3-switch-checked-hover
 --b3-switch-checked-hover2
 --b3-switch-hover
+--b3-switch-thumb
 --b3-table-even-background
 --b3-theme-background
 --b3-theme-background-light

@@ -16,11 +16,12 @@
   }
 }
 
-/* 按钮：桌面按 ChromeOS 36px 高、胶囊形、8/16 内距、13/20 medium；移动端保留 M3 small 40dp。 */
+/* 按钮：桌面按 ChromeOS cr-button（36 高、胶囊、min-width 5.14em、8/16 内距、13/20 medium）；
+ * 移动端按 Figma Expressive Small（Round，40 高、10/16 内距、14/20 medium、字距 0.1px）。 */
 .b3-button {
   @apply opt:style:m3:([transition:var(--b3-color-transition),var(--b3-background-transition),box-shadow_var(--ts-motion-fast-effects)]);
   @apply opt:style:m3:(
-    relative isolate inline-flex h-[36px] min-w-[45px] justify-center gap-[6px] overflow-hidden
+    relative isolate inline-flex h-[36px] min-w-[5.14em] items-center justify-center gap-sm overflow-hidden
     px-lg py-sm text-[13px] leading-[20px] font-medium tracking-[normal] no-underline
   );
 
@@ -42,6 +43,12 @@
 
   svg {
     @apply opt:style:m3:(m-0 h-[20px] w-[20px]);
+  }
+
+  /* ChromeOS 带起始图标时图标侧内距收为 12px，另一侧保持 16px；图标按钮自身没有内距。
+     宿主按钮图标都放在起始位置；SVG 后的文本是文本节点，不能靠 :last-child 区分尾图标。 */
+  &:not(.b3-button--icon):has(> svg:first-child) {
+    @apply opt:style:m3:platform:desktop:(pl-md);
   }
 
   &--text {
@@ -125,22 +132,12 @@
     @apply opt:style:m3:(h-[32px] min-h-[32px] w-[32px] min-w-[32px] p-[0px]);
   }
 
-  /* 移动端：M3 触控尺寸 40dp，字号不随几何缩放。 */
+  /* 移动端：Figma Expressive Small（Round），宽度随内容自适应。 */
   @include platform.m3-mobile-only {
-    @apply h-[40px] min-h-[40px] gap-sm px-xl py-[8px] text-label-large tracking-[0.00625rem];
+    @apply h-[40px] min-h-[40px] min-w-[0px] gap-sm px-lg py-[10px] text-label-large tracking-[0.00625rem];
 
     svg {
       @apply h-[20px] w-[20px];
-    }
-
-    &--text,
-    &--cancel,
-    &--remove {
-      @apply px-md;
-    }
-
-    &--small {
-      @apply px-lg;
     }
 
     &--icon {

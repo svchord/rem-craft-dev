@@ -60,7 +60,7 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 
 上面的 44 个只统计宿主仅在局部声明的变量。已在根节点映射、又在特定节点重新赋值或恢复继承的 `--b3-*` 另计，M3 有 87 个，Fluent 有 3 个。这两组都已包含在各风格的根映射数中。
 
-[共享映射](../src/bridge/_shared.scss)的 51 个颜色变量和 3 个度量同时适用于 M3 和 Fluent。两个风格还在提示框、消息条和树形列表的链接上局部调整了三个已有的颜色角色，按变量名计数时只计一次。Fluent 的[专属映射](../src/bridge/_fluent.scss)另提供窗口底色与遮罩，共覆盖 56 个已声明的 `--b3-*`，其余 206 个尚未实现。shadcn 暂无映射。
+[共享映射](../src/bridge/_shared.scss)的 52 个颜色变量和 3 个度量同时适用于 M3 和 Fluent。两个风格还在提示框、消息条和树形列表的链接上局部调整了三个已有的颜色角色，按变量名计数时只计一次。Fluent 的[专属映射](../src/bridge/_fluent.scss)另提供窗口底色与遮罩，共覆盖 57 个已声明的 `--b3-*`，其余 205 个尚未实现。shadcn 暂无映射。
 
 [扩展清单](../tests/fixtures/siyuan-host-extra.txt)按功能列出上述 262 个名字和 `--sidebar-width` 之外的 183 个名字。查找变量时先看来源 `root`、`local` 或 `ref`，再看 M3 如何处理它。
 
@@ -73,7 +73,7 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 
 局部映射和根映射使用相同的风格条件。多个风格共用一个选择器时，可在节点内按声明分别限定风格，见[局部映射如何隔离和复用](architecture.md#52-局部映射如何隔离和复用)。
 
-[M3 专属映射](../src/bridge/_m3.scss)与共享映射一起提供全部 147 个[颜色槽位](../tests/fixtures/siyuan-color-slots.txt)及其余 38 个内置 `--b3-*`。小号文字使用 body-small。代码字体和文档树表情字体在 `:where()` 中声明缺省映射，思源为用户设置的 `:root` 字体优先。文字强调用 `currentColor` 跟随链接或标记内的实际文字颜色。思源脚本会用 `Number` 或 `parseFloat` 读取脑图线宽和布局间距，这些值要能直接转换为数字。
+[M3 专属映射](../src/bridge/_m3.scss)与共享映射一起提供全部 149 个[颜色槽位](../tests/fixtures/siyuan-color-slots.txt)及其余 38 个内置 `--b3-*`。小号文字使用 body-small。代码字体和文档树表情字体在 `:where()` 中声明缺省映射，思源为用户设置的 `:root` 字体优先。文字强调用 `currentColor` 跟随链接或标记内的实际文字颜色。思源脚本会用 `Number` 或 `parseFloat` 读取脑图线宽和布局间距，这些值要能直接转换为数字。
 
 [度量表](../src/bridge/_metrics.scss)维护 31 个度量。共享映射输出其中 3 个，M3 专属映射再输出 28 个。编辑区恢复同一组度量的继承。菜单项、弹窗内容与动作行、窄屏导航、非文档页签在实际消费节点调整局部度量。新增局部度量时同步检查[度量测试](../tests/tokens/contract.test.ts)和[宿主属性测试](../tests/bridge.test.ts)。
 
@@ -93,6 +93,7 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 
 - `app-background` 影响 `body` 和停靠栏背板。M3 窗口底色默认取 `surface-container`，浅色品牌底取 `primary-container`。
 - M3 默认将 `--b3-body-background-gradient` 设为 `none`，保持纯色。若某种窗口状态需要高光，可在对应的 `body` 节点将此变量设为 `initial`，并指定 `--b3-body-background-hl` 和非零的 `--b3-body-background-hl-opacity`，启用宿主的径向渐变公式。
+- `side-background` 在 M3 侧窗节点处理插件侧窗底色：宿主 3.9.1 的侧窗读取 `--b3-sidebar-background`，通用 `--b3-theme-background` 仍供侧窗组件与子节点使用；默认值来自共享根映射，只有 `transparent` / `surface` 选项覆盖消费节点，直接子节点恢复通用背景和容器侧栏槽位。
 - `classic-tabs` 在经典页签模式下设置 30px 最小高度、零外边距和零操作区偏移。Chrome 页签的几何由插件接管。
 - `overlay-ripple` 在插件挂载水波纹后清除按钮的悬停和按下色层，避免重复着色。键盘焦点继续使用状态层。
 
@@ -114,7 +115,7 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 
 插件 `src/features/select` 提供共享的 M3 Expressive select，仅用于 M3 设计语言（宿主 `.b3-select` 增强由主题配置 `when.style=m3` 挂载；设置面板的 `select` 行在非 M3 设计语言下改用带 `data-theme-select-skip` 的宿主原生 `select.b3-select`，切换设计语言时重建面板并释放 M3 select 样式），沿用 Figma Expressive Filled Text field 的容器规格，支持 `field` 与 `compact` 两种变体：
 
-- `field`：12px 圆角、`0 16px` 内距、16px 间距、24px 旋转 chevron，内嵌 `labelSmall` 标签（11/16 medium、字距 0.5px）与 `bodyLarge` 值（16/24 regular、字距 0.5px）；移动端保持 Figma 56px 高与原始排版，桌面端值对齐普通 select 收为 13/20、label 小一档 10/14，高度按普通 select 36px + label 14px 收为 50px（内容 14+20、上下各 8px）；悬停与展开为 on-surface 11%、按下 12%，禁用容器 on-surface 4%、文字与图标 38%。用于种子色浮层的配色风格字段。
+- `field`：12px 圆角、`0 16px` 内距、16px 间距、24px 旋转 chevron，内嵌 `labelSmall` 标签（11/16 medium、字距 0.5px）与 `bodyLarge` 值（16/24 regular、字距 0.5px）；移动端保持 Figma 56px 高、12px 圆角、24px 箭头槽与原始排版，桌面端按普通 select 收为 8px 圆角、12×7.4px 箭头、值 13/20、label 10/14，高度按普通 select 36px + label 14px 收为 50px（内容 14+20、上下各 8px）；悬停与展开为 on-surface 11%、按下 12%，禁用容器 on-surface 4%、文字与图标 38%。用于种子色浮层的配色风格字段。
 - `compact`：去掉 16px label 行的同一字段。桌面只按 ChromeOS select 取控件尺寸与圆角：36px 高、8px 圆角、左内距 16px、图标可见右距 16px，M3 折线箭头保留 Figma 可见尺寸 12×7.4px、文本与图标间距 8px（`padding-right: 36px`）、13/20 regular；移动端保持 Figma 尺寸 40px 高、12px 圆角、`0 16px` 内距、16px 间距、16/24 regular、字距 0.5px 与 24px 箭头槽。两种平台共用 on-surface 8% / 10% / 12% 的悬停 / 展开 / 按下状态，禁用同 `field`。用于设置行和宿主 `.b3-select` 替换。
 
 展开菜单通过 portal 挂到 `body`，`position:fixed` 贴在下拉触发器下方、与触发器等宽，底部空间不足时翻到上方；根弹层透明、无统一底面与阴影，每个分组卡片是独立 Surface（`surface-container-low` 底 + elevation level2 阴影，阴影层叠由各组自己绘制），组间 2dp 透明间隙。圆角按 select 逐档放大：移动端分组外圈 16px、内角 8px、单组 16px，未选中/悬停项 4px、选中项与边缘悬停项 12px；桌面整体收一档为外圈 12px、内角 4px、单组 12px，未选中项 4px、选中项与边缘悬停项 8px（取色面板 hero 统一使用实心种子色，操作行统一预留顶部间距，避免透明组间隙压在底部主按钮上）。分组内容区内边距 `2px 0`；组标题 desktop 13/20 medium、移动端 `labelLarge`（14/20 medium），均保持字距 0.1px、最小高 32px、左右内距 16px，与选项前导 20px 勾选槽起点对齐；选项触摸行移动端 48px（padding 12px、外距左右 4px）、桌面 36px（最小高、padding 8px 12px、外距左右 4px）；绘制背景的胶囊四边内距 12px，未选中项不预留勾选槽（文案紧接左内距），选中时前导区横向展开 20px 勾选图标与 8px 间距（FastSpatial）并淡入（FastEffects）（取消时反向收起，对齐 Compose `DropdownMenuItemContent`），桌面字号 13/20 medium、移动端 14/20 medium；分组卡片、胶囊状态层与选中容器继续沿用 Figma / Compose，选中项使用 `tertiary-container` 底与 `on-tertiary-container` 前景，键盘焦点用 2px `outline` 指示。支持方向键、Home/End、Enter、Esc 关闭并归还焦点、Tab 关闭菜单并把焦点继续交给触发器后的焦点循环；菜单层级用独立 `syncLayer` 盖过浮层。
@@ -132,7 +133,7 @@ M3 共显式声明 349 个名字。静态声明的 344 个名字中有 262 个 `
 结构自上而下为配色风格选择字段（内嵌模式下；锁定原因紧贴字段下方）、色相滑杆、Hero 种子色横幅、三张角色色卡和右对齐的「重置 / 确定」，不放「配色预览」标签文字，也不放预设种子色点行（M3 Expressive 规范不发布官方推荐种子色清单，Material Web `theme-changer` 本身也没有色点预设）。滑块放在所有色块之前，色相读数只在滑杆行出现一次；内嵌风格时先选方案、调色相，再看种子色与角色预览；GM3 锁定态 Hero 仍显示固定种子色并保留锁图标，收起滑杆与角色色卡。
 
 - **Hero 种子色横幅**：`16px` 内距（不设固定高度，靠上下内距自然撑出留白），`corner-large` 16dp 圆角，底色即当前种子 hex，前景文字取 `onSeedTextColor`（在种子自身的 TonalPalette 中取 tone 20 深色与 tone 98 浅色按 WCAG 对比度择优）。**不放 HEX 文本输入框**；左侧只展示小号 `种子色` 标签和等宽规范 HEX（16/24），色相角度只保留在滑杆行，不在横幅里重复；锁定态保留同一标签与固定 HEX。右侧 36px 半透明调色盘图标作视觉提示（锁定态换成锁图标）。原生取色 input 以 `position:absolute; inset:0; opacity:0` 直接铺满整块横幅（不包小圆 wrapper、不做 JS `click()` 转发）：input 矩形与横幅同宽同位置，原生点击直接落在 input 上唤起取色器，键盘聚焦时横幅外框画 `primary` 焦点环。原生取色弹窗自身的宽度与精确偏移由 Chromium 决定（CSS 改不了它的宽度，也不能强制它相对横幅严格左对齐或居中），代码只能决定 input 这个锚点矩形本身与横幅同宽同位；input 绝不能做成 1px 离屏放在 `(0,0)`（否则弹窗跑到屏幕左上角）。
-- **配色风格选择字段**：复用通用 select 的 `field` 变体：12px 圆角、顶部内嵌 `labelSmall` 标签与下方 `bodyLarge` 当前选项文案、尾部 24px 旋转 chevron（移动端保持 Figma 56px 高、值 16/24、label 11/16；桌面端高度收为 50px、值 13/20、label 10/14）、`aria-haspopup="listbox"` / `aria-expanded`，辅助/锁定原因文案 11/16 medium 字距 0.5px；菜单几何、分组与键盘交互见上方「通用 select 控件」。
+- **配色风格选择字段**：复用通用 select 的 `field` 变体：顶部内嵌 `labelSmall` 标签与下方 `bodyLarge` 当前选项文案、尾部 24px 旋转 chevron（移动端保持 Figma 56px 高、12px 圆角、24px 箭头槽、值 16/24、label 11/16；桌面端按普通 select 收为 50px 高、8px 圆角、12×7.4px 箭头、值 13/20、label 10/14）、`aria-haspopup="listbox"` / `aria-expanded`，辅助/锁定原因文案 11/16 medium 字距 0.5px；菜单几何、分组与键盘交互见上方「通用 select 控件」。
 - **角色色卡**：参考 Material Theme Builder / M3 color roles 色板。三张 12dp 圆角、64px 高色卡按钮并排，底色取 `primary / secondary / tertiary`，卡内文字取对应 `onPrimary / onSecondary / onTertiary`（对比度由角色对保证），第一行角色名、第二行宿主正文字体（`--b3-font-family`，`tabular-nums`）的 HEX；第二行与第一行同为 `12px / 16px`，点击复制后同字族同字号短暂显示「已复制」（加 `data-copied` 以 `500` 字重强调，不切换字体族），1 秒后恢复。点击复制该 HEX 并短暂显示「已复制」（1 秒后恢复，改色或卸载时清理定时器），作为可交互复制控件而非纯装饰贴纸。色卡使用 `m3SchemeRoles` 计算角色与 `on*` 色，与实际写入的 `m3RoleCss` 共用同一个 `Scheme` 实例（`schemeFrom` 当前生效风格、明暗模式，面板通过 `readContext()` 读最新 `values` 引用）。
 - **滑杆**：直接复用宿主 `.b3-slider` 与 `.config-range__desktop` 包装（及 `b3-tooltips` 提示），由插件 `slider` 功能注入主题已有的 M3 轨道、手柄与按压收窄；不在滑块下方另叠渐变色带（会形成双轨）。内嵌配色风格时只显示色相滑杆（色相读数带 `°`，值为 0–360 整数）；未声明 `schemeFrom` 的调色板仍显示 HCT 三轴。`step="1"` 整数步进（未拖动的分量保留原始浮点精度），色相以外两个无单位，不加多余说明文案，滑块悬停气泡（wrapper `aria-label`）即该带单位读数。程序化改值（原生取色、重置、切换风格）后向滑块派发冒泡的 `change` 以同步 `slider` 装饰轨道与手柄。
 - **锁定态**：GM3 或 baseline 命中 `disabledWhen` 时 Hero 仍使用固定种子色实心横幅与锁图标（GM3 蓝 `#0b57d0`、baseline 紫 `#6750a4`），配色风格字段与菜单保留可用，角色色卡、滑杆与重置禁用收起，原因文案显示在风格字段下方；切回动态变体恢复编辑并保留自定义种子。

@@ -110,6 +110,19 @@ describe('theme selector contracts', () => {
     expect(properties(tray + ' .block__icon').get('-webkit-app-region')).toBe('no-drag');
   });
 
+  it('开关压住宿主 3.9.1 改走 transform 的选中位移与按下缩放', () => {
+    for (const part of [
+      '.b3-switch::after',
+      '.b3-switch::before',
+      '.b3-switch:checked::after',
+      '.b3-switch:checked::before',
+      '.b3-switch:active:not(:disabled,[aria-disabled=true])::after',
+      '.b3-switch:checked:active:not(:disabled,[aria-disabled=true])::after',
+    ]) {
+      expect(properties(m3 + ' ' + part).get('transform'), part).toBe('translate(-50%,-50%)');
+    }
+  });
+
   it('只有增强滑块才接管原生手柄、轨道和进度', () => {
     const parts = rules
       .flatMap((rule) => rule.selectors)
@@ -306,19 +319,21 @@ describe('theme selector contracts', () => {
   });
 
   it('桌面控件按 ChromeOS 36px 基线，移动端保留 Figma 触控档', () => {
-    const mobile = (target: string) => {
+    const platform = (prefix: string, target: string) => {
       const values = new Map<string, string>();
-      for (const body of [
-        'body:is(.body--android,.body--ios,.body--harmony)',
-        'body:is(.body--android, .body--ios, .body--harmony)',
-      ]) {
+      for (const body of [`body:is(${prefix})`, `body:is(${prefix.replaceAll(',', ', ')})`]) {
         for (const [key, value] of properties(normalize(m3 + ' ' + body + ' ' + target))) values.set(key, value);
       }
       return values;
     };
+    const mobile = (target: string) => platform('.body--android,.body--ios,.body--harmony', target);
+    const desktop = (target: string) => platform('.body--windows,.body--linux,.body--mac', target);
 
     const button = properties(normalize(m3 + ' .b3-button'));
     expect(button.get('height')).toBe('36px');
+    expect(button.get('min-width')).toBe('5.14em');
+    expect(button.get('align-items')).toBe('center');
+    expect(button.get('gap')).toBe('var(--rc-space-sm)');
     expect(button.get('padding-left')).toBe('var(--rc-space-lg)');
     expect(button.get('padding-right')).toBe('var(--rc-space-lg)');
     expect(button.get('padding-top')).toBe('var(--rc-space-sm)');
@@ -326,11 +341,24 @@ describe('theme selector contracts', () => {
     expect(button.get('font-size')).toBe('13px');
     expect(button.get('line-height')).toBe('20px');
     expect(button.get('letter-spacing')).toBe('normal');
+    expect(properties(normalize(m3 + ' .b3-button svg')).get('width')).toBe('20px');
+    expect(desktop('.b3-button:not(.b3-button--icon):has(>svg:first-child)').get('padding-left')).toBe(
+      'var(--rc-space-md)'
+    );
+
     const mobileButton = mobile('.b3-button');
     expect(mobileButton.get('height')).toBe('40px');
+    expect(mobileButton.get('min-height')).toBe('40px');
+    expect(mobileButton.get('min-width')).toBe('0px');
+    expect(mobileButton.get('gap')).toBe('var(--rc-space-sm)');
+    expect(mobileButton.get('padding-top')).toBe('10px');
+    expect(mobileButton.get('padding-bottom')).toBe('10px');
+    expect(mobileButton.get('padding-left')).toBe('var(--rc-space-lg)');
+    expect(mobileButton.get('padding-right')).toBe('var(--rc-space-lg)');
     expect(mobileButton.get('font-size')).toBe('var(--rc-typescale-label-large-size)');
     expect(mobileButton.get('line-height')).toBe('var(--rc-typescale-label-large-line-height)');
     expect(mobileButton.get('letter-spacing')).toBe('0.00625rem');
+    expect(mobile('.b3-button svg').get('width')).toBe('20px');
 
     const input = properties(normalize(m3 + ' .b3-text-field'));
     expect(input.get('height')).toBe('36px');

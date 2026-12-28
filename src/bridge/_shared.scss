@@ -10,6 +10,8 @@
   /* 编辑区与内容卡片读取 background，窗口底板另读 body-background。 */
   --b3-theme-background: var(--rc-color-surface-bright);
   --b3-theme-background-light: var(--rc-color-surface-variant);
+  /* 侧窗与设置侧栏读取独立槽位，共用容器表面而不是编辑区亮面。 */
+  --b3-sidebar-background: var(--rc-color-surface-container);
   --b3-theme-surface: var(--rc-color-surface-container-low);
   --b3-theme-surface-light: color-mix(in oklab, var(--rc-color-surface-container) 86%, transparent);
   --b3-theme-surface-lighter: var(--rc-color-surface-container-highest);

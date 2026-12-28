@@ -66,8 +66,9 @@ ChromeOS Settings 的 WebUI 实现和 Views/Ash 系统控件在默认配置下�
 ### 按钮与图标按钮
 
 - `cr-button`：高度 **36px**，圆角 **100px**（胶囊），`padding: 8px 16px`，`line-height: 20px`。
+- 宽度随内容自适应、不设固定值；`min-width: 5.14em`（13px 字号约 **67px**）。
 - 按钮字体使用 `--cros-button-2-font`：**13px / 20px、500 字重**。
-- 带前缀或后缀图标时图标 **20px**，左右内距为 12px / 16px。
+- 带前缀或后缀图标时图标 **20px**，图标与文字间距 **8px**，左右内距为 12px / 16px（图标侧 12，另一侧 16）。
 - 聚焦轮廓为 `2px`、`outline-offset: 2px`。
 - `cr-icon-button`：Chrome Refresh 下容器 **32 × 32px**，图标 **20px**，圆形 hover / ripple。
 

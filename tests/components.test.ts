@@ -498,8 +498,8 @@ describe('theme selector contracts', () => {
     expect(mobileButton.get('font-size')).toBe('var(--rc-typescale-label-large-size)');
     expect(mobileButton.get('line-height')).toBe('var(--rc-typescale-label-large-line-height)');
     expect(mobileButton.get('letter-spacing')).toBe('0.00625rem');
-    expect(mobile('.b3-button svg').get('width')).toBe('16px');
-    expect(mobile('.b3-button svg').get('height')).toBe('16px');
+    expect(mobile('.b3-button svg').get('width')).toBe('20px');
+    expect(mobile('.b3-button svg').get('height')).toBe('20px');
 
     const input = properties(normalize(m3 + ' .b3-text-field'));
     expect(input.get('height')).toBe('36px');

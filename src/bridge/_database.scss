@@ -3,6 +3,11 @@
 @include style.only(m3) {
   --b3-av-calendar-weekend-background: var(--b3-theme-surface);
 
+  /* 3.9.1 图表脚本从根节点读取 8 个空格分隔的颜色，按最接近的静态标注色给固定色序。 */
+  --b3-av-chart-colors: var(--rc-static-blue-40) var(--rc-static-green-40) var(--rc-static-orange-40)
+    var(--rc-static-purple-40) var(--rc-static-red-40) var(--rc-static-cyan-40) var(--rc-static-yellow-40)
+    var(--rc-static-pink-40);
+
   /* 模板编辑器的输入框用菜单底色，选择器在悬停时仍应切换回菜单表面。 */
   .av__template-editor .custom-attr .b3-text-field:not(:disabled:hover),
   .av__automation-filter .av__filter-row .b3-text-field--text,

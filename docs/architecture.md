@@ -59,15 +59,15 @@ Rem Craft 将所有风格打包成一份 CSS。切换风格时，插件修改根
 
 ## 5. 思源变量映射
 
-先在思源的内置主题和 `base*.css` 中找到声明节点与消费属性，再确定默认值和例外。M3 显式覆盖思源静态声明的全部 262 个 `--b3-*`，包括字体、阴影、圆角和过渡。其他前缀以及只出现在 `var()` 中的名字也要核对。完整统计和审计口径见[宿主变量桥接](tokens.md#5-宿主变量桥接)。
+先在思源的内置主题和 `base*.css` 中找到声明节点与消费属性，再确定默认值和例外。M3 显式覆盖思源静态声明的全部 `--b3-*`，包括字体、阴影、圆角和过渡；3.9.1 新增的 32 个根变量也已补齐共享、专属或局部映射。其他前缀以及只出现在 `var()` 中的名字也要核对。完整统计和审计口径见[宿主变量桥接](tokens.md#5-宿主变量桥接)。
 
-| 作用域     | 模块                                                                                                                                                                               | 判断依据                                                                |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 共享根映射 | [_shared.scss](../src/bridge/_shared.scss)                                                                                                                                         | 表达式相同且所有参与风格都提供依赖，当前为 52 个颜色映射和 3 个窗口度量 |
-| 专属根映射 | [_m3.scss](../src/bridge/_m3.scss)、[_fluent.scss](../src/bridge/_fluent.scss)                                                                                                     | 依赖风格独有角色，或同名槽位有不同配方。如遮罩分别使用 32% 和 40%       |
-| 度量清单   | [_metrics.scss](../src/bridge/_metrics.scss)                                                                                                                                       | 度量值与名称集中维护，根节点输出和编辑区恢复继承共用清单                |
-| 局部映射   | [_controls.scss](../src/bridge/_controls.scss)、[_panels.scss](../src/bridge/_panels.scss)、[_window.scss](../src/bridge/_window.scss)、[_editor.scss](../src/bridge/_editor.scss) | 同名变量在不同组件中有不同角色，或宿主在后代重新声明了变量              |
-| 功能映射   | [_database.scss](../src/bridge/_database.scss)、[_flashcard.scss](../src/bridge/_flashcard.scss)、[_pdf.scss](../src/bridge/_pdf.scss)                                             | 同一功能的默认值、局部状态、容器条件与系统颜色写在一起                  |
+| 作用域     | 模块                                                                                                                                                                               | 判断依据                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 共享根映射 | [_shared.scss](../src/bridge/_shared.scss)                                                                                                                                         | 表达式相同且所有参与风格都提供依赖，当前为 52 个颜色槽位、22 个新增语义变量和 3 个窗口度量 |
+| 专属根映射 | [_m3.scss](../src/bridge/_m3.scss)、[_fluent.scss](../src/bridge/_fluent.scss)                                                                                                     | 依赖风格独有角色，或同名槽位有不同配方。如遮罩分别使用 32% 和 40%                          |
+| 度量清单   | [_metrics.scss](../src/bridge/_metrics.scss)                                                                                                                                       | 度量值与名称集中维护，根节点输出和编辑区恢复继承共用清单                                   |
+| 局部映射   | [_controls.scss](../src/bridge/_controls.scss)、[_panels.scss](../src/bridge/_panels.scss)、[_window.scss](../src/bridge/_window.scss)、[_editor.scss](../src/bridge/_editor.scss) | 同名变量在不同组件中有不同角色，或宿主在后代重新声明了变量                                 |
+| 功能映射   | [_database.scss](../src/bridge/_database.scss)、[_flashcard.scss](../src/bridge/_flashcard.scss)、[_pdf.scss](../src/bridge/_pdf.scss)                                             | 同一功能的默认值、局部状态、容器条件与系统颜色写在一起                                     |
 
 **间接跟随的变量也要保留可编辑的声明。** 例如 `--card-status-color` 在学习中指向 `--b3-card-warning-color`，在复习时指向 `--b3-card-success-color`。在闪卡 bridge 中写出这两条映射，保留宿主的状态条件。日后要单独更改闪卡时，只需调整这里的引用。组件仍复用思源读取变量的普通 CSS 属性。
 
@@ -84,33 +84,36 @@ Rem Craft 将所有风格打包成一份 CSS。切换风格时，插件修改根
 
 [扩展清单](../tests/fixtures/siyuan-host-extra.txt)用 `mirror` 标记沿用宿主公式或回退值的映射，用 `direct` 标记主题自行设定的值。文档内容、运行时测量和渲染器提供的输入标记为 `input`。例如文档树的缩进和操作区偏移由主题显式计算，计算所需的 `--file-tree-depth` 由思源逐行写入。插件开关另按第 6 节处理。
 
-例如思源的弹窗、菜单和下拉面板原先都消费 `--b3-dialog-shadow`（3.9.1 起菜单、下拉、浮动工具条和脑图浮层优先读取 `--b3-menu-shadow`，M3 根节点直接把它映射到 level2）。M3 根节点的弹窗阴影是 level3，菜单和下拉面板仍在本节点把 `--b3-dialog-shadow` 收到 level2 以覆盖直接读该变量的旧组件。弹窗和菜单组件就能直接使用宿主已有的 `box-shadow`。如果另一个风格也采用这套分组，可以先为两个风格分别提供对话框和浮层的语义阴影，再合并映射和局部选择器。
+例如思源的弹窗、菜单和下拉面板原先都消费 `--b3-dialog-shadow`（3.9.1 起菜单、下拉、浮动工具条和脑图浮层优先读取 `--b3-menu-shadow`，M3 根节点直接把它映射到 level2）。M3 根节点的弹窗阴影是 level3；仍直接读取 `--b3-dialog-shadow` 的取色器、关系选择器和表情/日期轻量弹层只在自身节点收到 level2，菜单和子菜单则统一使用根节点的 `--b3-menu-shadow`。弹窗和菜单组件就能直接使用宿主已有的 `box-shadow`。如果另一个风格也采用这套分组，可以先为两个风格分别提供对话框和浮层的语义阴影，再合并映射和局部选择器。
 
 局部声明比继承值优先。思源在正文与排版区重置了 31 项 UI 度量，M3 在对应节点使用 `inherit` 恢复继承，密度切换会沿同一条路径传入。只在插件开关下出现的声明不能充当默认值。
 
 ### 5.2 局部映射如何隔离和复用
 
-局部映射按**宿主节点**归档，风格由**声明所在的条件**决定。变量名沿用宿主的名字，保持思源原有的读取路径。同一选择器内可以并列多个 `style.only`，各自只包住适用的声明。以下摘自[消息条映射](../src/bridge/_controls.scss)。
+局部映射按**宿主节点**归档，风格由**声明所在的条件**决定。变量名沿用宿主的名字，保持思源原有的读取路径。同一选择器内可以并列多个 `style.only`，各自只包住适用的声明。以下摘自[消息条与工具提示映射](../src/bridge/_controls.scss)。
 
 ```scss
 .b3-snackbar__content {
   @include style.only(m3) {
-    --b3-tooltips-shadow: var(--rc-shadow-level3);
+    --b3-theme-on-primary: var(--rc-color-inverse-on-surface);
+    --b3-snackbar-color: var(--b3-theme-on-primary);
+    --b3-snackbar-error: var(--b3-snackbar-color);
   }
+}
 
-  a {
-    @include style.only(m3, fluent) {
-      --b3-theme-on-primary: var(--b3-theme-primary);
-    }
+@include style.only(m3, fluent) {
+  .tooltip a {
+    --b3-tooltips-link-color: var(--b3-theme-primary);
   }
 }
 ```
 
-消息条阴影只在 `:root:not([data-rc-style])` 下生效。链接的映射同时在 M3 和 Fluent 下生效，各自的主色由当前风格提供。切到 shadcn 时两条都失配。按以下规则扩展。
+消息条文字只在 `:root:not([data-rc-style])` 下改用反色表面的 `on-primary`，3.9.1 起链接直接继承消息条文字色。工具提示链接的新变量 `--b3-tooltips-link-color` 同时在 M3 和 Fluent 下生效，各自的主色由当前风格提供。切到 shadcn 时两条都失配。按以下规则扩展。
 
 - **同一节点、同一公式**用 `style.only(m3, fluent)` 共享。只要两个风格都提供公式依赖的令牌，最终颜色和度量可以不同。
 - **同一节点、不同公式**在该节点下并列 `style.only(m3)` 和 `style.only(fluent)`，两边可以给同一个宿主变量赋不同值。若整个分组只属于一种风格，可以把条件提到分组外层。需要增加共享声明时，将对应节点移出单风格分组，避免嵌套两个根条件。
 - **还受插件控制**时，在适用的风格块中调用第 6 节的场景混入。插件移除属性或挂载类后，局部映射应退回当前风格的普通值。容器的局部值若不应影响后代，在同一个风格范围内恢复继承边界。
+- **局部覆写主色或错误色时同步补文字别名**。根节点把 `--b3-theme-primary-text`、`--b3-theme-error-text` 映射到主题角色后，局部改 `--b3-theme-primary` 或 `--b3-theme-error` 的节点要一起补对应别名，例如选中菜单项、outline 按钮、当前 Chip 和移除按钮禁用态。
 
 [风格测试](../tests/style-guard.test.ts)验证同一节点的共享和独立公式，[映射测试](../tests/bridge.test.ts)逐一核对 Fluent 参与的局部节点。新增一个共享节点时，同时检查共享风格、未参与风格以及切回原风格后的实际计算值。
 
@@ -190,7 +193,7 @@ M3 组件令牌给出触控尺寸；桌面按 [ChromeOS 桌面控件尺寸](desk
 | select          | 40      | 36      | 桌面只参考 ChromeOS select 的尺寸与圆角：高 36、8 圆角、左内距 16、图标可见右距 16；M3 折线箭头保持 Figma 可见尺寸 12×7.4、文本到图标 8（`padding-right: 36px`）；移动端 12 圆角、`0 16`、16/24 0.5px、24px 箭头槽内的 12×7.4 M3 折线箭头；含 label 的 `field` 保持 56                                                                                                                  |
 | 单行输入        | 56      | 36      | 桌面 filled：8 圆角、8/16 内距、13/20，与 select 一致；移动端保持 outlined：12 圆角、16 内距、16/24                                                                                                                                                                                                                                                                                     |
 | textarea        | 100     | 64      | 多行高度保持；内距/字号跟随单行输入                                                                                                                                                                                                                                                                                                                                                     |
-| button          | 40      | 36      | 桌面按 ChromeOS `cr-button`：胶囊、宽度自适应且 `min-width:5.14em`（13px 字号约 67px）、纯文字 8/16 内距、带图标时图标侧 12px / 另一侧 16px、图标 20、间距 8、13/20 medium；移动端按 Figma Small（Round）：宽度自适应、10/16 内距、图标 20、间距 8、14/20 medium、字距 0.1px                                                                                                            |
+| button          | 40      | 36      | 桌面按 ChromeOS `cr-button`：胶囊、宽度自适应且 `min-width:5.14em`（13px 字号约 67px）、纯文字 8/16 内距、带图标时图标侧 12px / 另一侧 16px、图标 16（按设计指定，不用 ChromeOS 原值 20）、间距 8、13/20 medium；移动端按 Figma Small（Round）：宽度自适应、10/16 内距、图标 20、间距 8、14/20 medium、字距 0.1px                                                                       |
 | chip            | 32      | 28      | 无图标侧内距 16 / 12，图标侧 8，图标 18（ChromeOS 基线无 chip，不调整）                                                                                                                                                                                                                                                                                                                 |
 | linear progress | 4       | 4       | 两端等高                                                                                                                                                                                                                                                                                                                                                                                |
 | 通用菜单        | 16 圆角 | 12 圆角 | 未选中 / 选中 / 容器：移动端 4 / 12 / 16，桌面 4 / 8 / 12；桌面菜单项按 ChromeOS select 对齐：最小高 36、上下 padding 8、容器 4 + 项 12 得水平 16、13/20；移动端按 Figma 普通菜单：最小高 48、项 padding 12、行内上下各缩 2px 绘制 44px 胶囊、14/20；普通菜单项的状态层胶囊与选中色统一对齐 select（选中项 `tertiary-container` / `on-tertiary-container`）；移动端全屏菜单另走列表卡片 |

@@ -13,12 +13,17 @@
 
   .dock__item--active {
     --b3-toolbar-hover: var(--rc-color-surface-bright);
+    --b3-list-focus: var(--b3-toolbar-hover);
     --b3-theme-on-surface-light: var(--rc-color-on-surface);
   }
 
   .dock__item--activefocus {
     --b3-theme-primary: var(--rc-color-surface-bright);
     --b3-theme-on-primary: var(--rc-color-on-surface);
+  }
+
+  .toolbar__item--active {
+    --b3-list-focus: var(--b3-toolbar-hover);
   }
 
   #menu > .toolbar,

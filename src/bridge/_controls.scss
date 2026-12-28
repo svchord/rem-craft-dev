@@ -2,29 +2,25 @@
 @use 'm3';
 @use 'scenarios';
 
-/* 链接颜色可共享，消息条本身的反色表面和阴影只属于 M3。 */
+/* 消息条的文字在 M3 走反色表面上的 on-primary，Fluent 继续沿用共享根映射。 */
 .b3-snackbar__content {
   @include style.only(m3) {
     --b3-tooltips-shadow: var(--rc-shadow-level3);
     --b3-border-radius: var(--b3-border-radius-s);
     --b3-theme-on-primary: var(--rc-color-inverse-on-surface);
+    --b3-snackbar-color: var(--b3-theme-on-primary);
+    --b3-snackbar-error: var(--b3-snackbar-color);
 
     .b3-chip--primary,
     .b3-button--progress {
       --b3-theme-on-primary: var(--rc-color-on-primary);
     }
   }
-
-  a {
-    @include style.only(m3, fluent) {
-      --b3-theme-on-primary: var(--b3-theme-primary);
-    }
-  }
 }
 
 @include style.only(m3, fluent) {
   .tooltip a {
-    --b3-theme-secondary: var(--b3-theme-primary);
+    --b3-tooltips-link-color: var(--b3-theme-primary);
   }
 
   .treeItem > a {
@@ -32,14 +28,9 @@
   }
 }
 
-/* 宿主在后代重新声明变量时，根节点上的继承值会失效。 */
+/* 3.9.1 起菜单、下拉、提示与浮动面板直接读取根节点的 --b3-menu-shadow；
+ * 仍读取 --b3-dialog-shadow 的取色器、关系选择器和轻量弹层在这里降到 level2。 */
 @include style.only(m3) {
-  .b3-menu,
-  .b3-menu__submenu,
-  .b3-select,
-  .protyle-hint,
-  .protyle-util,
-  .block__popover,
   .pcr-app,
   .av__select-dropdown,
   :is([data-key='dialog-emojis'], .date-picker-dialog) .b3-dialog__container {
@@ -66,6 +57,7 @@
   /* 字体菜单只在 44px 的内容区画状态层，宿主的 48px 整行高亮会叠色。 */
   .b3-menu.theme-select-host-menu .b3-list {
     --b3-list-hover: transparent;
+    --b3-list-focus: transparent;
   }
 
   .b3-menu--fullscreen.b3-menu--sheet > .b3-menu__title--root::before {
@@ -85,6 +77,7 @@
 
   .b3-menu__item--selected {
     --b3-theme-primary: var(--rc-color-on-secondary-container);
+    --b3-theme-primary-text: var(--rc-color-on-secondary-container);
     --b3-menu-background: var(--rc-color-secondary-container);
     --b3-list-hover: var(--b3-menu-background);
   }
@@ -158,7 +151,6 @@
     }
 
     &:focus:not(:where(.av__template-editor .custom-attr *)) {
-      --b3-theme-primary-light: var(--b3-border-color);
       --b3-focus-color: var(--b3-border-color);
     }
   }
@@ -202,6 +194,12 @@
 
   .b3-button {
     --b3-border-radius: var(--rc-shape-corner-full);
+    /* M3 tonal/文字按钮的状态层与边框由主题组件绘制，局部清掉宿主的按钮反馈。 */
+    --b3-button-outline-color: var(--rc-color-on-secondary-container);
+    --b3-button-outline-shadow: none;
+    --b3-button-outline-hover-shadow: none;
+    --b3-button-hover: transparent;
+    --b3-button-active: transparent;
 
     &--icon {
       --b3-border-radius: var(--b3-border-radius-s);
@@ -217,6 +215,7 @@
 
     &--outline:not(:disabled) {
       --b3-theme-primary: var(--rc-color-on-secondary-container);
+      --b3-theme-primary-text: var(--rc-color-on-secondary-container);
     }
 
     &--big {
@@ -246,6 +245,7 @@
 
     &--remove:disabled {
       --b3-theme-error: color-mix(in oklab, var(--rc-color-error) 38%, transparent);
+      --b3-theme-error-text: var(--b3-theme-error);
     }
   }
 
@@ -289,6 +289,7 @@
     /* 语义标签也可能被勾选，主色和状态色仍由宿主的语义变体决定。 */
     &--current:not(:where(.b3-chip--primary, .b3-chip--info, .b3-chip--warning, .b3-chip--error, .b3-chip--success)) {
       --b3-theme-primary: var(--rc-color-secondary-container);
+      --b3-theme-primary-text: var(--rc-color-on-secondary-container);
       --b3-theme-on-primary: var(--rc-color-on-secondary-container);
     }
 

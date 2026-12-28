@@ -13,21 +13,16 @@ it('共享映射只计入参与的风格，Fluent 不接收依赖 Material 的�
   const material = coverage(css);
   const other = coverage(css, 'fluent');
   expect(material.common).toEqual(other.common);
-  expect(material.common.size).toBe(55);
+  expect(material.common.size).toBe(77);
   expect(common).toHaveLength(52);
   expect([...other.root].filter((name) => !other.common.has(name)).sort()).toEqual([
     '--b3-body-background',
     '--b3-mask-background',
   ]);
-  expect([...other.local].sort()).toEqual([
-    '--b3-theme-on-background',
-    '--b3-theme-on-primary',
-    '--b3-theme-secondary',
-  ]);
+  expect([...other.local].sort()).toEqual(['--b3-theme-on-background', '--b3-tooltips-link-color']);
   const links = [
-    ['.treeItem > a', '--b3-theme-on-background'],
-    ['.b3-snackbar__content a', '--b3-theme-on-primary'],
-    ['.tooltip a', '--b3-theme-secondary'],
+    ['.treeItem > a', '--b3-theme-on-background', 'var(--b3-theme-primary)'],
+    ['.tooltip a', '--b3-tooltips-link-color', 'var(--b3-theme-primary)'],
   ];
   const local: string[] = [];
   for (const rule of rules) {
@@ -39,9 +34,9 @@ it('共享映射只计入参与的风格，Fluent 不接收依赖 Material 的�
       });
     }
   }
-  expect(local.sort()).toEqual(links.map((pair) => pair.join(' ')).sort());
-  for (const [part, name] of links) {
-    expect(properties(shared + ' ' + part).get(name)).toBe('var(--b3-theme-primary)');
+  expect(local.sort()).toEqual(links.map(([part, name]) => part + ' ' + name).sort());
+  for (const [part, name, value] of links) {
+    expect(properties(shared + ' ' + part).get(name)).toBe(value);
   }
   expect(coverage(css, 'shadcn').root.size).toBe(0);
 });
@@ -52,8 +47,8 @@ it('M3 根节点显式覆盖全部内置颜色和布局，局部变量不能用�
   expect([...slots].filter((slot) => !root.has(slot))).toEqual([]);
   expect(root.has('--sidebar-width')).toBe(true);
   expect([...root].filter((name) => name.startsWith('--b3-ui-'))).toHaveLength(31);
-  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(222);
-  expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(46);
+  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(246);
+  expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(47);
   for (const selector of [fluent, m3]) {
     const names = bridge
       .filter((entry) => entry.selector === selector || entry.selector === shared)
@@ -68,7 +63,14 @@ it('共用阴影按弹窗、菜单和提示条分级，过渡跟随减少动态�
   expect(root.get('--b3-dialog-shadow')).toBe('var(--rc-shadow-level3)');
   expect(root.get('--b3-menu-shadow')).toBe('var(--rc-shadow-level2)');
   for (const part of ['.b3-menu', '.b3-menu__submenu', '.b3-select', '.block__popover']) {
-    expect(properties(m3 + ' ' + part).get('--b3-dialog-shadow')).toBe('var(--rc-shadow-level2)');
+    expect(properties(m3 + ' ' + part).has('--b3-dialog-shadow')).toBe(false);
+  }
+  for (const part of [
+    '.pcr-app',
+    '.av__select-dropdown',
+    ':is([data-key=dialog-emojis], .date-picker-dialog) .b3-dialog__container',
+  ]) {
+    expect(properties(m3 + ' ' + part).get('--b3-dialog-shadow'), part).toBe('var(--rc-shadow-level2)');
   }
   expect(root.get('--b3-tooltips-shadow')).toBe('var(--rc-shadow-level0)');
   expect(properties(m3 + ' .b3-snackbar__content').get('--b3-tooltips-shadow')).toBe('var(--rc-shadow-level3)');
@@ -115,6 +117,64 @@ it('水波纹只替代 overlay 按钮的指针反馈，键盘焦点仍使用状�
     const button = m3 + ' .b3-button--' + variant + ':hover:not(:disabled,[aria-disabled=true],:active,:focus-visible)';
     expect(properties(button).has('box-shadow')).toBe(false);
   }
+});
+
+it('按钮颜色直连宿主按钮变量，不再沿用内置主题的固定蓝色', () => {
+  const root = properties(shared);
+  expect(root.get('--b3-button-background')).toBe('var(--rc-color-primary)');
+  expect(root.get('--b3-button-text-color')).toBe('var(--rc-color-primary)');
+  expect(root.get('--b3-button-white-color')).toBe('var(--rc-color-primary)');
+  expect(root.get('--b3-button-outline-color')).toBe('var(--b3-theme-primary-text)');
+  expect(root.get('--b3-button-hover')).toBe('var(--b3-theme-primary-lightest)');
+  expect(root.get('--b3-button-active')).toBe('var(--b3-theme-primary-lighter)');
+  const button = properties(m3 + ' .b3-button');
+  expect(button.has('--b3-button-background')).toBe(false);
+  expect(button.has('--b3-button-text-color')).toBe(false);
+  expect(button.has('--b3-button-white-color')).toBe(false);
+  expect(button.get('--b3-button-outline-color')).toBe('var(--rc-color-on-secondary-container)');
+  expect(button.get('--b3-button-outline-shadow')).toBe('none');
+  expect(button.get('--b3-button-outline-hover-shadow')).toBe('none');
+  expect(button.get('--b3-button-hover')).toBe('transparent');
+  expect(button.get('--b3-button-active')).toBe('transparent');
+  expect(properties(m3 + ' .b3-button--outline:not(:disabled)').get('--b3-theme-primary-text')).toBe(
+    'var(--rc-color-on-secondary-container)'
+  );
+  expect(properties(m3 + ' .b3-button--remove:disabled').get('--b3-theme-error-text')).toBe('var(--b3-theme-error)');
+});
+
+it('3.9.1 新增宿主变量按共享语义和 M3 场景分层映射', () => {
+  const root = properties(shared);
+  for (const [name, value] of Object.entries({
+    '--b3-theme-primary-text': 'var(--rc-color-primary)',
+    '--b3-theme-error-text': 'var(--rc-color-error)',
+    '--b3-toolbar-emphasis': 'var(--rc-color-on-surface)',
+    '--b3-field-hover-border-color': 'var(--b3-border-color)',
+    '--b3-focus-color': 'var(--rc-color-secondary)',
+    '--b3-focus-shadow-color': 'color-mix(in oklab, var(--rc-color-secondary) 38%, transparent)',
+    '--b3-list-focus': 'var(--b3-list-hover)',
+    '--b3-config-description': 'var(--rc-color-on-surface-variant)',
+    '--b3-config-divider': 'var(--b3-border-color)',
+    '--b3-snackbar-background': 'var(--b3-tooltips-background)',
+    '--b3-snackbar-color': 'var(--b3-theme-on-primary)',
+    '--b3-snackbar-error': 'var(--b3-theme-on-primary)',
+    '--b3-search-mark-background': 'var(--b3-protyle-inline-mark-background)',
+    '--b3-av-grid-line': 'var(--b3-theme-surface-lighter)',
+    '--b3-embed-border-color': 'var(--b3-theme-on-surface-light)',
+    '--b3-bq-border-color': 'var(--b3-theme-surface-lighter)',
+  })) {
+    expect(root.get(name), name).toBe(value);
+  }
+  const m3Root = properties(m3);
+  expect(m3Root.get('--b3-select-arrow')).toBe('none');
+  expect(m3Root.get('--b3-av-chart-colors')?.split(/\s+/)).toHaveLength(8);
+  expect(properties(m3 + ' .b3-snackbar__content').get('--b3-snackbar-color')).toBe('var(--b3-theme-on-primary)');
+  expect(properties(m3 + ' .b3-snackbar__content').get('--b3-snackbar-error')).toBe('var(--b3-snackbar-color)');
+  expect(properties(m3 + ' .b3-menu__item--selected').get('--b3-theme-primary-text')).toBe(
+    'var(--rc-color-on-secondary-container)'
+  );
+  expect(properties(m3 + ' .b3-menu.theme-select-host-menu .b3-list').get('--b3-list-focus')).toBe('transparent');
+  expect(properties(m3 + ' .dock__item--active').get('--b3-list-focus')).toBe('var(--b3-toolbar-hover)');
+  expect(properties(m3 + ' .toolbar__item--active').get('--b3-list-focus')).toBe('var(--b3-toolbar-hover)');
 });
 
 it('M3 的开关描边、进度颜色和停靠栏度量交由宿主读取', () => {
@@ -314,13 +374,13 @@ it('保留宿主绕过普通映射的只读菜单、折叠按钮、开关和输�
   expect(properties(m3 + ' .b3-switch:disabled:not(:checked)::after').get('--b3-switch-thumb')).toContain('38%');
   expect(properties(m3 + ' .b3-switch:disabled').get('--b3-switch-background')).toContain('12%');
   expect(
-    properties(m3 + ' .b3-text-field:focus:not(:where(.av__template-editor .custom-attr *))').get(
-      '--b3-theme-primary-light'
-    )
-  ).toBe('var(--b3-border-color)');
-  expect(
     properties(m3 + ' .b3-text-field:focus:not(:where(.av__template-editor .custom-attr *))').get('--b3-focus-color')
   ).toBe('var(--b3-border-color)');
+  expect(
+    properties(m3 + ' .b3-text-field:focus:not(:where(.av__template-editor .custom-attr *))').has(
+      '--b3-theme-primary-light'
+    )
+  ).toBe(false);
   expect(properties(m3 + ' .b3-text-field').get('--b3-field-hover-border-color')).toBe('var(--b3-border-color)');
   expect(properties(m3 + ' .av__views .b3-text-field').get('transition')).toBe(
     'var(--b3-width-transition),box-shadow var(--ts-motion-fast-spatial)'

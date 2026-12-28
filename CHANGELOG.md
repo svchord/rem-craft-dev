@@ -24,6 +24,34 @@
 * **plugin:** 构建配置改由插件按类型注入，项目只传入参 ([f10f2ec](https://github.com/svchord/rem-craft-dev/commit/f10f2ecf5f064e14f28080bb77a9b01e56bb93fb))
 * **plugin:** 统一 entry 入参，构建配置按类型注入且补缺不覆盖 ([747e182](https://github.com/svchord/rem-craft-dev/commit/747e182669d70b0b135fb7313974cb5a7754891c))
 
+## [3.3.0](https://github.com/svchord/rem-craft-dev/compare/v3.2.0...v3.3.0) (2026-12-28)
+
+
+### Features
+
+* **bazaar:** 优化集市卡片列表与详情页样式 ([a4e019e](https://github.com/svchord/rem-craft-dev/commit/a4e019e5f5d7e1d17f46b5f59a11d48dbf6cd5f5))
+* **toolbar:** 增加仅 Windows 可用的顶栏思源图标开关 ([8a9a9cb](https://github.com/svchord/rem-craft-dev/commit/8a9a9cb76809bf44b91b76446da278817f176925))
+* **toolbar:** 统一顶栏思源图标与停靠栏图标尺寸 ([9dc0fae](https://github.com/svchord/rem-craft-dev/commit/9dc0faed3ef13fa0d673c10ae72b44a3326b0bdf))
+* 同步 M3 select 与字体菜单样式 ([45e99d9](https://github.com/svchord/rem-craft-dev/commit/45e99d9deb91a0c8b7b50cfc694948b5267d4e52))
+* 同步 M3 配色风格设置与组件交互过渡 ([48859fa](https://github.com/svchord/rem-craft-dev/commit/48859fae12374d23bc576537218d040e68c9c1aa))
+* 由插件视觉节点接管 M3 开关 ([634ffa8](https://github.com/svchord/rem-craft-dev/commit/634ffa8392ca1fd2ed544a1239cfba4eefc53157))
+
+
+### Bug Fixes
+
+* **bazaar:** 对齐关键词展开按钮与其他 chip ([dc083c6](https://github.com/svchord/rem-craft-dev/commit/dc083c613d57b842503f4dd9f445df1bb5546557))
+* **button:** 移除按钮悬停阴影 ([69766ba](https://github.com/svchord/rem-craft-dev/commit/69766ba2def7f0ecf2b4fdbfe9cb93653709d613))
+* **settings:** 桌面上隐藏移动端范围下拉框 ([2488c68](https://github.com/svchord/rem-craft-dev/commit/2488c68b27823d3fe31638eefecdaa022381689f))
+* **toolbar:** 让顶栏思源图标区可拖拽窗口 ([cff1fe1](https://github.com/svchord/rem-craft-dev/commit/cff1fe1b31b207c4ffbbb1847a3ea752aee877f4))
+* 对齐思源 3.9.1 新增宿主变量 ([254c7b5](https://github.com/svchord/rem-craft-dev/commit/254c7b5476cce2e10560a0ef31a1e66963abee15))
+* 对齐普通菜单分割线缩进与间距 ([5e2a7c8](https://github.com/svchord/rem-craft-dev/commit/5e2a7c8d3be9fe2b3c8731f2fe9c974a2cc3d3f0))
+* 对齐桌面端控件尺寸与菜单面板样式 ([637dad4](https://github.com/svchord/rem-craft-dev/commit/637dad4ea3956b34909cd943dbb508d112a87be0))
+* 对齐菜单图标阴影与按钮图标槽 ([4d2fe94](https://github.com/svchord/rem-craft-dev/commit/4d2fe946e0a1e80b4078762db85001ae0cbba5f1))
+* 对齐页签按钮条与设置弹窗尺寸 ([ca279e1](https://github.com/svchord/rem-craft-dev/commit/ca279e1aed9834921541f89dcb7b55ff1dbbc1cc))
+* 新增分组菜单独立阴影 token 并同步文档 ([5f4d79c](https://github.com/svchord/rem-craft-dev/commit/5f4d79ccca9fa548cefb6fb2731c78800c9aa127))
+* 统一桌面端 filled 输入框与开关动效 ([acd6aed](https://github.com/svchord/rem-craft-dev/commit/acd6aed242b756ed4acf436185f4d4c5af7e61b2))
+* 适配思源 3.9.1 开关并调整桌面控件样式 ([7385b5c](https://github.com/svchord/rem-craft-dev/commit/7385b5c1d633c0b7846c4768c13a6f3c318a81dc))
+
 ## [3.2.0](https://github.com/svchord/rem-craft-dev/compare/v3.1.0...v3.2.0) (2026-12-21)
 
 

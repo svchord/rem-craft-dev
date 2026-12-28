@@ -28,16 +28,16 @@
 
 `layout-spatial` 是自定义档，不是 M3 发布的命名令牌：刚度和时间窗沿用 `default-spatial`（k380 / 450ms），阻尼从 ζ0.8 提到 ζ1.0。官方 spatial 档都会过冲，而 [How it works](https://m3.material.io/styles/motion/overview/how-it-works) 明确说 damping 为 1 时完全去掉回弹，也允许自建 motion scheme；effects 档虽然 ζ=1，但 [MotionScheme](https://github.com/androidx/androidx/blob/ec985eed3cba8444e5aaa52a748333397a1298f3/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt) 把它的语义定为不改变 shape/bounds 的属性（颜色、透明度），不能借给宽度和边距。布局几何在 flex 文档流里，过冲会越过终值把中心区压窄、让刚好铺满的内容多折一行，闪出纵向滚动条，所以单独走这档；浮动侧窗的位移、页签指示条等不触发布局重排的视觉运动仍用官方 `default-spatial`。
 
-| 交互                           | 几何                                  | 颜色或透明度                                        |
-| ------------------------------ | ------------------------------------- | --------------------------------------------------- |
-| 固定侧窗、接缝、内角和整栏让位 | LayoutSpatial 450ms（自定义，零过冲） | 固定侧窗开合不淡化                                  |
-| Chrome 文档页签开合            | Chromium EASE_OUT 200ms               | 图标和关闭按钮随槽位进度分段显隐                    |
-| 浮动侧窗和移动抽屉             | 打开 DefaultSpatial，关闭 FastEffects | 浮动侧窗独立使用 FastEffects                        |
-| 菜单、浮层、颜色面板           | 双向 FastSpatial 420ms                | 双向 FastEffects 149ms                              |
-| 普通页签和数据库指示条         | DefaultSpatial                        | 选中 DefaultEffects 190ms，取消 FastEffects         |
-| 集市详情、预览和阅读胶囊       | DefaultSpatial                        | 详情和预览用 DefaultEffects，列表淡出用 FastEffects |
+| 交互                           | 几何                                                            | 颜色或透明度                                        |
+| ------------------------------ | --------------------------------------------------------------- | --------------------------------------------------- |
+| 固定侧窗、接缝、内角和整栏让位 | LayoutSpatial 450ms（自定义，零过冲）                           | 固定侧窗开合不淡化                                  |
+| Chrome 文档页签开合            | Chromium EASE_OUT 200ms                                         | 图标和关闭按钮随槽位进度分段显隐                    |
+| 浮动侧窗和移动抽屉             | 打开 DefaultSpatial，关闭 FastEffects                           | 浮动侧窗独立使用 FastEffects                        |
+| 菜单、浮层、颜色面板           | 双向 FastSpatial 420ms                                          | 双向 FastEffects 149ms                              |
+| 普通页签和数据库指示条         | DefaultSpatial                                                  | 选中 DefaultEffects 190ms，取消 FastEffects         |
+| 集市详情、预览和阅读胶囊       | DefaultSpatial                                                  | 详情和预览用 DefaultEffects，列表淡出用 FastEffects |
 | 开关与连接按钮                 | 开关按下/松开的尺寸与位移均用 FastSpatial；连接按钮 FastSpatial | FastEffects                                         |
-| Chip 勾选图标                  | 展开 FastSpatial，收起 DefaultEffects | 淡入 SlowEffects 326ms，淡出 FastEffects            |
+| Chip 勾选图标                  | 展开 FastSpatial，收起 DefaultEffects                           | 淡入 SlowEffects 326ms，淡出 FastEffects            |
 
 Chip 容器的内距保持不变，勾选图标按对应尺寸抵消左侧内距差和空白间隔。图标的宽度与右边距一起变化，避免文字在切换首帧向反方向跳动。
 

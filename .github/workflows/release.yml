@@ -1,7 +1,9 @@
 name: Release
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -10,44 +12,108 @@ on:
         required: false
         type: string
 
-# 顶层清空，权限按 job 显式授予。
+# 顶层清空，权限按 job 显式授予；release-please 写操作只用独立的 App token。
 permissions: {}
-
-concurrency:
-  group: release-${{ github.repository }}
-  cancel-in-progress: false
 
 jobs:
   release-please:
-    name: Release PR
+    name: Release
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    # 仅同仓 main push 的 CI 成功且与 github.sha 一致，或在 main 手动触发才运行；
+    # job 级 concurrency 在 if 之后生效，无效触发不会抢占发布串行组。
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_sha == github.sha))
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
-      contents: write # 建 release commit / tag / GitHub Release
-      pull-requests: write # 开 Release PR
+      actions: read
+      contents: read
+      pull-requests: read
     outputs:
+      verified_sha: ${{ steps.verify.outputs.verified_sha }}
+      tag_name: ${{ inputs.tag || steps.release.outputs.tag_name }}
       release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
 
     steps:
-      # 由 GitHub App 生成 token：默认 GITHUB_TOKEN 创建的 Release PR 不会触发 CI。
-      - uses: actions/create-github-app-token@v3
+      # 门禁与目标 SHA 解析：只读 GITHUB_TOKEN；手动补 tag 走 tag 自身提交并同样要求该 SHA 的 main push CI 绿。
+      - name: Verify target SHA and CI
+        id: verify
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$MANUAL_TAG" ]; then
+            sha="$GITHUB_SHA"
+            main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+            if [ "$main_sha" != "$sha" ]; then
+              echo "::error::main HEAD ($main_sha) moved from trigger SHA ($sha); re-run manually after CI succeeds on current main."
+              exit 1
+            fi
+            pending=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state merged --label 'autorelease: pending' --json mergeCommit --jq '.[].mergeCommit.oid')
+            if [ -n "$pending" ]; then
+              while IFS= read -r commit; do
+                if [ "$commit" != "$sha" ]; then
+                  echo "::error::Merged autorelease: pending PR commit ($commit) differs from release SHA ($sha); inspect pending release PRs before releasing."
+                  exit 1
+                fi
+              done <<< "$pending"
+            fi
+          else
+            tag_re='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
+            if [[ ! "$MANUAL_TAG" =~ $tag_re || "$MANUAL_TAG" == *..* || "$MANUAL_TAG" == *. ]]; then
+              echo "::error::Manual tag '$MANUAL_TAG' must be a safe vX.Y.Z semver tag without spaces, slashes, options or line breaks."
+              exit 1
+            fi
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$MANUAL_TAG" --jq '.sha')
+          fi
+
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Resolved commit SHA is not a non-empty 40-char lowercase hex: '$sha'."
+            exit 1
+          fi
+
+          ci=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha&per_page=1" --jq '.workflow_runs[0] | [.head_repository.full_name,.head_sha,.status,.conclusion] | join(":")')
+          expected_ci="${GITHUB_REPOSITORY}:${sha}:completed:success"
+          if [ "$ci" != "$expected_ci" ]; then
+            echo "::error::Latest main push CI for $sha is '$ci' (expected '$expected_ci'); do not fall back to historical green runs."
+            exit 1
+          fi
+
+          echo "verified_sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # 门禁通过后才签发 App token：默认 GITHUB_TOKEN 创建的 Release PR 不会触发 CI。
+      - name: Create GitHub App token
+        if: ${{ inputs.tag == '' }}
         id: app-token
+        uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
 
-      # 每次 push 到 main 都会跑：有已合并的 Release PR 就建 tag + Release，
-      # 否则开或更新 Release PR。Release PR 只改版本号与 CHANGELOG。
+      # 手动补 tag 不跑 release-please：该路径只重打已有 tag 的包，不建新 tag/Release PR。
       - name: Release Please
+        if: ${{ inputs.tag == '' }}
         id: release
         uses: googleapis/release-please-action@v5
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          target-branch: main
 
-      # 有打开的 Release PR 时开启 auto-merge；直接读取 release-please 输出，避免 label 索引延迟。
+      # 直接读取 release-please 输出开启 auto-merge，避免 label 索引延迟；API 失败在赋值处即中止。
       - name: Enable auto-merge for release PR
         if: ${{ steps.release.outputs.prs_created == 'true' }}
         shell: bash
@@ -59,29 +125,58 @@ jobs:
           set -euo pipefail
           printf '%s' "$PRS" | jq -r '.[].number' | while read -r number; do
             [ -z "$number" ] && continue
-            if [ "$(gh pr view "$number" --json autoMergeRequest --jq '.autoMergeRequest == null')" = "true" ]; then
+            auto_merge=$(gh pr view "$number" --json autoMergeRequest --jq '.autoMergeRequest == null')
+            if [ "$auto_merge" = "true" ]; then
               gh pr merge "$number" --auto --squash
             fi
           done
 
-  # 打包与上传必须发生在 tag 之后，所以独立成 job 依赖上面的输出。
-  # 只在「这次 push 刚好合并了 Release PR」或手动指定 tag 时执行。
+      - name: Verify created release SHA
+        if: ${{ steps.release.outputs.release_created == 'true' }}
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
+          VERIFIED_SHA: ${{ steps.verify.outputs.verified_sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RELEASE_TAG" ]; then
+            echo "::error::release-please reported release_created=true but tag_name is empty."
+            exit 1
+          fi
+          if [ -z "$RELEASE_SHA" ] || [ -z "$VERIFIED_SHA" ] || [ "$RELEASE_SHA" != "$VERIFIED_SHA" ] || [ "$RELEASE_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::Created release SHA ($RELEASE_SHA) does not match verified GITHUB_SHA ($GITHUB_SHA); refusing to package from main."
+            exit 1
+          fi
+
+  # 打包不持有写权限、不上传 Release：按已验证 tag 检出并核对提交与清单版本后交 artifact。
   package:
     name: Package
     needs: release-please
-    if: ${{ needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch' && inputs.tag != '' }}
+    if: ${{ needs.release-please.outputs.release_created == 'true' || (github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write # 上传 package.zip 到 Release
-    env:
-      TAG_NAME: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+      contents: read
     steps:
-      # 按该版本的 tag 检出，而不是检出触发分支：产物必须由这个版本的源码构建。
       - name: Checkout release tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG_NAME }}
+          ref: refs/tags/${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+
+      # 安装依赖与跑源码前先确认检出的就是门禁通过的提交。
+      - name: Verify checked-out SHA
+        shell: bash
+        env:
+          VERIFIED_SHA: ${{ needs.release-please.outputs.verified_sha }}
+        run: |
+          set -euo pipefail
+          head_sha=$(git rev-parse HEAD)
+          if [ -z "$VERIFIED_SHA" ] || [ "$head_sha" != "$VERIFIED_SHA" ]; then
+            echo "::error::Checked out HEAD ($head_sha) != verified SHA ($VERIFIED_SHA)."
+            exit 1
+          fi
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
@@ -93,24 +188,73 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        shell: bash
         run: pnpm install --frozen-lockfile
 
-      # 发布前再跑一遍完整校验，避免把红着的代码发出去。
-      - name: Check (format + lint + type + test)
+      - name: Check
+        shell: bash
         run: pnpm run check
 
-      # 生产构建会校验清单并把 package.zip 写到项目根。
+      # 不跑 pnpm run build（会重复 tsc）；vite build 内部已做插件生产清单校验。
       - name: Build package.zip
-        run: pnpm run build
+        shell: bash
+        run: pnpm exec vite build
 
-      # Release 由 release-please 以 draft 建好，先补资产再转正：
-      # 集市按 Release 拉 package.zip，先公开会短暂暴露一个没有产物的版本。
-      - name: Upload package.zip
+      - name: Verify package.zip
+        shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$TAG_NAME" package.zip --clobber
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          unzip -tq package.zip
+          unzip -p package.zip theme.json | jq -e --arg tag "$TAG_NAME" '((.version | type) == "string") and (("v" + .version) == $tag)' > /dev/null
 
-      - name: Publish release
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-package
+          path: package.zip
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  # 唯一的写权限 job：不 checkout、不跑源码或依赖，只核验 tag 未移动后上传并转正 draft Release。
+  publish:
+    name: Publish
+    needs: [release-please, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release-${{ github.repository }}-${{ needs.release-please.outputs.tag_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: release-package
+
+      - name: Verify and publish release
+        shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "$TAG_NAME" --draft=false
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          VERIFIED_SHA: ${{ needs.release-please.outputs.verified_sha }}
+        run: |
+          set -euo pipefail
+          release_tag=$(gh release view "$TAG_NAME" --json tagName --jq '.tagName')
+          if [ -z "$release_tag" ] || [ "$release_tag" != "$TAG_NAME" ]; then
+            echo "::error::Existing release tag ($release_tag) does not match target tag ($TAG_NAME)."
+            exit 1
+          fi
+          tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$TAG_NAME" --jq '.sha')
+          if [ -z "$VERIFIED_SHA" ] || [ "$tag_sha" != "$VERIFIED_SHA" ]; then
+            echo "::error::Tag $TAG_NAME now resolves to $tag_sha, expected $VERIFIED_SHA; tag moved, refusing to upload."
+            exit 1
+          fi
+          test -s package.zip
+          gh release upload "$TAG_NAME" package.zip --clobber
+          gh release edit "$TAG_NAME" --draft=false

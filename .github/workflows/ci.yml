@@ -20,21 +20,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 只跑发布平台：打包在 release.yml 里同样用 ubuntu，Windows 特有的
-        # symlink/UAC 路径只在 watch 模式执行，CI 的构建永远走不到。
+        # 发布打包固定跑在 ubuntu，Windows 专有的 symlink/UAC 分支只在本地 watch 走到。
         os: [ubuntu-latest]
-        # 下限取 package.json 的 engines（22.18.0），上限取当前 LTS；中间的 24
-        # 是 release.yml 打包所用的版本，不测它等于漏掉发版那条路径。
-        node: [22, 24, 26]
+        # 只测开发支持的主版本（不含 25）：24 跑完整 check，26 跑测试，两格都做生产打包与 ZIP 校验。
+        node: [24, 26]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # 版本由 package.json 的 packageManager 字段决定，这里不重复声明。
+      # 版本由 package.json 的 packageManager 字段提供，不在工作流重复声明。
       - name: Install pnpm
         uses: pnpm/action-setup@v6
 
-      # 不设 registry-url：CI 不发布，设了只会让 setup-node 生成带空 token 的 .npmrc。
+      # CI 不发布 npm，不设 registry-url，避免生成带空 token 的 .npmrc。
       - name: Install Node.js
         uses: actions/setup-node@v6
         with:
@@ -42,11 +42,24 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        shell: bash
         run: pnpm install --frozen-lockfile
 
-      - name: Check (format + lint + type + test)
+      # check 已含 format/lint/tsc/test，只在发版同款 Node 24 跑一次，避免重复 tsc/lint。
+      - name: Check
+        if: matrix.node == 24
+        shell: bash
         run: pnpm run check
 
-      # 生产构建会校验产物清单并打包 package.zip，校验不通过则构建失败。
-      - name: Build and verify artifacts
-        run: pnpm run build
+      - name: Test
+        if: matrix.node != 24
+        shell: bash
+        run: pnpm run test
+
+      # 直接 vite build（不再重复 tsc）触发插件生产清单校验，并测成品 ZIP CRC。
+      - name: Build and verify package.zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm exec vite build
+          unzip -tq package.zip

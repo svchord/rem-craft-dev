@@ -24,6 +24,13 @@
 * **plugin:** 构建配置改由插件按类型注入，项目只传入参 ([f10f2ec](https://github.com/svchord/rem-craft-dev/commit/f10f2ecf5f064e14f28080bb77a9b01e56bb93fb))
 * **plugin:** 统一 entry 入参，构建配置按类型注入且补缺不覆盖 ([747e182](https://github.com/svchord/rem-craft-dev/commit/747e182669d70b0b135fb7313974cb5a7754891c))
 
+## [3.3.1](https://github.com/svchord/rem-craft-dev/compare/v3.3.0...v3.3.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **bridge:** 补齐思源宿主变量映射并按功能重组 bridge ([9617e16](https://github.com/svchord/rem-craft-dev/commit/9617e16a91c31dcf0def1f8fade05da3f0dff577))
+
 ## [3.3.0](https://github.com/svchord/rem-craft-dev/compare/v3.2.0...v3.3.0) (2026-12-28)
 
 

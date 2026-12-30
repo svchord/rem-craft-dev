@@ -1,0 +1,94 @@
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-config-description: var(--rc-color-on-surface-variant);
+  --b3-config-divider: var(--b3-border-color);
+}
+
+@include style.only(m3) {
+  --b3-dialog-shadow: var(--rc-shadow-level3);
+
+  --b3-mask-background: color-mix(in oklab, var(--rc-color-scrim) 32%, transparent);
+
+  .config__panel,
+  .config__tab-wrap {
+    --b3-theme-background: var(--rc-color-surface-container);
+  }
+
+  .b3-dialog__container {
+    --b3-border-radius-b: var(--rc-shape-corner-value-extra-large);
+    --b3-theme-surface: var(--rc-color-surface-container-high);
+
+    /* 这两个容器在宿主中改读 background，普通弹窗则读取 surface。 */
+    &--theme,
+    &--database-row {
+      --b3-theme-background: var(--b3-theme-surface);
+    }
+  }
+
+  .b3-dialog[data-theme-dialog-id='data-history'] > .b3-dialog__container {
+    --b3-theme-surface: var(--rc-color-surface-container);
+  }
+
+  :is([data-key='dialog-emojis'], .date-picker-dialog) .b3-dialog__container {
+    --b3-theme-surface: var(--rc-color-surface-container-low);
+    --b3-border-radius-b: var(--rc-shape-corner-value-medium);
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-dialog__container {
+    --b3-border-radius-b: var(--rc-shape-corner-extra-large-top);
+  }
+
+  /* 动作行上方已有 16px，正文再留 8px。 */
+  .b3-dialog[data-theme-dialog-actions='present'] .b3-dialog__content {
+    --b3-ui-dialog-content-padding: var(--rc-space-sm) var(--rc-space-xl);
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-dialog__action {
+    --b3-ui-dialog-action-padding: var(--rc-space-lg) var(--rc-space-xl)
+      max(var(--rc-space-xl), env(safe-area-inset-bottom));
+  }
+
+  .b3-dialog__progress {
+    --b3-theme-surface-lighter: var(--rc-color-surface-container);
+  }
+
+  /* 容器的映射只能影响自身。恢复规则用低特异性，让子控件的局部映射优先。 */
+  :where(.b3-dialog__container > *) {
+    --b3-border-radius-b: var(--rc-shape-corner-value-medium);
+    --b3-theme-surface: var(--rc-color-surface-container-low);
+  }
+
+  :where(
+      .b3-dialog__container--theme,
+      .b3-dialog__container--database-row,
+      .config__panel,
+      .config__tab-wrap,
+      .config-bazaar__readme.config__view
+    )
+    > * {
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  @media (max-width: 750px) {
+    .config__panel > .config__side .b3-list-item {
+      --b3-ui-config-nav-margin: 0 auto;
+    }
+  }
+
+  .config__panel > .config__side {
+    --b3-ui-config-padding: var(--rc-space-md);
+  }
+
+  :is(#model, #menu, .side-panel--all) .config--mobile .config-title {
+    --b3-ui-config-title-margin: 0;
+  }
+
+  .b3-dialog--window .toolbar--settings {
+    --settings-window-title-inset: var(--b3-toolbar-left-mac);
+  }
+}
+
+@include style.only(fluent) {
+  --b3-mask-background: color-mix(in oklab, var(--rc-color-scrim) 40%, transparent);
+}

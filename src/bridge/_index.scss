@@ -1,10 +1,28 @@
-@use 'shared';
-@use 'fluent';
-@use 'm3';
-@use 'controls';
-@use 'panels';
-@use 'window';
-@use 'editor';
-@use 'database';
-@use 'flashcard';
-@use 'pdf';
+@use 'system/colors';
+@use 'system/typography';
+@use 'system/appearance';
+@use 'system/metrics';
+
+@use 'controls/feedback';
+@use 'controls/menu';
+@use 'controls/switch';
+@use 'controls/field';
+@use 'controls/button';
+@use 'controls/chip';
+@use 'controls/card';
+
+@use 'layout/dialog';
+@use 'layout/dock';
+@use 'layout/toolbar';
+@use 'layout/tabs';
+@use 'layout/window';
+@use 'layout/mobile';
+
+@use 'features/bazaar';
+@use 'features/content';
+@use 'features/graph';
+@use 'features/mindmap';
+@use 'features/editor';
+@use 'features/database';
+@use 'features/flashcard';
+@use 'features/pdf';

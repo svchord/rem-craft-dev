@@ -1,0 +1,81 @@
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-font-color13: var(--rc-color-background);
+  --b3-font-background5: var(--rc-color-surface-container);
+
+  --b3-protyle-code-background: color-mix(in oklab, var(--rc-color-on-surface) 5%, transparent);
+  --b3-protyle-inline-link-color: var(--rc-color-primary);
+  --b3-protyle-inline-tag-color: color-mix(in oklab, var(--rc-color-on-surface) 60%, transparent);
+  --b3-search-mark-background: var(--b3-protyle-inline-mark-background);
+
+  --b3-table-even-background: color-mix(in oklab, var(--rc-color-on-surface) 4%, transparent);
+
+  --b3-embed-background: color-mix(in oklab, var(--rc-color-surface) 0%, transparent);
+  --b3-embed-border-color: var(--b3-theme-on-surface-light);
+  --b3-bq-background: color-mix(in oklab, var(--rc-color-surface) 0%, transparent);
+  --b3-bq-border-color: var(--b3-theme-surface-lighter);
+  --b3-parent-background: var(--rc-color-surface-container);
+
+  .treeItem > a {
+    --b3-theme-on-background: var(--b3-theme-primary);
+  }
+
+  /* 图片查看器在悬停和键盘聚焦时将图标固定为白色。daylight 已有深色底，midnight 需避开反色提示框。 */
+  &[data-theme-mode='dark'] {
+    .viewer-toolbar {
+      --b3-tooltips-background: var(--rc-color-surface-container-highest);
+    }
+
+    .viewer-toolbar,
+    .viewer-button {
+      --b3-tooltips-color: var(--rc-color-on-surface);
+    }
+  }
+}
+
+@include style.only(m3) {
+  --b3-callout-important: var(--rc-info);
+  --b3-callout-warning: var(--rc-warning-container);
+
+  --b3-callout-note: var(--rc-color-primary);
+  --b3-callout-tip: var(--rc-success);
+  --b3-callout-caution: var(--rc-color-error);
+
+  @each $index, $role in (1: error, 2: warning, 3: info, 4: success) {
+    --b3-font-color#{$index}: var(--b3-card-#{$role}-color);
+    --b3-font-background#{$index}: var(--b3-card-#{$role}-background);
+  }
+  --b3-font-color5: var(--rc-color-on-surface);
+  --b3-font-color6: var(--rc-color-primary);
+  --b3-font-color7: var(--rc-color-secondary);
+  --b3-font-color8: var(--rc-color-error);
+  --b3-font-background13: var(--rc-color-on-background);
+
+  --b3-font-color9: var(--rc-static-pink-40);
+  --b3-font-color10: var(--rc-static-cyan-40);
+  --b3-font-color11: var(--rc-static-green-40);
+  --b3-font-color12: var(--rc-static-yellow-40);
+
+  --b3-font-background6: var(--rc-static-blue-90);
+  --b3-font-background7: var(--rc-static-orange-90);
+  --b3-font-background8: var(--rc-static-red-90);
+  --b3-font-background9: var(--rc-static-pink-90);
+  --b3-font-background10: var(--rc-static-cyan-90);
+  --b3-font-background11: var(--rc-static-green-90);
+  --b3-font-background12: var(--rc-static-yellow-90);
+
+  --b3-highlight-color: var(--rc-static-yellow-40);
+  --b3-highlight-background: var(--rc-static-yellow-90);
+  --b3-highlight-current-background: var(--rc-static-yellow-80);
+
+  --b3-protyle-inline-mark-background: var(--rc-static-yellow-90);
+  --b3-protyle-inline-mark-color: var(--rc-static-yellow-40);
+  --b3-protyle-inline-blockref-color: var(--rc-static-purple-40);
+  --b3-protyle-inline-fileref-color: var(--rc-static-green-40);
+
+  /* 行内强调可以嵌在链接、标记及用户着色的文本中。 */
+  @each $format in strong, em, u, s {
+    --b3-protyle-inline-#{$format}-color: currentColor;
+  }
+}

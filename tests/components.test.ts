@@ -536,6 +536,17 @@ describe('theme selector contracts', () => {
     expect(mobileSelect.get('--b3-border-radius')).toBe('var(--b3-border-radius-b)');
   });
 
+  it('选择框的悬停与聚焦不能清掉键盘焦点环', () => {
+    const select = m3 + ' .b3-select';
+    const ring = properties(select + ':focus-visible');
+    expect(ring.get('outline-width')).toBe('2px');
+    expect(ring.get('outline-color')).toContain('var(--rc-color-primary)');
+    for (const state of [':hover', ':focus']) {
+      const keys = [...properties(select + state + ':not(:disabled)').keys()];
+      expect(keys.filter((name) => name.startsWith('outline'))).toEqual([]);
+    }
+  });
+
   it('UnoCSS 引用有基础值、局部声明或显式回退', () => {
     const baseline = properties('*');
     const required = [

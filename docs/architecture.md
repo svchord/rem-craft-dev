@@ -22,7 +22,7 @@ Rem Craft 将所有风格打包成一份 CSS。切换风格时，插件修改根
 | ---------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
 | 风格的颜色、圆角、阴影、排版或动效 | [tokens](../src/tokens/) 下的风格目录                   | 只在该风格的根节点输出设计令牌，明暗条件追加到同一节点 |
 | 思源已经读取的 CSS 变量            | [bridge](../src/bridge/_index.scss)                     | 只声明宿主变量，在根节点或实际消费节点赋值             |
-| 插件开关引起的宿主变量变化         | [bridge/_scenarios.scss](../src/bridge/_scenarios.scss) | 只表达开关和状态。调用方决定风格与节点                 |
+| 插件开关引起的宿主变量变化         | 所属功能的 bridge 文件                                  | 条件与默认声明放在一起                                 |
 | 按钮、菜单、页签、侧窗等           | [components](../src/components/)                        | 按功能组织，同一选择器放共享声明与风格差异             |
 | 设置、集市、数据历史等组合         | [patterns/dialog](../src/patterns/dialog/)              | 将差异限定在对应场景，复用基础组件                     |
 | 重复的选择器、状态或几何算法       | [mixins](../src/mixins/)                                | 单独编译不产生 CSS，条件只添加一次                     |
@@ -53,86 +53,39 @@ Rem Craft 将所有风格打包成一份 CSS。切换风格时，插件修改根
 按以下顺序决定一条声明放在哪里。
 
 1. 宿主已经用变量实现了这个效果时，先查第 5 节。可以通过映射解决的属性不再写进组件。
-2. 属性和表达式相同，只是角色值不同，使用同一条多风格声明。例如 M3 和 Fluent 的普通[链接](../src/components/link.scss)由思源读取 `--b3-theme-primary`。提示框、消息条、树形列表链接读取不同的文字色，两个风格共用三条局部映射。
+2. 属性和表达式相同，只是角色值不同，使用同一条多风格声明。例如 M3 和 Fluent 的普通[链接](../src/components/link.scss)由思源读取 `--b3-theme-primary`。两种风格在[根节点](../src/bridge/controls/_feedback.scss)将 `--b3-tooltips-link-color` 指向同一个主色角色。
 3. 同一属性需要不同表达式，写互斥的 `opt:style:m3:` 和 `opt:style:fluent:`。共享集合和单风格具有相同特异性，避免让两者竞争同一属性。简写与长写也要检查重叠。
 4. 状态、伪元素或平台几何形成一整组时，用 `@include style.only(m3, fluent)` 或单风格平台混入包住该组。块内使用普通工具类。只有 DOM 或交互模型确实不同，才分出独立子树。
 
 ## 5. 思源变量映射
 
-先在思源的内置主题和 `base*.css` 中找到声明节点与消费属性，再确定默认值和例外。M3 显式覆盖思源静态声明的全部 `--b3-*`，包括字体、阴影、圆角和过渡；3.9.1 新增的 32 个根变量也已补齐共享、专属或局部映射。其他前缀以及只出现在 `var()` 中的名字也要核对。完整统计和审计口径见[宿主变量桥接](tokens.md#5-宿主变量桥接)。
+从[快照](../tests/fixtures/siyuan/host.json)搜索变量或宿主选择器，核对声明、消费属性、回退和状态。查[策略](../tests/fixtures/siyuan/policy.json)确定是否需要主题声明。升级流程见[宿主变量桥接](tokens.md#5-宿主变量桥接)。
 
-| 作用域     | 模块                                                                                                                                                                               | 判断依据                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 共享根映射 | [_shared.scss](../src/bridge/_shared.scss)                                                                                                                                         | 表达式相同且所有参与风格都提供依赖，当前为 52 个颜色槽位、22 个新增语义变量和 3 个窗口度量 |
-| 专属根映射 | [_m3.scss](../src/bridge/_m3.scss)、[_fluent.scss](../src/bridge/_fluent.scss)                                                                                                     | 依赖风格独有角色，或同名槽位有不同配方。如遮罩分别使用 32% 和 40%                          |
-| 度量清单   | [_metrics.scss](../src/bridge/_metrics.scss)                                                                                                                                       | 度量值与名称集中维护，根节点输出和编辑区恢复继承共用清单                                   |
-| 局部映射   | [_controls.scss](../src/bridge/_controls.scss)、[_panels.scss](../src/bridge/_panels.scss)、[_window.scss](../src/bridge/_window.scss)、[_editor.scss](../src/bridge/_editor.scss) | 同名变量在不同组件中有不同角色，或宿主在后代重新声明了变量                                 |
-| 功能映射   | [_database.scss](../src/bridge/_database.scss)、[_flashcard.scss](../src/bridge/_flashcard.scss)、[_pdf.scss](../src/bridge/_pdf.scss)                                             | 同一功能的默认值、局部状态、容器条件与系统颜色写在一起                                     |
+### 5.1 文件归属
 
-**间接跟随的变量也要保留可编辑的声明。** 例如 `--card-status-color` 在学习中指向 `--b3-card-warning-color`，在复习时指向 `--b3-card-success-color`。在闪卡 bridge 中写出这两条映射，保留宿主的状态条件。日后要单独更改闪卡时，只需调整这里的引用。组件仍复用思源读取变量的普通 CSS 属性。
+[bridge 入口](../src/bridge/_index.scss)列出全部输出模块。按功能找文件，根默认值、局部覆盖、平台分支与插件条件放在同一处。每个模块只写宿主自定义属性。普通 CSS 属性和 `@apply` 由组件或页面组合负责。
 
-### 5.1 从宿主变量检查实际效果
+| 范围     | 入口示例                                                                                                                                                               | 何时使用                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| system   | [颜色](../src/bridge/system/_colors.scss)、[度量](../src/bridge/system/_metrics.scss)                                                                                  | 跨功能的通用角色、字体、圆角和过渡。度量表同时生成根默认值与正文区的继承恢复 |
+| controls | [按钮](../src/bridge/controls/_button.scss)、[字段与滑块](../src/bridge/controls/_field.scss)、[提示与进度](../src/bridge/controls/_feedback.scss)                     | 一个控件族的默认值、变体和交互状态                                           |
+| layout   | [窗口](../src/bridge/layout/_window.scss)、[侧窗](../src/bridge/layout/_dock.scss)、[页签](../src/bridge/layout/_tabs.scss)、[弹窗](../src/bridge/layout/_dialog.scss) | 容器、窗口条件与继承边界                                                     |
+| features | [编辑器](../src/bridge/features/_editor.scss)、[数据库](../src/bridge/features/_database.scss)、[集市](../src/bridge/features/_bazaar.scss)                            | 特定业务上下文，含该场景内的控件例外                                         |
 
-先找到宿主读取变量的选择器、属性和状态，再检查同一节点上最终生效的声明。替换变量后应观察消费属性的计算值。只看自定义属性本身，无法判断它是否被组件中的普通属性盖住。
-
-1. **宿主已经读取对应属性。** 在最小作用域内改变变量。比如 [Chip](../src/components/chip.scss) 的普通色由 `--b3-list-hover` 和 `--b3-theme-on-background` 提供。选中态另读一组变量，映射时排除五种语义变体。手柄和边框共用 `--b3-switch-border` 时，可以只在禁用手柄的 `::after` 上改变它。
-2. **容器的变量会被后代继承。** 弹窗圆角、侧窗底色和卡片底色等通用角色在直接子节点用 `:where()` 恢复默认映射。这样内部的菜单、输入框、图片和图标按钮仍可使用自己的值。只给容器自身读取的专用度量通常不需要恢复。
-3. **同一属性需要多项效果。** 思源的 `.av__views .b3-text-field` 使用 `--b3-width-transition`，主题还需要描边动画。只在这个场景组合两段过渡。水波纹、插件增强滑块与侧窗合并分支在 [场景文件](../src/bridge/_scenarios.scss) 中维护。
-4. **宿主跳过变量或缺少目标节点。** 横排子菜单的固定内距、数据库新建按钮的直角和插件自建抽屉都需要保留普通规则。例如[移动设置](../src/patterns/dialog/_settings.scss)的安全区内边距由思源的 `#menu`、`#model` 提供，主题只补插件的 `.side-panel--all`。
-
-判断范围要具体到风格、平台、插件状态和选择器。一个变量在某个禁用态被覆盖，不代表它在其他地方没有被使用。排查简写属性时还要分开看各个子属性，例如下拉框的 `background-color` 可以被改写，箭头的 `background-image` 仍然来自同一个 `--b3-select-background`。
-
-[扩展清单](../tests/fixtures/siyuan-host-extra.txt)用 `mirror` 标记沿用宿主公式或回退值的映射，用 `direct` 标记主题自行设定的值。文档内容、运行时测量和渲染器提供的输入标记为 `input`。例如文档树的缩进和操作区偏移由主题显式计算，计算所需的 `--file-tree-depth` 由思源逐行写入。插件开关另按第 6 节处理。
-
-例如思源的弹窗、菜单和下拉面板原先都消费 `--b3-dialog-shadow`（3.9.1 起菜单、下拉、浮动工具条和脑图浮层优先读取 `--b3-menu-shadow`，M3 根节点直接把它映射到 level2）。M3 根节点的弹窗阴影是 level3；仍直接读取 `--b3-dialog-shadow` 的取色器、关系选择器和表情/日期轻量弹层只在自身节点收到 level2，菜单和子菜单则统一使用根节点的 `--b3-menu-shadow`。弹窗和菜单组件就能直接使用宿主已有的 `box-shadow`。如果另一个风格也采用这套分组，可以先为两个风格分别提供对话框和浮层的语义阴影，再合并映射和局部选择器。
-
-局部声明比继承值优先。思源在正文与排版区重置了 31 项 UI 度量，M3 在对应节点使用 `inherit` 恢复继承，密度切换会沿同一条路径传入。只在插件开关下出现的声明不能充当默认值。
+例如修改按钮先看 [controls/_button.scss](../src/bridge/controls/_button.scss) 和 [components/button.scss](../src/components/button.scss)。仅影响数据库时先看数据库映射。宿主自己处理文档树缩进与拖放位置，策略为 `native`，无需额外文件。
 
 ### 5.2 局部映射如何隔离和复用
 
-局部映射按**宿主节点**归档，风格由**声明所在的条件**决定。变量名沿用宿主的名字，保持思源原有的读取路径。同一选择器内可以并列多个 `style.only`，各自只包住适用的声明。以下摘自[消息条与工具提示映射](../src/bridge/_controls.scss)。
-
-```scss
-.b3-snackbar__content {
-  @include style.only(m3) {
-    --b3-theme-on-primary: var(--rc-color-inverse-on-surface);
-    --b3-snackbar-color: var(--b3-theme-on-primary);
-    --b3-snackbar-error: var(--b3-snackbar-color);
-  }
-}
-
-@include style.only(m3, fluent) {
-  .tooltip a {
-    --b3-tooltips-link-color: var(--b3-theme-primary);
-  }
-}
-```
-
-消息条文字只在 `:root:not([data-rc-style])` 下改用反色表面的 `on-primary`，3.9.1 起链接直接继承消息条文字色。工具提示链接的新变量 `--b3-tooltips-link-color` 同时在 M3 和 Fluent 下生效，各自的主色由当前风格提供。切到 shadcn 时两条都失配。按以下规则扩展。
-
-- **同一节点、同一公式**用 `style.only(m3, fluent)` 共享。只要两个风格都提供公式依赖的令牌，最终颜色和度量可以不同。
-- **同一节点、不同公式**在该节点下并列 `style.only(m3)` 和 `style.only(fluent)`，两边可以给同一个宿主变量赋不同值。若整个分组只属于一种风格，可以把条件提到分组外层。需要增加共享声明时，将对应节点移出单风格分组，避免嵌套两个根条件。
-- **还受插件控制**时，在适用的风格块中调用第 6 节的场景混入。插件移除属性或挂载类后，局部映射应退回当前风格的普通值。容器的局部值若不应影响后代，在同一个风格范围内恢复继承边界。
-- **局部覆写主色或错误色时同步补文字别名**。根节点把 `--b3-theme-primary-text`、`--b3-theme-error-text` 映射到主题角色后，局部改 `--b3-theme-primary` 或 `--b3-theme-error` 的节点要一起补对应别名，例如选中菜单项、outline 按钮、当前 Chip 和移除按钮禁用态。
-
-[风格测试](../tests/style-guard.test.ts)验证同一节点的共享和独立公式，[映射测试](../tests/bridge.test.ts)逐一核对 Fluent 参与的局部节点。新增一个共享节点时，同时检查共享风格、未参与风格以及切回原风格后的实际计算值。
+- 同一公式的依赖由参与风格共同提供时使用 `@include style.only(m3, fluent)`。专属公式在同一文件内分设互斥条件。不要嵌套风格条件。
+- 容器改变通用背景、圆角等变量后，用低特异性的 `:where()` 在直接子节点恢复通用值。主色和错误色局部变化时也要检查对应的文字别名。
+- 在消费节点验收实际属性。例如暗色菜单重新拼接 `--b3-select-background`，所以需要分别检查菜单内外 select 的 `background-image` 和 `background-color`。只看根节点会漏掉差异。
+- 改动声明顺序时，检查同一元素上可能竞争的选择器。风格隔离由[风格测试](../tests/style-guard.test.ts)和[功能测试](../tests/bridge/)验证。
 
 ## 6. 插件场景与普通组件状态
 
-风格入口决定采用哪些默认值。明暗模式、紧凑布局、平台和窗口状态属于宿主条件，直接写在对应的令牌、映射或组件中。插件选项改变宿主变量时，在 [_scenarios.scss](../src/bridge/_scenarios.scss) 定义混入，用 `&` 延续调用方的节点。
+插件条件改变宿主变量时，在所属 bridge 模块内用 `&` 延续风格或目标节点。经典页签在 [tabs](../src/bridge/layout/_tabs.scss)，水波纹在 [button](../src/bridge/controls/_button.scss)，侧窗合并和底色在 [dock](../src/bridge/layout/_dock.scss)。只有确实复用的条件或算法才提取 mixin。
 
-| 场景               | 调用位置               | 变化                                               |
-| ------------------ | ---------------------- | -------------------------------------------------- |
-| `app-background`   | M3 根节点              | 浅色品牌背景依配色方案改变 `--b3-body-background`  |
-| `classic-tabs`     | M3 根节点              | 经典页签改变最小高度、外边距和操作区偏移           |
-| `side-dividers`    | M3 根节点              | 侧窗合并时只修改相邻的左右分隔条                   |
-| `side-background`  | M3 根节点              | 根据侧窗底色选项局部换色，在直接子节点恢复通用背景 |
-| `rename-editor`    | M3 编辑器映射          | 只在插件标记的重命名弹窗中清零响应式编辑器左右内距 |
-| `enhanced-slider`  | M3 控件映射            | 只在插件已增强的滑块上重设轨道圆角                 |
-| `secondary-ripple` | M3 次级按钮            | 挂载水波纹时保持悬停、按下的底色一致               |
-| `overlay-ripple`   | 按钮已启用的状态选择器 | 插件挂载水波纹时清除额外的指针色层，保留键盘焦点   |
-
-场景混入不读取风格。第二种风格需要相同效果时，可以在共享映射中调用一次。若只有 DOM 行为变化，则在 [设置声明](theme-settings.md) 中配置 `features[].when`。若只改变普通 CSS 属性，则在组件内使用选项变体。
+普通属性的选项变化使用组件内的 UnoCSS 变体。DOM 挂载由[设置声明](theme-settings.md)的 `features[].when` 与配套插件负责。检查启用、禁用和移除挂载类后的恢复值。
 
 ## 7. 选择器如何组合
 
@@ -178,13 +131,13 @@ Vite 以 SCSS 为入口，Sass 展开模块、嵌套和混入，UnoCSS 再展开
 
 ### 9.1 从控件到页面
 
-先读本地 `@material/web/tokens/versions/latest/sass/_md-comp-*.scss`，再核对宿主 DOM 和计算样式。用 Sass 嵌套与 `&` 保留状态和子元素的关系。避免嵌套 `:has()`，否则 Chromium 会丢弃整组选择器。跨页面共用的字段、按钮组和列表通过混入复用。
+先查 Material 3 Design Kit 的 Expressive 组件，用 Compose Material Catalog 核对真实交互状态。包内 `_md-comp-*.scss` 含旧版组件，使用前要核对规格。最后在思源中检查 DOM 和计算样式。用 Sass 嵌套与 `&` 保留状态和子元素的关系。避免嵌套 `:has()`，否则 Chromium 会丢弃整组选择器。跨页面共用的字段、按钮组和列表通过混入复用。
 
 动效遵循[布局与动效](motion.md)。M3 使用 Expressive 弹簧，改变文档流的几何补间使用无过冲的 `layout-spatial`。Chrome 文档页签开合保留独立的 200ms 曲线。主题 CSS 与插件 WAAPI 的时间窗和采样点要一致。
 
 ### 9.2 尺寸与紧凑
 
-M3 组件令牌给出触控尺寸；桌面按 [ChromeOS 桌面控件尺寸](desktop-control-sizes.md) 取值，移动端保持 Figma / M3 触控尺寸。两档差异用 `opt:style:m3:platform:mobile` / `platform:desktop` 变体链写在原组件文件里，不另开平台覆盖文件。下表记录当前实现，长度单位为 CSS px。
+移动端采用 Figma Expressive 原始触控尺寸，桌面端部分尺寸和圆角参考 [ChromeOS 桌面控件尺寸](desktop-control-sizes.md)。两档差异用 `opt:style:m3:platform:mobile` / `platform:desktop` 变体链写在原组件文件里，不另开平台覆盖文件。下表记录当前实现，长度单位为 CSS px。
 
 | 控件            | 移动端  | 桌面端  | 对照项                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------- | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -205,7 +158,7 @@ M3 组件令牌给出触控尺寸；桌面按 [ChromeOS 桌面控件尺寸](desk
 
 ## 10. 开发与验收
 
-1. 按 [仓库开发说明](../AGENTS.md) 通过 siyuan-devtools 连接思源，分别启动主题与插件的 `pnpm dev`。修改 UnoCSS 配置或 `unocss/` 后清理主题的 `node_modules/.vite` 和 `dist`，重启主题监听。等待 `build ready` 自动刷新。
+1. 按 [仓库开发说明](../AGENTS.md) 先用 `launch_client({})` 核实思源工作空间，直接使用返回的 `page.pageId`，分别启动主题与插件的 `pnpm dev`。修改 UnoCSS 配置或 `unocss/` 后清理主题的 `node_modules/.vite` 和 `dist`，重启主题监听。首轮等“会话就绪”，后续等 `build ready` 自动刷新。
 2. 运行 `pnpm check`。测试从实际入口编译，检查每个选择器分支的风格、每个参与风格提供的变量、Sass 和 UnoCSS 的组合结果及 M3 的完整映射。
-3. 运行 `pnpm build`，去掉注释后检查 `dist/theme.css` 中的 `@apply` 残留。执行 `node tests/audit-host.ts "<思源安装目录>/resources"`，核对根节点、局部声明、仅引用名称与宿主映射。加 `--details` 可逐项查看来源与处理方式。插件仓库的配置与动效测试还会读取 M3 色表和弹簧源码。
+3. 运行 `pnpm build`，去掉注释后检查 `dist/theme.css` 中的 `@apply` 残留。运行 `pnpm host:audit` 核对本机宿主与生产 CSS，升级时先看[快照差异](tokens.md#54-宿主升级复查)。插件仓库的配置与动效测试还会读取 M3 色表和弹簧源码。
 4. 在桌面、紧凑和移动环境读取浅色与深色的计算样式。检查默认、悬停、按下、键盘焦点和打开后的浮层。切换风格后再切回，确认共享颜色跟随当前风格，专属令牌和交互随风格退出。插件带来的默认值要与主题自身的声明分开检查。

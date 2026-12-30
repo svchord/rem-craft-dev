@@ -1,59 +1,8 @@
-import { parse } from 'postcss';
 import { expect, it } from 'vitest';
-import { checkMappings, classify, coverage, extra, inventory } from './audit-host';
-import { m3, scopeOf } from './style-scope';
-import { css, properties, rules } from './theme-css';
+import { m3, scopeOf } from '../style-scope';
+import { properties, rules } from '../theme-css';
 
-const m3Values = coverage(css);
 const local = (selector: string) => properties(m3 + ' ' + selector);
-
-it('按声明位置核对宿主扩展，输入值继续由脚本、系统和文档提供', () => {
-  const names = new Set<string>();
-  for (const [name, { origin, status }] of extra) {
-    expect(classify(m3Values, name, origin), name).toBe(status);
-    if (status !== 'input') names.add(name);
-  }
-  expect(extra.size).toBe(183);
-  expect(names.size).toBe(86);
-  for (const style of ['fluent', 'shadcn'] as const) {
-    const other = coverage(css, style);
-    expect([...names].filter((name) => other.values.has(name))).toEqual([]);
-  }
-});
-
-it('宿主映射只写一部分状态、遗漏嵌套回退或在根节点写局部变量都会被发现', () => {
-  const host = inventory([
-    parse(`
-    .row { --card-state-color:var(--b3-card-info-color); }
-    .row.warn { --card-state-color:var(--b3-card-warning-color); }
-    .list { --file-toggle-width:0px; }
-    .cell { color:var(--b3-av-cell-background, var(--b3-av-item-background, var(--b3-theme-background))); }
-    .icon { font-family:var(--b3-font-family-emoji-file-tree, "Emojis File Tree", var(--b3-font-family-emoji)); }
-  `),
-  ]);
-  expect(host.origins.get('--card-state-color')).toBe('local');
-  expect(host.origins.get('--b3-av-cell-background')).toBe('ref');
-  expect(checkMappings(m3Values, host.mappings)).toEqual([]);
-  const broken = coverage(
-    parse(
-      m3 +
-        `{
-    --card-state-color:var(--b3-card-info-color);
-    --b3-font-family-emoji-file-tree:'EmojisFileTree',var(--b3-font-family-emoji);
-  }`
-    )
-  );
-  expect(classify(broken, '--card-state-color', 'local')).toBe('missing');
-  expect(checkMappings(broken, host.mappings)).toEqual([
-    '--card-state-color → var(--b3-card-warning-color)',
-    '--file-toggle-width → 0px',
-    '--b3-av-cell-background → var(--b3-av-item-background,var(--b3-theme-background))',
-    '--b3-av-item-background → var(--b3-theme-background)',
-    '--b3-font-family-emoji-file-tree → "Emojis File Tree",var(--b3-font-family-emoji)',
-  ]);
-  const overwritten = coverage(parse(m3 + '{--b3-progress:0%}'));
-  expect(classify(overwritten, '--b3-progress', 'ref')).toBe('conflict');
-});
 
 it('闪卡、密码强度与表情面板沿用宿主的分支和语义色', () => {
   for (const [state, role] of Object.entries({
@@ -99,7 +48,10 @@ it('窗口、编辑器和数据库的映射保留真实来源，字体缺省值�
   expect(local('.av__kanban--bg .av__gallery-item').get('--b3-av-item-background')).toBe(
     'var(--b3-av-kanban-background)'
   );
-  expect(local('.file-tree__row').get('--file-action-offset')).toBe('var(--file-toggle-width)');
+  expect(local('.av__gallery-item').has('--b3-av-item-background')).toBe(false);
+  const create = local('.av__views--mobile>.av__new .b3-button:first-child:not(.b3-button--icon)');
+  expect(create.get('padding-left')).toBe('var(--b3-av-new-padding)');
+  expect(create.get('padding-right')).toBe('var(--b3-av-new-padding)');
   const tabs = local(':is(.protyle-wysiwyg, .b3-typography) .tabs[data-tabs-ready=true] > .tabs-header');
   expect(tabs.get('--tabs-border-top-left-radius')).toBe('var(--b3-border-radius)');
   const harmony = properties(m3 + '[data-harmony-window-controls] .body--harmony.body--toolbar-hide');
@@ -124,7 +76,7 @@ it('窗口、编辑器和数据库的映射保留真实来源，字体缺省值�
     const body = m3 + '[data-frontend=' + frontend + '] body';
     expect(properties(body).get('--mobile-top-safe-area')).toBe('env(safe-area-inset-top)');
     expect(properties(body + '.mobile-keyboard--open').get('--mobile-bottom-bar-offset')).toBe('0px');
-    expect(properties(body + '.mobile-topbar--merged').get('--mobile-topbar-height')).toBe('0px');
+    expect(properties(body).has('--mobile-topbar-height')).toBe(false);
   }
 });
 

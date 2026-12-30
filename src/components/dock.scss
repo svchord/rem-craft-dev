@@ -1,4 +1,4 @@
-@use '../bridge/metrics';
+@use '../bridge/system/metrics';
 @use '../mixins/dock-side' as dock-side;
 @use '../mixins/platform' as platform;
 
@@ -61,7 +61,7 @@
   }
 }
 
-/* 顶栏高度由 bridge/_metrics.scss 的 --b3-ui-* 决定，这里只做垂直居中。
+/* 顶栏高度由 bridge/system/_metrics.scss 的 --b3-ui-* 决定，这里只做垂直居中。
  *
  * 不要在组件层写 --b3-ui-*：宿主的 JS 只从 documentElement 读那两个变量去设
  * Electron 标题栏按钮高度，写在 #toolbar 上它读不到，原生按钮会按 32 算。 */

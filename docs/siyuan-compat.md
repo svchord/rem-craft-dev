@@ -2,7 +2,7 @@
 
 [返回架构总览](architecture.md) · [早期宿主源码核对记录](fact-check-siyuan.md)
 
-本页汇总宿主升级时要复核的行为。早期核对记录保留当时的分类口径，当前颜色覆盖以[颜色槽位清单](../tests/fixtures/siyuan-color-slots.txt)为准。
+本页汇总宿主升级时要复核的行为。早期核对记录保留当时的分类口径，当前颜色覆盖以[颜色槽位清单](../tests/fixtures/siyuan/colors.txt)为准。
 
 ## 宿主状态
 
@@ -18,7 +18,7 @@
 
 ## 顶栏与密度
 
-思源 JS 从 `document.documentElement` 的计算样式读取标题栏高度，因此三个变量必须在根节点声明。[度量表](../src/bridge/_metrics.scss) 的 `$toolbar-height` 同时供侧窗让位、接缝渐变和页签高度使用。
+思源 JS 从 `document.documentElement` 的计算样式读取标题栏高度，因此三个变量必须在根节点声明。[度量表](../src/bridge/system/_metrics.scss) 的 `$toolbar-height` 同时供侧窗让位、接缝渐变和页签高度使用。
 
 | 变量                              | 值   | 消费者                   |
 | --------------------------------- | ---- | ------------------------ |
@@ -26,7 +26,7 @@
 | `--b3-ui-panel-height`            | 42px | 融合工具栏               |
 | `--b3-ui-browser-titlebar-height` | 41px | 浏览器标题栏自身再加 1px |
 
-这三项在紧凑模式下也保持一致。M3 还把 `--b3-ui-dock-width` 设为 44px、`--b3-ui-dock-padding` 设为 0、`--b3-ui-dock-margin` 设为 `0 auto`。停靠栏、背板和右侧通知偏移共用宽度。桌面端在 `.protyle-wysiwyg` 和 `.b3-typography` 内将 31 个度量重置为 `initial`。[编辑器桥接](../src/bridge/_editor.scss) 从[同一份度量表](../src/bridge/_metrics.scss)生成 `inherit`，让内嵌控件与外层共用当前密度。完整清单与[升级复查方法](tokens.md#54-宿主升级复查)见令牌说明。
+这三项在紧凑模式下也保持一致。M3 还把 `--b3-ui-dock-width` 设为 44px、`--b3-ui-dock-padding` 设为 0、`--b3-ui-dock-margin` 设为 `0 auto`。停靠栏、背板和右侧通知偏移共用宽度。桌面端在 `.protyle-wysiwyg` 和 `.b3-typography` 内将 31 个度量重置为 `initial`。主题从[同一份度量表](../src/bridge/system/_metrics.scss)生成 `inherit`，让内嵌控件与外层共用当前密度。完整清单与[升级复查方法](tokens.md#54-宿主升级复查)见令牌说明。
 
 ## 文档页签
 
@@ -41,12 +41,12 @@
 
 ## 运行时输入
 
-升级时按[变量清单](../tests/fixtures/siyuan-host-extra.txt)核对脚本写入的节点。即使选择器特异性很低，子节点的声明仍会遮住父节点传下来的内联值。
+升级时按[变量清单](../tests/fixtures/siyuan/policy.json)核对脚本写入的节点。即使选择器特异性很低，子节点的声明仍会遮住父节点传下来的内联值。
 
-- [窗口](../src/bridge/_window.scss)在移动端通过 `env()` 获取安全区。Android 原生前端另取导航条高度，软键盘打开时底栏偏移归零。Harmony 融合顶栏高度取面板和窗口控件下沿的较大值。浏览器模拟无法验证设备实际报告的高度。
-- [数据库](../src/bridge/_database.scss)保留单元格、行和看板的条件色。检查设置、修改和清除条件色后的回退顺序。
-- [PDF](../src/bridge/_pdf.scss)在页面与文本层分别计算缩放。换页、缩放和旋转后检查选区是否对齐。强制颜色模式另查系统描边与高亮滤镜。
-- [闪卡](../src/bridge/_flashcard.scss)按管理面板宽度切换紧凑布局。在同一视口内调整面板宽度，检查 720px 边界和触控行高。
+- [窗口](../src/bridge/layout/_mobile.scss)在移动端通过 `env()` 获取安全区。Android 原生前端另取导航条高度，软键盘打开时底栏偏移归零。Harmony 融合顶栏高度取面板和窗口控件下沿的较大值。浏览器模拟无法验证设备实际报告的高度。
+- [数据库](../src/bridge/features/_database.scss)保留单元格、行和看板的条件色。检查设置、修改和清除条件色后的回退顺序。
+- [PDF](../src/bridge/features/_pdf.scss)在页面与文本层分别计算缩放。换页、缩放和旋转后检查选区是否对齐。强制颜色模式另查系统描边与高亮滤镜。
+- [闪卡](../src/bridge/features/_flashcard.scss)按管理面板宽度切换紧凑布局。在同一视口内调整面板宽度，检查 720px 边界和触控行高。
 
 ## 升级检查
 

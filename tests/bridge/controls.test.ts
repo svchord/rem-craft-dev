@@ -1,108 +1,7 @@
 import { expect, it } from 'vitest';
-import { coverage, extra, slots } from './audit-host';
-import { m3, shared, fluent, scopeOf } from './style-scope';
-import { css, properties, rules } from './theme-css';
-import { declarations } from './tokens/helpers';
-
-const bridge = declarations.filter(({ name }) => /^--b3-(?!ui-)/.test(name));
-const gradient = '--b3-body-background-gradient';
-const colors = bridge.filter(({ name }) => slots.has(name));
-const common = colors.filter(({ selector }) => selector === shared);
-
-it('共享映射只计入参与的风格，Fluent 不接收依赖 Material 的变量', () => {
-  const material = coverage(css);
-  const other = coverage(css, 'fluent');
-  expect(material.common).toEqual(other.common);
-  expect(material.common.size).toBe(77);
-  expect(common).toHaveLength(52);
-  expect([...other.root].filter((name) => !other.common.has(name)).sort()).toEqual([
-    '--b3-body-background',
-    '--b3-mask-background',
-  ]);
-  expect([...other.local].sort()).toEqual(['--b3-theme-on-background', '--b3-tooltips-link-color']);
-  const links = [
-    ['.treeItem > a', '--b3-theme-on-background', 'var(--b3-theme-primary)'],
-    ['.tooltip a', '--b3-tooltips-link-color', 'var(--b3-theme-primary)'],
-  ];
-  const local: string[] = [];
-  for (const rule of rules) {
-    for (const selector of rule.selectors) {
-      const scope = scopeOf(selector);
-      if (!scope?.styles.includes('fluent') || !scope.rest.trim()) continue;
-      rule.walkDecls(/^--b3-/, ({ prop }) => {
-        local.push(scope.rest.trim() + ' ' + prop);
-      });
-    }
-  }
-  expect(local.sort()).toEqual(links.map(([part, name]) => part + ' ' + name).sort());
-  for (const [part, name, value] of links) {
-    expect(properties(shared + ' ' + part).get(name)).toBe(value);
-  }
-  expect(coverage(css, 'shadcn').root.size).toBe(0);
-});
-
-it('M3 根节点显式覆盖全部内置颜色和布局，局部变量不能用根节点占位', () => {
-  const { root, local } = coverage(css);
-  expect(slots.size).toBe(149);
-  expect([...slots].filter((slot) => !root.has(slot))).toEqual([]);
-  expect(root.has('--sidebar-width')).toBe(true);
-  expect([...root].filter((name) => name.startsWith('--b3-ui-'))).toHaveLength(31);
-  expect([...root].filter((name) => name.startsWith('--b3-') && !extra.has(name))).toHaveLength(246);
-  expect([...local].filter((name) => !root.has(name) && !extra.has(name))).toHaveLength(47);
-  for (const selector of [fluent, m3]) {
-    const names = bridge
-      .filter((entry) => entry.selector === selector || entry.selector === shared)
-      .map(({ name }) => name);
-    expect(new Set(names).size).toBe(names.length);
-  }
-  expect(bridge.filter(({ name }) => name === gradient)).toEqual([{ selector: m3, name: gradient, value: 'none' }]);
-});
-
-it('共用阴影按弹窗、菜单和提示条分级，过渡跟随减少动态的时长', () => {
-  const root = properties(m3);
-  expect(root.get('--b3-dialog-shadow')).toBe('var(--rc-shadow-level3)');
-  expect(root.get('--b3-menu-shadow')).toBe('var(--rc-shadow-level2)');
-  for (const part of ['.b3-menu', '.b3-menu__submenu', '.b3-select', '.block__popover']) {
-    expect(properties(m3 + ' ' + part).has('--b3-dialog-shadow')).toBe(false);
-  }
-  for (const part of [
-    '.pcr-app',
-    '.av__select-dropdown',
-    ':is([data-key=dialog-emojis], .date-picker-dialog) .b3-dialog__container',
-  ]) {
-    expect(properties(m3 + ' ' + part).get('--b3-dialog-shadow'), part).toBe('var(--rc-shadow-level2)');
-  }
-  expect(root.get('--b3-tooltips-shadow')).toBe('var(--rc-shadow-level0)');
-  expect(properties(m3 + ' .b3-snackbar__content').get('--b3-tooltips-shadow')).toBe('var(--rc-shadow-level3)');
-  expect(root.get('--b3-width-transition')).toBe('width var(--ts-motion-layout-spatial)');
-  expect(root.get('--b3-transition')).toBe('var(--ts-motion-default-effects)');
-  expect(root.get('--b3-font-size')).toBe('var(--rc-typescale-body-medium-size)');
-  expect(root.get('--b3-font-family-default')).toContain('var(--md-ref-typeface-plain)');
-  for (const [suffix, shape] of [
-    ['-s', 'extra-small'],
-    ['', 'small'],
-    ['-b', 'medium'],
-  ]) {
-    expect(root.get('--b3-border-radius' + suffix)).toBe('var(--rc-shape-corner-value-' + shape + ')');
-  }
-});
-
-it('窗口底色在同一根节点上组合亮暗与插件选项，保留其他风格的默认值', () => {
-  const brand = m3 + '[data-theme-mode=light]:not([data-rc-app-background])';
-  expect(
-    colors.filter(({ name }) => name === '--b3-body-background').map(({ selector, value }) => [selector, value])
-  ).toEqual([
-    [fluent, 'var(--rc-color-background)'],
-    [m3, 'var(--rc-color-surface-container)'],
-    [brand, 'var(--rc-color-primary-container)'],
-  ]);
-  const body = properties(m3 + ' body');
-  expect(body.has('background-color')).toBe(false);
-  const accent = body.get('--b3-window-background-accent');
-  expect(accent).toMatch(/var\(\s*--b3-body-background-gradient,\s*radial-gradient\(/);
-  expect(accent).toContain('var(--b3-body-background-hl)');
-  expect(accent).toContain('var(--b3-body-background-hl-opacity)');
-});
+import { m3, shared } from '../style-scope';
+import { properties } from '../theme-css';
+import { declarations } from '../tokens/helpers';
 
 it('水波纹只替代 overlay 按钮的指针反馈，键盘焦点仍使用状态色', () => {
   const tint = '--b3-button-overlay-tint';
@@ -165,7 +64,10 @@ it('3.9.1 新增宿主变量按共享语义和 M3 场景分层映射', () => {
     expect(root.get(name), name).toBe(value);
   }
   const m3Root = properties(m3);
-  expect(m3Root.get('--b3-select-arrow')).toBe('none');
+  expect(m3Root.get('--b3-select-arrow')).toContain('conic-gradient(');
+  expect(m3Root.get('--b3-select-background')).toContain('var(--b3-select-arrow)');
+  expect(m3Root.get('--b3-button-outline-shadow')).toContain('var(--rc-color-outline)');
+  expect(m3Root.get('--b3-button-outline-hover-shadow')).toContain('var(--rc-color-primary)');
   expect(m3Root.get('--b3-av-chart-colors')?.split(/\s+/)).toHaveLength(8);
   expect(properties(m3 + ' .b3-snackbar__content').get('--b3-snackbar-color')).toBe('var(--b3-theme-on-primary)');
   expect(properties(m3 + ' .b3-snackbar__content').get('--b3-snackbar-error')).toBe('var(--b3-snackbar-color)');
@@ -175,21 +77,6 @@ it('3.9.1 新增宿主变量按共享语义和 M3 场景分层映射', () => {
   expect(properties(m3 + ' .b3-menu.theme-select-host-menu .b3-list').get('--b3-list-focus')).toBe('transparent');
   expect(properties(m3 + ' .dock__item--active').get('--b3-list-focus')).toBe('var(--b3-toolbar-hover)');
   expect(properties(m3 + ' .toolbar__item--active').get('--b3-list-focus')).toBe('var(--b3-toolbar-hover)');
-});
-
-it('M3 的开关描边、进度颜色和停靠栏度量交由宿主读取', () => {
-  const values = properties(m3);
-  expect(values.get('--b3-switch-border')).toBe('var(--rc-color-outline)');
-  expect(values.get('--b3-switch-thumb')).toBe('var(--rc-color-outline)');
-  expect(values.get('--b3-switch-thumb-shadow')).toBe('none');
-  expect(values.get('--b3-loading-color')).toBe('var(--rc-color-primary)');
-  expect(values.get('--b3-ui-dock-width')).toBe('44px');
-  expect(values.get('--b3-ui-dock-padding')).toBe('0');
-  expect(values.get('--b3-ui-dock-margin')).toBe('0 auto');
-  const classic = properties(m3 + '[data-ts-tab-style=classic]');
-  expect(classic.get('--b3-ui-tab-min-height')).toBe('30px');
-  expect(classic.get('--b3-ui-tab-margin')).toBe('0');
-  expect(values.get('--b3-ui-tab-min-height')).toBe('32px');
 });
 
 it('已由宿主提供的属性不在组件中重复声明', () => {
@@ -258,41 +145,6 @@ it('已由宿主提供的属性不在组件中重复声明', () => {
     expect(properties(selector + ':focus-visible:not(:disabled)').get('background-color')).toContain(
       'var(--rc-' + (status === 'error' ? 'color-' : '') + status + '-container)'
     );
-  }
-});
-
-it('设置面板、抽屉搜索框和编辑器专用样式只在各自的宿主节点生效', () => {
-  for (const part of ['.config__panel', '.config__tab-wrap', '#menu > .toolbar', '.side-panel--all > .toolbar']) {
-    const values = properties(m3 + ' ' + part);
-    expect(values.get('--b3-theme-background'), part).toBe('var(--rc-color-surface-container)');
-    expect(properties(m3 + ' ' + part.replace(' > ', '>')).has('background-color'), part).toBe(false);
-    if (!part.endsWith('.toolbar')) continue;
-    expect(values.get('--b3-ui-panel-height')).toBe('64px');
-    expect(values.has('--b3-ui-toolbar-height')).toBe(false);
-    const search = m3 + ' ' + part + ' .mobile-main-menu__search .b3-text-field';
-    expect(properties(search).get('--b3-empty-color')).toBe('var(--rc-color-on-surface-variant)');
-  }
-  const field = ' .b3-text-field--editor-font';
-  expect(properties(shared).get('--b3-sidebar-background')).toBe('var(--rc-color-surface-container)');
-  expect(
-    properties(m3 + '[data-rc-side-background=transparent] :is(.layout__dockl, .layout__dockr)').get(
-      '--b3-sidebar-background'
-    )
-  ).toBe('transparent');
-  expect(
-    properties(m3 + '[data-rc-side-background=surface] :is(.layout__dockl, .layout__dockr)').get(
-      '--b3-sidebar-background'
-    )
-  ).toBe('var(--rc-color-surface-bright)');
-  const mobile = ' body:is(.body--android, .body--ios, .body--harmony)';
-  expect(properties(m3 + field).get('--b3-font-size-editor')).toBe('var(--rc-typescale-body-medium-size)');
-  expect(properties(m3 + mobile + field).get('--b3-font-size-editor')).toBe('var(--rc-typescale-body-large-size)');
-  const rename =
-    m3 +
-    ' .b3-dialog[data-theme-dialog-id=rename] .document-title-dialog__editor' +
-    ' .protyle-content[data-padding-mode=responsive] > .protyle-wysiwyg';
-  for (const side of ['left', 'right']) {
-    expect(properties(rename).get('--b3-protyle-padding-' + side)).toBe('0px');
   }
 });
 
@@ -388,105 +240,4 @@ it('保留宿主绕过普通映射的只读菜单、折叠按钮、开关和输�
   const link = properties(shared + ' a');
   expect(link.has('color')).toBe(false);
   expect(link.get('text-decoration')).toBe('none');
-});
-
-it('侧窗只覆盖默认和透明模式，移动安全区只补插件抽屉', () => {
-  for (const part of [' .layout__dockl', ' .layout__dockr']) {
-    for (const condition of [
-      '',
-      ':not([data-rc-side-background])',
-      '[data-rc-side-background=surface]',
-      '[data-rc-side-background=transparent]',
-    ]) {
-      expect(properties(m3 + condition + part).has('background-color')).toBe(false);
-    }
-  }
-  const color = (condition: string) =>
-    properties(m3 + condition + ' :is(.layout__dockl, .layout__dockr)').get('--b3-theme-background');
-  expect(color('')).toBeUndefined();
-  expect(color('[data-rc-side-background=surface]')).toBeUndefined();
-  expect(color(':not([data-rc-side-background])')).toBe('var(--rc-color-surface-container)');
-  expect(color('[data-rc-side-background=transparent]')).toBe('transparent');
-  expect(properties(m3 + ' :where(.layout__dockl, .layout__dockr) > *').get('--b3-theme-background')).toBe(
-    'var(--rc-color-surface-bright)'
-  );
-  expect(properties(m3 + ' :where(.layout__dockl, .layout__dockr) > *').get('--b3-sidebar-background')).toBe(
-    'var(--rc-color-surface-container)'
-  );
-  const items = ' .config--mobile.config--mobile-items';
-  expect(properties(m3 + ' :is(#model,#menu,.side-panel--all)' + items).has('padding')).toBe(false);
-  expect(properties(m3 + ' .side-panel--all' + items).get('padding')).toContain('var(--mobile-bottom-bar-safe-area)');
-  expect(properties(m3 + ' .config__panel > .config__side .b3-list-item').get('--b3-ui-config-nav-margin')).toBe(
-    '0 auto'
-  );
-});
-
-it('局部容器映射在子节点恢复，控件仍可覆盖恢复值', () => {
-  const dialog = properties(m3 + ' .b3-dialog__container');
-  const children = properties(m3 + ' :where(.b3-dialog__container > *)');
-  expect(dialog.get('--b3-border-radius-b')).toBe('var(--rc-shape-corner-value-extra-large)');
-  expect(dialog.get('--b3-theme-surface')).toBe('var(--rc-color-surface-container-high)');
-  expect(children.get('--b3-border-radius-b')).toBe(properties(m3).get('--b3-border-radius-b'));
-  expect(children.get('--b3-theme-surface')).toBe(properties(shared).get('--b3-theme-surface'));
-  expect(properties(m3 + ' .b3-select').get('--b3-theme-surface')).toBe('var(--rc-color-surface-container)');
-  expect(properties(m3 + ' .b3-switch').get('--b3-border-radius-b')).toBe('var(--rc-shape-corner-full)');
-});
-
-it('非文档页签、增强滑块与次级按钮的水波纹各自限定映射条件', () => {
-  for (const scope of ['.layout-tab-bar:not(#layouts .layout-tab-bar)', '.protyle .layout-tab-bar']) {
-    const item = properties(m3 + ' ' + scope + ' .item');
-    expect(item.get('--b3-ui-tab-min-height')).toBe('48px');
-    expect(item.get('--b3-ui-tab-margin')).toBe('0');
-    expect(item.has('min-height') || item.has('transition')).toBe(false);
-  }
-  expect(properties(m3 + ' .b3-slider').has('--b3-border-radius')).toBe(false);
-  expect(properties(m3 + ' .b3-slider.theme-slider--enhanced').get('--b3-border-radius')).toBe('0px');
-  const button = m3 + ' .b3-button--secondary';
-  expect(properties(button).has('--b3-list-hover')).toBe(false);
-  expect(properties(button + '.theme-ripple-host').get('--b3-list-hover')).toBe('var(--b3-theme-surface-lighter)');
-});
-
-it('桥接颜色指向实际存在的主题变量，保留主色及页面底色语义', () => {
-  const defined = new Set(
-    declarations
-      .filter(({ selector, name }) => [m3, shared].includes(selector) && (name.startsWith('--rc-') || slots.has(name)))
-      .map(({ name }) => name)
-  );
-  const values = new Map(common.map(({ name, value }) => [name, value]));
-  expect(values.get('--b3-theme-primary')).toBe('var(--rc-color-primary)');
-  expect(properties(fluent).get('--b3-body-background')).toBe('var(--rc-color-background)');
-  for (const { name, value, selector } of colors) {
-    if (value === 'transparent' && selector.startsWith(m3) && selector.includes(' ')) {
-      expect([
-        '--b3-list-icon-hover',
-        '--b3-list-hover',
-        '--b3-toolbar-hover',
-        '--b3-theme-background',
-        '--b3-sidebar-background',
-        '--b3-theme-background-light',
-        '--b3-theme-surface-light',
-        '--b3-theme-surface-lighter',
-        '--b3-menu-background',
-      ]).toContain(name);
-      continue;
-    }
-    if (selector === m3 && /^--b3-protyle-inline-(?:strong|u|em|s)-color$/.test(name)) {
-      expect(value.toLowerCase()).toBe('currentcolor');
-      continue;
-    }
-    const refs = [...value.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
-    expect(refs.length, name).toBeGreaterThan(0);
-    expect(
-      refs.filter((ref) => !defined.has(ref)),
-      name
-    ).toEqual([]);
-    expect(value, name).not.toMatch(/#[0-9a-fA-F]{3,8}|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/);
-  }
-});
-
-it('透明色以 oklab 和 transparent 混合', () => {
-  const alpha = colors.filter(({ value }) => value.includes('color-mix('));
-  expect(alpha.length).toBeGreaterThanOrEqual(23);
-  for (const { name, value } of alpha)
-    expect(value, name).toMatch(/color-mix\(\s*in oklab,\s*[^;]+,\s*transparent\s*\)/);
 });

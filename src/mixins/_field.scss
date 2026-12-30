@@ -75,10 +75,10 @@ $select-padding-inline: 16px;
     );
   @apply opt:style:m3:platform:mobile:(h-[40px] text-body-large tracking-[0.03125rem]);
 
-  /* 交互态只压掉宿主描边和阴影：focusedContainerColor 与 unfocused 同为 surface-container。 */
+  /* 基态已清除宿主轮廓。这里再写 outline-none 会盖住键盘的 :focus-visible。 */
   &:hover:not(:disabled),
   &:focus:not(:disabled) {
-    @apply opt:style:m3:(shadow-none outline-none);
+    @apply opt:style:m3:(shadow-none);
   }
 
   /* M3 禁用：容器 on-surface/4、文字 on-surface/38。宿主给 .b3-select:disabled 写了

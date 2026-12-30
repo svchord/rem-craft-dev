@@ -1,0 +1,46 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  /* 经典页签由 flex gap 提供间隔，Chrome 几何由插件接管。 */
+  &[data-ts-tab-style='classic'] {
+    --b3-ui-tab-min-height: 30px;
+    --b3-ui-tab-margin: 0;
+    --b3-ui-tab-actions-margin-left: 0;
+
+    #layouts .layout__center .layout-tab-bar:not(.protyle *) {
+      .item--focus,
+      .item:not(.item--focus):not(.item--readonly):hover {
+        --b3-border-radius: 6px;
+      }
+    }
+  }
+
+  /* 文档栏的度量由页签插件负责。弹窗及编辑器内的页签走独立的宿主度量。 */
+  .layout-tab-bar:not(#layouts .layout-tab-bar),
+  .protyle .layout-tab-bar {
+    --b3-ui-tab-actions-margin-left: 0;
+    --b3-theme-background-light: var(--rc-color-outline-variant);
+
+    .item {
+      --b3-ui-tab-margin: 0;
+      --b3-ui-tab-min-height: 48px;
+      --b3-border-radius: 0px;
+      --b3-transition: var(--b3-color-transition), var(--b3-background-transition);
+
+      &--focus {
+        --b3-transition: color var(--ts-motion-default-effects), var(--b3-background-transition);
+      }
+    }
+
+    .item__text {
+      --b3-ui-tab-text-padding: 0;
+    }
+  }
+
+  /* 只读页签内还有图标按钮，恢复继承时不能压过子控件自身的映射。 */
+  :where(.layout-tab-bar:not(#layouts .layout-tab-bar) .item > *, .protyle .layout-tab-bar .item > *) {
+    --b3-transition: var(--ts-motion-default-effects);
+    --b3-border-radius: var(--rc-shape-corner-value-small);
+    --b3-theme-background-light: var(--rc-color-surface-variant);
+  }
+}

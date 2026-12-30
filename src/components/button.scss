@@ -102,6 +102,10 @@
     @apply opt:style:m3:(rounded-full);
   }
 
+  .av__views--mobile > .av__new &:first-child:not(.b3-button--icon) {
+    @apply opt:style:m3:(px-[var(--b3-av-new-padding)]);
+  }
+
   &--progress {
     @include m3-button-state('transparent');
   }

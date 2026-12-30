@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { styleNames } from '../../unocss/options';
 import { repoRoot, styles, mixins } from '../style-files';
 import { scopeOf } from '../style-scope';
-import { isHostVariable } from '../audit-host';
+import { isHostVariable } from '../host/audit';
 import { tokensDir, stripComments, declarations, DEPRECATED_TOKENS } from './helpers';
 
 it('不引用弃用的变量或自身', () => {
@@ -33,11 +33,6 @@ describe('风格令牌与宿主映射', () => {
     });
   });
 
-  it('插件场景继承调用方的风格和目标节点', () => {
-    const source = stripComments(readFileSync(join(bridge, '_scenarios.scss'), 'utf8'));
-    expect(source).not.toMatch(/:root|data-rc-style|opt:style:|(?:style|platform)\./);
-  });
-
   it('仅在 bridge 写宿主变量，bridge 不写组件属性', () => {
     const violations = [...styles, ...mixins].filter((file) =>
       [...stripComments(readFileSync(file, 'utf8')).matchAll(/(--[\w-]+)\s*:/g)].some(([, name]) =>
@@ -46,6 +41,10 @@ describe('风格令牌与宿主映射', () => {
     );
     expect(violations).toEqual([]);
     const sheet = parse(compile(join(bridge, '_index.scss'), { loadPaths: [join(repoRoot, 'node_modules')] }).css);
+    // @apply 在 Sass 输出里还是 at-rule，walkDecls 看不到后续展开的普通属性。
+    sheet.walkAtRules('apply', (rule) => {
+      throw new Error('bridge 出现工具类 ' + rule.params);
+    });
     sheet.walkDecls(({ prop }) => {
       expect(isHostVariable(prop), prop).toBe(true);
     });

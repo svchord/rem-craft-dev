@@ -1,0 +1,44 @@
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-switch-background: var(--rc-color-surface-container-highest);
+  --b3-switch-hover: color-mix(in oklab, var(--rc-color-on-surface) 6%, transparent);
+  --b3-switch-checked: var(--rc-color-on-primary);
+  --b3-switch-checked-background: var(--rc-color-primary);
+  --b3-switch-checked-hover: var(--rc-color-primary-container);
+  --b3-switch-checked-hover2: color-mix(in oklab, var(--rc-color-on-surface) 6%, transparent);
+}
+
+@include style.only(m3) {
+  --b3-switch-border: var(--rc-color-outline);
+  /* 3.9.1 把未选中手柄拆成独立槽位，并给选中手柄加了内置主题阴影；M3 开关两者都不带阴影/同用描边色。 */
+  --b3-switch-thumb: var(--rc-color-outline);
+  --b3-switch-thumb-shadow: none;
+
+  .b3-switch {
+    --b3-border-radius-b: var(--rc-shape-corner-full);
+    --b3-switch-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+
+    &:disabled {
+      --b3-switch-background: color-mix(in oklab, var(--rc-color-on-surface) 12%, transparent);
+      --b3-switch-checked-background: var(--b3-switch-background);
+      --b3-switch-border: var(--b3-switch-background);
+      --b3-switch-checked: var(--rc-color-surface);
+
+      /* 3.9.1 起手柄单独读取 --b3-switch-thumb；禁用时手柄需要比轨道更高的不透明度。 */
+      &:not(:checked)::after {
+        --b3-switch-thumb: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
+      }
+    }
+  }
+
+  /* 只有桌面 label 内的开关在悬停时要换手柄色。 */
+  .b3-switch:not(label *),
+  body:is(.body--android, .body--ios, .body--harmony) .b3-switch {
+    --b3-switch-checked-hover: var(--b3-switch-checked);
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-switch {
+    --b3-switch-checked-hover2: var(--b3-switch-hover);
+  }
+}

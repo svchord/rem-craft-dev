@@ -1,3 +1,5 @@
+@use '../../mixins/style';
+
 /* Electron 从 documentElement 读取顶栏高度，融合态读 panel-height。
  * 浏览器标题栏在 env() 回退后另加 1px，三个入口都要得到 42px。 */
 $toolbar-height: 42px;
@@ -41,3 +43,32 @@ $m3: (
   config-nav-height: 36px,
   config-nav-margin: 0,
 );
+
+@include style.only(m3, fluent) {
+  @each $name, $value in $shared {
+    --b3-ui-#{$name}: #{$value};
+  }
+}
+
+@include style.only(m3) {
+  @each $name, $value in $m3 {
+    --b3-ui-#{$name}: #{$value};
+  }
+
+  &[data-ui-density='compact'] {
+    --b3-ui-list-height: 28px;
+    --b3-ui-status-height: 28px;
+    --b3-ui-config-padding: var(--rc-space-lg);
+    --b3-ui-config-title-margin: var(--rc-space-lg) var(--rc-space-md) var(--rc-space-md);
+    --b3-ui-config-row-padding: var(--rc-space-md) 0;
+  }
+
+  .protyle-wysiwyg,
+  .b3-typography {
+    @each $group in $shared, $m3 {
+      @each $name, $value in $group {
+        --b3-ui-#{$name}: inherit;
+      }
+    }
+  }
+}

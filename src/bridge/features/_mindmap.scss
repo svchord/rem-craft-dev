@@ -1,0 +1,32 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  /* 画布从自定义属性读取缩放前的数字，不能传 calc()。 */
+  @each $kind, $role in (line: outline-variant, relation: primary, summary: outline) {
+    --b3-mindmap-#{$kind}-color: var(--rc-color-#{$role});
+    --b3-mindmap-#{$kind}-width: 1.5;
+    --b3-mindmap-#{$kind}-hover-color: var(--rc-color-on-surface-variant);
+    --b3-mindmap-#{$kind}-hover-width: 2;
+    --b3-mindmap-#{$kind}-selected-color: var(--rc-color-primary);
+    --b3-mindmap-#{$kind}-selected-width: 3;
+  }
+
+  .mindmap-view__node--colored {
+    --mindmap-node-semantic-color: currentColor;
+    --b3-task-completed-color: var(--mindmap-node-text-color, var(--rc-color-on-surface-variant));
+  }
+
+  .mindmap-view {
+    /* 嵌套的脑图不能继承外层节点的着色。 */
+    --mindmap-node-semantic-color: initial;
+    --mindmap-node-text-color: initial;
+
+    &--nested {
+      --mindmap-view-height: 260px;
+    }
+
+    &__node[data-mindmap-shape] {
+      --mindmap-node-line-color: var(--b3-border-color, currentColor);
+    }
+  }
+}

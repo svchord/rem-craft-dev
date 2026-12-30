@@ -1,0 +1,47 @@
+@use '../../mixins/style';
+@use '@material/web/tokens/versions/latest/sass/md-comp-app-bar-small' as app-bar;
+
+@include style.only(m3, fluent) {
+  --b3-toolbar-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+  --b3-toolbar-emphasis: var(--rc-color-on-surface);
+}
+
+@include style.only(m3) {
+  --b3-toolbar-left-mac: 80px;
+  --b3-toolbar-color: var(--rc-color-on-surface-variant);
+
+  .toolbar__item--active {
+    --b3-list-focus: var(--b3-toolbar-hover);
+  }
+
+  #menu > .toolbar,
+  .side-panel--all > .toolbar {
+    --b3-theme-background: var(--rc-color-surface-container);
+    --b3-ui-panel-height: #{app-bar.$container-height};
+    --b3-toolbar-left-mac: max(4px, env(safe-area-inset-left));
+
+    .toolbar__icon,
+    .toolbar__button {
+      --b3-border-radius: var(--rc-shape-corner-full);
+    }
+
+    .mobile-main-menu__search .b3-text-field {
+      --b3-empty-color: var(--rc-color-on-surface-variant);
+    }
+  }
+
+  :where(:is(#menu, .side-panel--all) > .toolbar > *) {
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  #toolbar .toolbar__item:not(.toolbar__item--win, .toolbar__item--close) {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-transition: var(--b3-color-transition), var(--b3-background-transition);
+
+    /* 窗口控制组用不同的槽位绘制同一层悬停反馈。 */
+    &:is(:hover, :active) {
+      --b3-toolbar-hover: transparent;
+      --b3-theme-background-light: transparent;
+    }
+  }
+}

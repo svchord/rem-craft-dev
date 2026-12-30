@@ -1,0 +1,24 @@
+@use '../../mixins/style';
+
+/* 思源把用户的代码字体写到 :root。零特异性的缺省值允许用户设置优先。 */
+:where(#{style.root(m3)}) {
+  --b3-font-family-editor-code: var(--b3-font-family-code);
+  --b3-font-family-emoji-file-tree: 'Emojis File Tree', var(--b3-font-family-emoji);
+}
+
+@include style.only(m3) {
+  /* 图标、公式和代码有专用字形。界面和正文才从 Material 字体栈起步。 */
+  --b3-font-family-emoji-reset: 'Emojis Additional', 'Emojis Reset';
+  --b3-font-family-emoji: 'Emojis Additional', 'Emojis Icon', emojis, 'Noto Color Emoji';
+  --b3-font-family-default:
+    var(--b3-font-family-emoji-reset), var(--md-ref-typeface-plain), system-ui, sans-serif, emojis;
+  --b3-font-family: var(--b3-font-family-default);
+  --b3-font-family-protyle: var(--b3-font-family);
+  --b3-font-family-code:
+    var(--b3-font-family-emoji-reset), 'Roboto Mono', 'JetBrainsMono-Regular', ui-monospace, monospace;
+  --b3-font-family-kbd: var(--b3-font-family-code);
+  --b3-font-family-graph: var(--md-ref-typeface-plain), sans-serif;
+  --b3-font-family-math: KaTeX_Math, math;
+  --b3-font-size: var(--rc-typescale-body-medium-size);
+  --b3-font-size-small: var(--rc-typescale-body-small-size);
+}

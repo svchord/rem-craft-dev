@@ -17,11 +17,14 @@
 ## 环境
 
 - `vite-plugin-siyuan` 用 npm 版本，对齐 npm latest。只有要改它源码时才临时 `link:../<repo>`，改完 `pnpm build`，用完切回；工具缺能力就改本地仓库，别用临时绕法。
-- 动手前先按全局 `siyuan-devtools` skill 用 MCP 连接/启动思源客户端，再起主题 `pnpm dev`、插件 `pnpm dev`（cwd `../theme-settings`）。watch 期间保持客户端和 MCP 存活，等 watcher 报 `build ready`，不要手动 reload。
+- 单环境先按全局 `siyuan-devtools` skill 调 `launch_client({})`，核对 `mode` 和 `workspaceDir`，直接用返回的 `page.pageId` 验收 Electron。遇 `ELECTRON_ATTACH_REQUIRED` 保留用户客户端，说明缺少调试端口及实际验收环境。`new_page` 不启动客户端。
+- 再起主题 `pnpm dev`、插件 `pnpm dev`（cwd `../theme-settings`）。watch 期间保持客户端和 MCP 存活，首轮等“会话就绪”，后续等 `build ready`，不要手动 reload。
 - 改 `uno.config.ts` / `unocss/` 必须重启 watcher（清掉 `node_modules/.vite` 和 `dist` 后重开），否则 CSS 里会留未展开的 `@apply`、页面无样式但构建不报错。判断产物看 `dist/theme.css`：排除注释后数 `@apply`，`grep -c` 不可靠。
 
 ## 代码
 
+- 宿主升级先跑 `pnpm host:diff`，审阅变化再 `pnpm host:scan`。逐项核对 [policy.json](tests/fixtures/siyuan/policy.json)，保留 `native` 的宿主算法和 `input` 的动态输入。`pnpm check` 验快照，`pnpm build` 后用 `pnpm host:audit` 验本机与产物。详见[升级说明](docs/tokens.md#54-宿主升级复查)。
+- `src/bridge` 按 system、controls、layout、features 找功能。同一功能的根声明、局部映射、风格差异和插件条件放在一起。这里只写宿主变量，普通属性和 `@apply` 放组件或场景。
 - 不需要向后兼容：主题与配套插件同步修改，旧字段、旧取值、旧布局直接替换或删除，不保留双模式开关、默认回退或迁移分支。
 - 注释只解释「为什么」（约束、陷阱、外部契约），不复述代码；设计文档写进 `docs/`。
 - 优先 UnoCSS 工具类（`@apply`）：能表达就不写原生属性，只有复杂选择器、未知属性或前缀才手写。

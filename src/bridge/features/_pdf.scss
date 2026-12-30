@@ -1,6 +1,30 @@
-@use '../mixins/style';
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-pdf-dark: var(--rc-color-scrim);
+}
 
 @include style.only(m3) {
+  --b3-pdf-selection: var(--rc-static-green-90);
+  --b3-pdf-selection-dark: var(--rc-static-green-30);
+  --b3-pdf-background1-light: var(--rc-static-red-40);
+  --b3-pdf-background1-dark: var(--rc-static-red-40);
+  --b3-pdf-background2-light: var(--rc-static-orange-40);
+  --b3-pdf-background2-dark: var(--rc-static-orange-40);
+  --b3-pdf-background3-light: var(--rc-static-yellow-40);
+  --b3-pdf-background3-dark: var(--rc-static-yellow-40);
+  --b3-pdf-background4-light: var(--rc-static-green-40);
+  --b3-pdf-background4-dark: var(--rc-static-green-40);
+  --b3-pdf-background5-light: var(--rc-static-pink-40);
+  --b3-pdf-background5-dark: var(--rc-static-pink-40);
+  --b3-pdf-background6-light: var(--rc-static-blue-40);
+  --b3-pdf-background6-dark: var(--rc-static-blue-40);
+  --b3-pdf-background7-light: var(--rc-static-purple-40);
+  --b3-pdf-background7-dark: var(--rc-static-purple-40);
+
+  --sidebar-width: 240px;
+  --b3-pdf-offset: 0px;
+
   /* PDF.js 的边框与负边距共同决定分页位置，横向双页也要同步。 */
   --pdfViewer-padding-bottom: 0;
   --page-margin: 1px auto -8px;

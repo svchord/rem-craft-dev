@@ -1,0 +1,19 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  --b3-border-radius-s: var(--rc-shape-corner-value-extra-small);
+  --b3-border-radius: var(--rc-shape-corner-value-small);
+  --b3-border-radius-b: var(--rc-shape-corner-value-medium);
+
+  --b3-point-shadow: var(--rc-shadow-level1);
+
+  /* 有的消费者自行在前面拼接 width，通用过渡不能再指定 all。 */
+  --b3-transition: var(--ts-motion-default-effects);
+  --b3-width-transition: width var(--ts-motion-layout-spatial);
+  --b3-color-transition: color var(--ts-motion-fast-effects);
+  --b3-background-transition: background-color var(--ts-motion-fast-effects);
+
+  /* 布局脚本直接 parseFloat，正向间距必须能解析为像素。 */
+  --b3-layout-space: var(--rc-space-xs);
+  --b3-layout-space-margin: calc(-1 * var(--b3-layout-space));
+}

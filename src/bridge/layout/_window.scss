@@ -1,0 +1,102 @@
+@use '../../mixins/style';
+
+@include style.only(fluent) {
+  --b3-body-background: var(--rc-color-background);
+}
+
+@include style.only(m3) {
+  --b3-body-background-gradient: none;
+
+  /* 思源会在根节点内联随机色相，M3 的窗口使用纯色表面。 */
+  --b3-body-background-hl: 0, 0%, 0% !important;
+  --b3-body-background-hl-opacity: 0;
+
+  /* 暗色和浅色的 surface 选项共用中性底板，避免暗色顶栏整片变蓝。 */
+  --b3-body-background: var(--rc-color-surface-container);
+
+  &[data-theme-mode='light']:not([data-rc-app-background]) {
+    --b3-body-background: var(--rc-color-primary-container);
+  }
+
+  &.window-controls-overlay {
+    --b3-window-controls-width: calc(100vw - env(titlebar-area-width, 100vw) - env(titlebar-area-x, 0px));
+    --b3-window-controls-height: env(titlebar-area-height, 0px);
+    --b3-window-controls-top-height: max(var(--b3-ui-panel-height), var(--b3-window-controls-height));
+
+    &.window-controls-overlay--hidden {
+      --b3-window-controls-width: 0px;
+      --b3-window-controls-height: 0px;
+    }
+  }
+
+  &[data-harmony-window-controls] .body--harmony {
+    --b3-window-controls-height: var(--harmony-window-controls-bottom, 0px);
+
+    &.body--toolbar-hide {
+      --harmony-window-top-row-height: max(var(--b3-ui-panel-height, 42px), var(--harmony-window-controls-bottom));
+    }
+  }
+
+  body {
+    /* M3 默认纯色。局部将 gradient 设为 initial 时，仍能单独调整高光色和强度。 */
+    --b3-window-background-accent: var(
+      --b3-body-background-gradient,
+      radial-gradient(
+        ellipse 45% 20% at 0% 0%,
+        hsla(var(--b3-body-background-hl), calc(var(--b3-body-background-hl-opacity) * 0.5)) 0%,
+        transparent 100%
+      )
+    );
+    --b3-window-background-image: var(--b3-window-background-accent);
+    --b3-snackbar-gap: var(--rc-space-sm);
+    --b3-snackbar-top-bar-height: var(--b3-ui-toolbar-height);
+    --b3-snackbar-top: calc(
+      max(var(--b3-snackbar-top-bar-height), var(--b3-window-controls-height, 0px)) + var(--b3-snackbar-gap)
+    );
+    --b3-snackbar-right: calc(var(--b3-dock-right-width, 0px) + var(--b3-snackbar-gap));
+
+    &.body--blur {
+      --b3-body-background-hl-opacity: 0;
+    }
+
+    &.body--windows,
+    &.body--linux {
+      --b3-toolbar-left-mac: var(--rc-space-sm);
+      /* 三枚 16px 图标，非融合态的左右内距分别为 13、13、15。 */
+      --b3-fullscreen-controls-width: 130px;
+
+      &.body--toolbar-hide {
+        --b3-fullscreen-controls-width: calc(48px + 6 * var(--b3-ui-window-control-padding));
+      }
+    }
+
+    &.body--fullscreen {
+      --b3-toolbar-left-mac: var(--rc-space-xs);
+    }
+
+    &.body--toolbar-hide,
+    &.body--window {
+      --b3-snackbar-top-bar-height: var(--b3-ui-panel-height);
+    }
+  }
+
+  &[data-frontend='browser-desktop'] body:not(.body--toolbar-hide):not(.body--window) {
+    --b3-snackbar-top-bar-height: calc(env(titlebar-area-height, var(--b3-ui-browser-titlebar-height)) + 1px);
+  }
+
+  &[data-native-phone-desktop] {
+    --b3-phone-window-edge-color: var(--b3-border-color);
+
+    body {
+      --b3-window-background-image:
+        linear-gradient(
+          to bottom,
+          var(--b3-phone-window-edge-color) 1px,
+          transparent var(--rc-space-xl),
+          transparent calc(100% - var(--rc-space-xl)),
+          var(--b3-phone-window-edge-color) calc(100% - 1px)
+        ),
+        var(--b3-window-background-accent);
+    }
+  }
+}

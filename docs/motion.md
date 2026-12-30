@@ -18,7 +18,7 @@
 
 ## 加载指示器
 
-思源用同一个 `--b3-loading-duration` 控制圆环和不定进度条。[M3 默认值](../src/bridge/_m3.scss)取 Material Web 圆环的匀速旋转周期 `calc(1333ms * 360 / 306)`，约 1.568 秒。[控件映射](../src/bridge/_controls.scss)在不定进度条上改用 2 秒。两者沿用思源的循环关键帧。圆环粗细默认取进度组件令牌的 4px，小号圆环为 2px。
+思源用同一个 `--b3-loading-duration` 控制圆环和不定进度条。[M3 默认值](../src/bridge/controls/_feedback.scss)取 Material Web 圆环的匀速旋转周期 `calc(1333ms * 360 / 306)`，约 1.568 秒。[控件映射](../src/bridge/controls/_feedback.scss)在不定进度条上改用 2 秒。两者沿用思源的循环关键帧。圆环粗细默认取进度组件令牌的 4px，小号圆环为 2px。
 
 ## 时间与曲线
 

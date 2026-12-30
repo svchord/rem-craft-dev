@@ -1,5 +1,10 @@
 @use '../../mixins/platform' as platform;
 
+.config-bazaar__rating-action,
+.config-bazaar__rating-picker button {
+  @apply opt:style:m3:([transition:color_var(--ts-motion-fast-effects),background-color_var(--ts-motion-fast-effects)]);
+}
+
 /*
  * 集市详情页保持单张纯卡片：整页使用 surface-bright 底色，最外一圈 16px padding；
  * side 与 main 不再拆成带圆角的 list item，也不留 2px 拼接缝，只用间距分栏。

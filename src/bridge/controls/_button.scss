@@ -1,0 +1,152 @@
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-button-background: var(--rc-color-primary);
+  --b3-button-text-color: var(--rc-color-primary);
+  --b3-button-white-color: var(--rc-color-primary);
+  --b3-button-outline-color: var(--b3-theme-primary-text);
+  --b3-button-hover: var(--b3-theme-primary-lightest);
+  --b3-button-active: var(--b3-theme-primary-lighter);
+}
+
+@include style.only(m3) {
+  /* 宿主在按钮 hover/focus 读取该变量；按钮悬停反馈由状态层承担，不额外加投影。 */
+  --b3-button-shadow: none;
+  --b3-button-active-shadow: var(--rc-shadow-level0);
+  /* 启动错误页没有 .b3-button，沿用宿主的内描边，颜色跟随主题。 */
+  --b3-button-outline-shadow: inset 0 0 0 1px var(--rc-color-outline);
+  --b3-button-outline-hover-shadow: inset 0 0 0 1px var(--rc-color-primary);
+
+  .b3-button,
+  .b3-chip {
+    --b3-font-family: Roboto, sans-serif;
+  }
+
+  .b3-button {
+    --b3-border-radius: var(--rc-shape-corner-full);
+    /* M3 tonal/文字按钮的状态层与边框由主题组件绘制，局部清掉宿主的按钮反馈。 */
+    --b3-button-outline-color: var(--rc-color-on-secondary-container);
+    --b3-button-outline-shadow: none;
+    --b3-button-outline-hover-shadow: none;
+    --b3-button-hover: transparent;
+    --b3-button-active: transparent;
+
+    &--icon {
+      --b3-border-radius: var(--b3-border-radius-s);
+    }
+
+    &--text.history__compare-fold {
+      --b3-theme-on-surface: var(--b3-theme-primary);
+    }
+
+    &--cancel {
+      --b3-theme-on-surface: var(--rc-color-on-surface-variant);
+    }
+
+    &--outline:not(:disabled) {
+      --b3-theme-primary: var(--rc-color-on-secondary-container);
+      --b3-theme-primary-text: var(--rc-color-on-secondary-container);
+    }
+
+    &--big {
+      --b3-theme-secondary: var(--rc-color-secondary-container);
+      --b3-theme-on-secondary: var(--rc-color-on-secondary-container);
+    }
+
+    &--secondary {
+      --b3-theme-surface-lighter: var(--rc-color-secondary-container);
+      --b3-theme-on-surface: var(--rc-color-on-secondary-container);
+
+      /* 水波纹接管指针反馈，宿主仍会切换次级按钮的两个底色。 */
+      &.theme-ripple-host {
+        --b3-list-hover: var(--b3-theme-surface-lighter);
+        --b3-list-icon-hover: var(--b3-theme-surface-lighter);
+      }
+
+      &.b3-button--overlay {
+        --b3-theme-background: var(--b3-theme-surface-lighter);
+      }
+    }
+
+    &--pink {
+      --b3-theme-on-secondary: var(--rc-color-on-tertiary-container);
+    }
+
+    &--progress,
+    &:disabled {
+      --b3-button-shadow: none;
+      --b3-button-active-shadow: none;
+    }
+
+    &--remove:disabled {
+      --b3-theme-error: color-mix(in oklab, var(--rc-color-error) 38%, transparent);
+      --b3-theme-error-text: var(--b3-theme-error);
+    }
+  }
+
+  /* 禁用标签保留语义底色，禁用按钮则同时降低底色和文字的不透明度。 */
+  @each $status in error, warning, info, success {
+    .b3-button--#{$status}:disabled,
+    .b3-chip--#{$status}:is(:disabled, [aria-disabled='true']) {
+      --b3-card-#{$status}-color: color-mix(in oklab, var(--rc-color-on-surface) 38%, transparent);
+    }
+
+    .b3-button--#{$status}:disabled {
+      --b3-card-#{$status}-background: color-mix(in oklab, var(--rc-color-on-surface) 10%, transparent);
+    }
+  }
+
+  .block__icon {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-surface: var(--rc-color-on-surface-variant);
+
+    &--active {
+      --b3-theme-on-background: var(--rc-color-on-surface-variant);
+    }
+
+    &--subtle {
+      --b3-border-color: var(--rc-color-on-surface-variant);
+    }
+  }
+
+  /* overlay 的两层渐变在 background-color 上方，单改按钮底色不会改变可见的状态层。 */
+  .b3-button--overlay:is(.b3-button--secondary, .b3-button--outline, .b3-button--remove) {
+    --b3-button-overlay-surface: var(--rc-color-secondary-container);
+    --b3-button-overlay-hover: color-mix(
+      in oklab,
+      currentColor calc(var(--rc-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --b3-button-overlay-active: color-mix(
+      in oklab,
+      currentColor calc(var(--rc-state-pressed-state-layer-opacity) * 100%),
+      transparent
+    );
+    --b3-button-overlay-tint: transparent;
+
+    &.b3-button--remove {
+      --b3-button-overlay-surface: var(--rc-color-surface-bright);
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      --b3-button-overlay-surface: transparent;
+    }
+
+    &:enabled:not([aria-disabled='true']) {
+      &:hover {
+        --b3-button-overlay-tint: var(--b3-button-overlay-hover);
+      }
+
+      &:focus-visible,
+      &:active {
+        --b3-button-overlay-tint: var(--b3-button-overlay-active);
+      }
+
+      /* 插件已给该按钮挂载水波纹时，悬停和按下由它绘制，键盘焦点仍需状态层。 */
+      &.theme-ripple-host:not(:focus-visible) {
+        --b3-button-overlay-tint: transparent;
+      }
+    }
+  }
+}

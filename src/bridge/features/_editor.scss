@@ -1,7 +1,5 @@
-@use '../mixins/style';
-@use '../mixins/platform';
-@use 'metrics';
-@use 'scenarios';
+@use '../../mixins/style';
+@use '../../mixins/platform';
 
 @include style.only(m3) {
   /* 行内加粗和倾斜默认跟随正文，链接内应改为跟随链接色。 */
@@ -11,36 +9,8 @@
   }
 
   .protyle-wysiwyg,
-  .b3-typography {
-    @each $group in metrics.$shared, metrics.$m3 {
-      @each $name, $value in $group {
-        --b3-ui-#{$name}: inherit;
-      }
-    }
-  }
-
-  .protyle-wysiwyg,
   .mindmap-view {
     --b3-task-completed-color: var(--rc-color-on-surface-variant);
-  }
-
-  .mindmap-view__node--colored {
-    --mindmap-node-semantic-color: currentColor;
-    --b3-task-completed-color: var(--mindmap-node-text-color, var(--rc-color-on-surface-variant));
-  }
-
-  .mindmap-view {
-    /* 嵌套的脑图不能继承外层节点的着色。 */
-    --mindmap-node-semantic-color: initial;
-    --mindmap-node-text-color: initial;
-
-    &--nested {
-      --mindmap-view-height: 260px;
-    }
-
-    &__node[data-mindmap-shape] {
-      --mindmap-node-line-color: var(--b3-border-color, currentColor);
-    }
   }
 
   /* 宿主测量完成后会在页签头内联实际边框和圆角。 */
@@ -111,11 +81,6 @@
     }
   }
 
-  /* 只改变预览里的字号，正文的字号由编辑器设置决定。 */
-  .card__manage-drawer-scroll > [data-card-source-preview-body] {
-    --b3-font-size-editor: var(--rc-typescale-body-medium-size);
-  }
-
   .protyle-scroll {
     --b3-dynamicscroll-width: 200px;
   }
@@ -156,7 +121,14 @@
     }
   }
 
-  @include scenarios.rename-editor;
+  /* 标题编辑器挂载完成前也会短暂使用正文的响应式宽度。 */
+  .b3-dialog[data-theme-dialog-id='rename']
+    .document-title-dialog__editor
+    .protyle-content[data-padding-mode='responsive']
+    > .protyle-wysiwyg {
+    --b3-protyle-padding-left: 0px;
+    --b3-protyle-padding-right: 0px;
+  }
 
   :is(.protyle-wysiwyg, .table__cell-rich) .table:is([data-node-id], [data-table-cell-node]) {
     /* 预览和手调高度由脚本内联到同一个节点，解除时回到固定表头或自然高度。 */

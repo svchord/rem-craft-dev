@@ -1,4 +1,12 @@
-@use '../mixins/style';
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-av-gallery-shadow:
+    color-mix(in oklab, var(--rc-color-shadow) 4%, transparent) 0px 2px 4px 0px,
+    var(--rc-color-outline-variant) 0px 0px 0px 1px;
+
+  --b3-av-grid-line: var(--b3-theme-surface-lighter);
+}
 
 @include style.only(m3) {
   --b3-av-calendar-weekend-background: var(--b3-theme-surface);
@@ -45,17 +53,9 @@
     }
   }
 
-  /* 每条记录的条件色由脚本内联，看板与普通画廊使用不同的底板。 */
-  .av__gallery-item {
-    --b3-av-item-background: var(--b3-theme-background);
-  }
-
+  /* 普通画廊的默认与悬停回退色不同，只给带底色的看板赋值。 */
   .av__kanban--bg .av__gallery-item {
     --b3-av-item-background: var(--b3-av-kanban-background);
-  }
-
-  .av__row--conditional:not(.av__row--select):not(.av__row--hl) .av__cell {
-    --b3-av-cell-background: var(--b3-av-item-background, var(--b3-theme-background));
   }
 
   .av__views--mobile > .block__icon {

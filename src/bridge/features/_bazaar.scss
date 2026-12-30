@@ -1,0 +1,53 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  .config-bazaar__filter-row {
+    > .block__icon--inset {
+      --b3-icon-background-inset: var(--rc-space-sm);
+    }
+
+    > [data-bazaar-filter-menu]:not(:focus-visible, :active) {
+      --b3-list-icon-hover: transparent;
+    }
+  }
+
+  .config-bazaar__rating-star {
+    --b3-icon-star-fill: currentColor;
+
+    &--outline {
+      --b3-icon-star-fill: none;
+    }
+  }
+
+  .config-bazaar [data-type='rate-package'][data-user-rating] > svg,
+  .config-bazaar__rating-picker .config-bazaar__rating-picker--active .config-bazaar__rating-star {
+    --b3-icon-star-fill: currentColor;
+  }
+
+  body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view {
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  body:is(.body--windows, .body--linux, .body--mac) .config-bazaar__readme.config__view .item__header {
+    --b3-theme-on-background: var(--rc-color-primary);
+  }
+
+  .config__tab-container:is([data-name='bazaar'], [data-name='assets']) {
+    .b3-card {
+      --b3-border-radius: var(--b3-border-radius-s);
+      --b3-theme-surface: var(--rc-color-surface-bright);
+      --b3-list-hover: var(--b3-theme-surface);
+    }
+
+    .b3-card__desc {
+      --b3-theme-on-surface: var(--rc-color-on-surface-variant);
+    }
+  }
+
+  :where(.config__tab-container:is([data-name='bazaar'], [data-name='assets']) .b3-card > *) {
+    --b3-border-radius: var(--rc-shape-corner-value-small);
+    --b3-theme-surface: var(--rc-color-surface-container-low);
+    --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+    --b3-theme-primary-lightest: color-mix(in oklab, var(--rc-color-primary) 12%, transparent);
+  }
+}

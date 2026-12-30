@@ -1,0 +1,81 @@
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-menu-background: var(--rc-color-surface-container-low);
+  --b3-menu-icon-color: var(--rc-color-on-surface-variant);
+}
+
+/* 3.9.1 起菜单、下拉、提示与浮动面板直接读取根节点的 --b3-menu-shadow；
+ * 仍读取 --b3-dialog-shadow 的取色器、关系选择器和轻量弹层在这里降到 level2。 */
+@include style.only(m3) {
+  /* 3.9.1 起菜单、下拉和浮动工具条改读该变量，daylight 根节点默认值会盖过 dialog 回退。 */
+  --b3-menu-shadow: var(--rc-shadow-level2);
+
+  .pcr-app,
+  .av__select-dropdown,
+  :is([data-key='dialog-emojis'], .date-picker-dialog) .b3-dialog__container {
+    --b3-dialog-shadow: var(--rc-shadow-level2);
+  }
+
+  /* 宿主在菜单容器读取字号。普通菜单的 label-large 与全局 body-medium 可独立调整。 */
+  .b3-menu:not(.b3-menu--fullscreen) {
+    --b3-font-size: var(--rc-typescale-label-large-size);
+
+    .b3-menu__item {
+      --b3-border-radius: var(--b3-border-radius-s);
+
+      &--selected {
+        --b3-border-radius: var(--rc-shape-corner-value-small);
+      }
+    }
+
+    .b3-menu__separator {
+      --b3-theme-surface-lighter: transparent;
+    }
+  }
+
+  /* 字体菜单只在 44px 的内容区画状态层，宿主的 48px 整行高亮会叠色。 */
+  .b3-menu.theme-select-host-menu .b3-list {
+    --b3-list-hover: transparent;
+    --b3-list-focus: transparent;
+  }
+
+  .b3-menu--fullscreen.b3-menu--sheet > .b3-menu__title--root::before {
+    --b3-theme-on-surface-light: var(--rc-color-on-surface-variant);
+  }
+
+  .b3-menu--fullscreen.b3-menu--sheet,
+  #menu .mobile-main-menu__groups {
+    .b3-menu__item {
+      --b3-ui-menu-item-padding: var(--rc-space-md) var(--rc-space-lg);
+    }
+
+    :is(.b3-menu__item--selected, .b3-menu__item--current) > .b3-menu__icon {
+      --b3-menu-icon-color: var(--rc-color-on-secondary-container);
+    }
+  }
+
+  .b3-menu__item--selected {
+    --b3-theme-primary: var(--rc-color-on-secondary-container);
+    --b3-theme-primary-text: var(--rc-color-on-secondary-container);
+    --b3-menu-background: var(--rc-color-secondary-container);
+    --b3-list-hover: var(--b3-menu-background);
+  }
+
+  /* 全屏和分组菜单由宿主改读普通背景变量。 */
+  .b3-menu--fullscreen .b3-menu__item--selected,
+  .b3-menu__group-items > .b3-menu__item--selected {
+    --b3-theme-background: var(--b3-menu-background);
+  }
+
+  /* 展开项的底色不能透传给子菜单。 */
+  :where(.b3-menu__item--selected > *) {
+    --b3-menu-background: var(--rc-color-surface-container-low);
+    --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+    --b3-theme-background: var(--rc-color-surface-bright);
+  }
+
+  :where(.b3-menu:not(.b3-menu--fullscreen) .b3-menu__item--selected > *) {
+    --b3-border-radius: var(--b3-border-radius-s);
+  }
+}

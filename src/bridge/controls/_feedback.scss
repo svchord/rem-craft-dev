@@ -1,0 +1,69 @@
+@use '../../mixins/style';
+@use '@material/web/tokens/versions/latest/sass/md-comp-progress-indicator' as progress;
+
+@include style.only(m3, fluent) {
+  --b3-tooltips-background: var(--rc-color-inverse-surface);
+  --b3-tooltips-color: var(--rc-color-inverse-on-surface);
+  --b3-tooltips-link-color: var(--b3-theme-primary);
+  --b3-tooltips-second-color: color-mix(in oklab, var(--rc-color-inverse-on-surface) 70%, transparent);
+  --b3-snackbar-background: var(--b3-tooltips-background);
+  --b3-snackbar-color: var(--b3-theme-on-primary);
+  --b3-snackbar-error: var(--b3-theme-on-primary);
+}
+
+@include style.only(m3) {
+  --b3-tooltips-shadow: var(--rc-shadow-level0);
+
+  --b3-loading-color: var(--rc-color-primary);
+  --b3-loading-width: #{progress.$active-indicator-thickness};
+  /* Material Web 圆环的弧长在 1333ms 内变化 306°，宿主只提供匀速旋转。 */
+  --b3-loading-duration: calc(1333ms * 360 / 306);
+
+  /* 文档树会把小号圆环进一步缩到 14px。 */
+  .b3-loading--small {
+    --b3-loading-width: 2px;
+  }
+
+  .b3-dialog__progress--indeterminate {
+    --b3-loading-duration: 2s;
+  }
+
+  .password-strength {
+    &,
+    &[data-strength='weak'] {
+      --password-strength-color: var(--b3-theme-error);
+    }
+
+    &[data-strength='medium'] {
+      --password-strength-color: var(--b3-theme-secondary);
+    }
+
+    &[data-strength='strong'] {
+      --password-strength-color: var(--b3-theme-success);
+    }
+  }
+
+  .emojis {
+    --emojis-background: var(--b3-theme-surface);
+  }
+
+  .protyle-hint .emojis {
+    --emojis-background: var(--b3-menu-background);
+  }
+}
+
+/* 消息条的文字在 M3 走反色表面上的 on-primary，Fluent 继续沿用共享根映射。 */
+.b3-snackbar__content {
+  @include style.only(m3) {
+    --b3-tooltips-shadow: var(--rc-shadow-level3);
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-primary: var(--rc-color-inverse-on-surface);
+    --b3-snackbar-color: var(--b3-theme-on-primary);
+    --b3-snackbar-error: var(--b3-snackbar-color);
+
+    .b3-chip--primary,
+    .b3-button--progress {
+      --b3-theme-on-primary: var(--rc-color-on-primary);
+    }
+  }
+}

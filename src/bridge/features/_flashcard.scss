@@ -1,6 +1,11 @@
-@use '../mixins/style';
+@use '../../mixins/style';
 
 @include style.only(m3) {
+  /* 只改变预览里的字号，正文的字号由编辑器设置决定。 */
+  .card__manage-drawer-scroll > [data-card-source-preview-body] {
+    --b3-font-size-editor: var(--rc-typescale-body-medium-size);
+  }
+
   /* 仅 KPI 由思源直接绘制数块，其他指标由主题补齐。 */
   .card__v2-statistics .card__stats-kpis > div {
     --b3-theme-surface: var(--rc-color-surface-container);

@@ -1,0 +1,40 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  .b3-chip {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-list-hover: transparent;
+    --b3-theme-on-background: var(--rc-color-on-surface-variant);
+
+    /* 语义标签也可能被勾选，主色和状态色仍由宿主的语义变体决定。 */
+    &--current:not(:where(.b3-chip--primary, .b3-chip--info, .b3-chip--warning, .b3-chip--error, .b3-chip--success)) {
+      --b3-theme-primary: var(--rc-color-secondary-container);
+      --b3-theme-primary-text: var(--rc-color-on-secondary-container);
+      --b3-theme-on-primary: var(--rc-color-on-secondary-container);
+    }
+
+    &--secondary {
+      --b3-theme-secondary: var(--rc-color-secondary-container);
+      --b3-theme-on-secondary: var(--rc-color-on-secondary-container);
+    }
+
+    &--pink {
+      --b3-theme-on-secondary: var(--rc-static-pink-40);
+    }
+
+    &--hover:not(:disabled) {
+      --b3-button-shadow: none;
+    }
+
+    &__close {
+      --b3-theme-primary: var(--rc-color-primary);
+      --b3-transition: opacity var(--ts-motion-fast-effects);
+      --b3-border-radius-b: var(--rc-shape-corner-full);
+      --b3-list-icon-hover: transparent;
+    }
+  }
+
+  body:is(.body--android, .body--ios, .body--harmony) .b3-chip:not(.b3-chip--small, .b3-chip--list) {
+    --b3-border-radius: var(--rc-shape-corner-value-small);
+  }
+}

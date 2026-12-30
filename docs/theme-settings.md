@@ -23,7 +23,7 @@
 
 `style` 每次只写一个值。选择默认 M3 时插件移除 `data-rc-style`，选择 Fluent 时写入 `data-rc-style="fluent"`。`m3+fluent` 是主题编译时使用的选择器语法，不能作为面板选项或持久化值。插件的 `when` 需要匹配多个风格时使用值数组。
 
-切换风格后，依赖 `style=m3` 的增强功能按条件卸载，主题自身的令牌和宿主映射通过根选择器切换。设置面板的 `select` 行也跟随设计语言：M3 使用共享 M3 select，其他设计语言回落宿主原生 `select.b3-select`（标记 `data-theme-select-skip`，不被 M3 宿主增强接管），切换语言时重建面板并释放 M3 select 样式。涉及开关的变量变化统一放在[场景混入](../src/bridge/_scenarios.scss)，具体分工见[架构设计](architecture.md#6-插件场景与普通组件状态)。
+切换风格后，依赖 `style=m3` 的增强功能按条件卸载，主题自身的令牌和宿主映射通过根选择器切换。设置面板的 `select` 行也跟随设计语言：M3 使用共享 M3 select，其他设计语言回落宿主原生 `select.b3-select`（标记 `data-theme-select-skip`，不被 M3 宿主增强接管），切换语言时重建面板并释放 M3 select 样式。涉及开关的变量变化放在[所属功能](../src/bridge/_index.scss)，具体分工见[架构设计](architecture.md#6-插件场景与普通组件状态)。
 
 ## 条件与用户值
 

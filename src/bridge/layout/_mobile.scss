@@ -1,0 +1,47 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  body:is(.body--android, .body--ios, .body--harmony) {
+    --b3-snackbar-gap: var(--rc-space-lg);
+    --b3-snackbar-right: var(--b3-snackbar-gap);
+    --b3-snackbar-top: calc(var(--b3-window-controls-height, 0px) + var(--b3-snackbar-gap));
+
+    .fullscreen {
+      --b3-toolbar-left-mac: calc(var(--ios-window-controls-left, 0px) + var(--rc-space-sm));
+    }
+
+    .b3-snackbars {
+      --b3-snackbar-top: calc(
+        var(--mobile-top-safe-area, 0px) + var(--mobile-topbar-height, 48px) + var(--b3-snackbar-gap)
+      );
+      --b3-snackbar-right: var(--b3-snackbar-gap);
+    }
+  }
+
+  &[data-frontend='mobile'],
+  &[data-frontend='browser-mobile'] {
+    body {
+      --mobile-top-safe-area: env(safe-area-inset-top);
+      --mobile-breadcrumb-height: 42px;
+      --mobile-bottom-bar-height: 48px;
+      --mobile-bottom-bar-gap: var(--rc-space-sm);
+      --mobile-status-height: 24px;
+      --mobile-bottom-bar-safe-area: env(safe-area-inset-bottom);
+      --mobile-bottom-bar-bottom: calc(
+        max(var(--mobile-status-height), var(--mobile-bottom-bar-safe-area)) + var(--mobile-bottom-bar-gap)
+      );
+      --mobile-bottom-bar-offset: calc(var(--mobile-bottom-bar-height) + var(--mobile-bottom-bar-bottom));
+
+      &.mobile-keyboard--open {
+        --mobile-bottom-bar-offset: 0px;
+      }
+    }
+  }
+
+  /* Android 原生窗口由宿主报告导航条高度，浏览器预览继续使用 env()。 */
+  &[data-frontend='mobile'] body.body--android {
+    --android-navigation-overlay: 1;
+    --mobile-top-safe-area: 0px;
+    --mobile-bottom-bar-safe-area: var(--android-navigation-bar-height, 0px);
+  }
+}

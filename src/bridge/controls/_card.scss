@@ -1,0 +1,45 @@
+@use '../../mixins/style';
+
+@include style.only(m3) {
+  .counter,
+  .protyle-attr--refcount {
+    --b3-border-radius: var(--b3-border-radius-s);
+    --b3-theme-on-background: var(--rc-color-on-surface);
+  }
+
+  .counter,
+  .config-bazaar__update-count,
+  .av__group-counter {
+    --b3-theme-on-surface-light: var(--rc-color-on-surface);
+  }
+
+  /* 计数底色本身已包含状态层，悬停时仍要使用同一层。 */
+  .counter,
+  .protyle-attr--refcount,
+  .config-bazaar__update-count {
+    --b3-theme-surface: color-mix(
+      in oklab,
+      var(--rc-color-on-surface) calc(var(--rc-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+  }
+
+  .counter {
+    --b3-theme-background: var(--b3-theme-surface);
+    --b3-theme-background-light: var(--b3-theme-surface);
+    --b3-list-icon-hover: var(--b3-theme-surface);
+  }
+
+  .protyle-attr--refcount {
+    --b3-theme-surface-lighter: var(--b3-theme-surface);
+  }
+
+  /* 宿主把 --b3-point-shadow 以 inset 拼在 .b3-card 上，level1 的第二层阴影会变成贴着卡片边缘的内描边圈；卡片本体取消点阴影，子控件恢复默认映射。 */
+  .b3-card {
+    --b3-point-shadow: 0 0 transparent;
+  }
+
+  :where(.b3-card > *) {
+    --b3-point-shadow: var(--rc-shadow-level1);
+  }
+}

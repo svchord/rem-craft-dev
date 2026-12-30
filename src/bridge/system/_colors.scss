@@ -1,0 +1,61 @@
+@use '../../mixins/style';
+
+@include style.only(m3, fluent) {
+  --b3-theme-primary: var(--rc-color-primary);
+  --b3-theme-primary-text: var(--rc-color-primary);
+  --b3-theme-primary-light: color-mix(in oklab, var(--rc-color-primary) 54%, transparent);
+  --b3-theme-primary-lighter: color-mix(in oklab, var(--rc-color-primary) 38%, transparent);
+  --b3-theme-primary-lightest: color-mix(in oklab, var(--rc-color-primary) 12%, transparent);
+  --b3-theme-secondary: var(--rc-color-secondary);
+  /* 编辑区与内容卡片读取 background，窗口底板另读 body-background。 */
+  --b3-theme-background: var(--rc-color-surface-bright);
+  --b3-theme-background-light: var(--rc-color-surface-variant);
+
+  --b3-theme-surface: var(--rc-color-surface-container-low);
+  --b3-theme-surface-light: color-mix(in oklab, var(--rc-color-surface-container) 86%, transparent);
+  --b3-theme-surface-lighter: var(--rc-color-surface-container-highest);
+  --b3-theme-error: var(--rc-color-error);
+  --b3-theme-error-text: var(--rc-color-error);
+
+  --b3-theme-on-primary: var(--rc-color-on-primary);
+  --b3-theme-on-secondary: var(--rc-color-on-secondary);
+  --b3-theme-on-background: var(--rc-color-on-background);
+  --b3-theme-on-surface: var(--rc-color-on-surface);
+  --b3-theme-on-surface-light: color-mix(in oklab, var(--rc-color-on-surface) 68%, transparent);
+  --b3-theme-on-surface-lighter: var(--rc-color-outline);
+  --b3-theme-on-error: var(--rc-color-on-error);
+
+  --b3-card-error-color: var(--rc-color-on-error-container);
+  --b3-card-error-background: var(--rc-color-error-container);
+
+  --b3-border-color: var(--rc-color-outline-variant);
+
+  --b3-focus-color: var(--rc-color-secondary);
+  --b3-focus-shadow-color: color-mix(in oklab, var(--rc-color-secondary) 38%, transparent);
+  --b3-scroll-color: color-mix(in oklab, var(--rc-color-on-surface) 20%, transparent);
+  --b3-list-hover: color-mix(in oklab, var(--rc-color-on-surface) 8%, transparent);
+  --b3-list-focus: var(--b3-list-hover);
+  --b3-list-icon-hover: color-mix(in oklab, var(--rc-color-on-surface) 10%, transparent);
+
+  --b3-empty-color: color-mix(in oklab, var(--rc-color-on-surface) 68%, transparent);
+}
+
+@include style.only(m3) {
+  --b3-theme-success: var(--rc-success);
+
+  --b3-card-warning-color: var(--rc-on-warning-container);
+  --b3-card-warning-background: var(--rc-warning-container);
+  --b3-card-info-color: var(--rc-on-info-container);
+  --b3-card-info-background: var(--rc-info-container);
+  --b3-card-success-color: var(--rc-on-success-container);
+  --b3-card-success-background: var(--rc-success-container);
+
+  /* 旧版浏览器用 var() 回退与空串选择用户指定的亮暗色。 */
+  --b3-legacy-light-color: initial;
+  --b3-legacy-dark-color: #{' '};
+
+  &[data-theme-mode='dark'] {
+    --b3-legacy-light-color: #{' '};
+    --b3-legacy-dark-color: initial;
+  }
+}
